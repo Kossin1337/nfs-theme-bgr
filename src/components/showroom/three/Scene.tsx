@@ -199,6 +199,9 @@ const Scene = ({ car, look, active, autoRotate, reflections, panels, handle }: S
       dpr={[1, 1.75]}
       camera={{ fov: 28, position: [5.4, 1.9, 7.6], near: 0.1, far: 60 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
+      // By default sizing waits for a pause in scrolling anywhere on the page. The brand
+      // ticker never stops scrolling, so the canvas would never get a size.
+      resize={{ scroll: false, debounce: 0 }}
     >
       <color attach="background" args={["#050005"]} />
       <AdaptiveDpr />
