@@ -34,11 +34,25 @@ describe("car materials", () => {
     expect(lamps.every((lamp) => lamp.emissiveIntensity === 0)).toBe(true);
   });
 
+  it("lets only lit lamps glow", () => {
+    // A material that refuses the override stays itself in the picture of what glows.
+    const lamps = [part("headlight"), part("taillight")];
+    const paint = part("paint");
+    const chrome = part("chrome");
+    for (const material of [...lamps, paint, chrome]) applyLook(material, look);
+    expect(lamps.every((lamp) => !lamp.allowOverride)).toBe(true);
+    expect(paint.allowOverride && chrome.allowOverride).toBe(true);
+    for (const lamp of lamps) applyLook(lamp, { ...look, lights: false });
+    expect(lamps.every((lamp) => lamp.allowOverride)).toBe(true);
+  });
+
   it("finishes rubber and glass the same on every car", () => {
     expect(part("tire").roughness).toBeGreaterThan(0.8);
-    const glass = dress(new MeshStandardMaterial({ name: "glass", transparent: true, opacity: 0.6 }));
+    const glass = dress(new MeshStandardMaterial({ name: "glass", transparent: true, opacity: 0.9 }));
     expect(glass.transparent).toBe(true);
-    expect(glass.opacity).toBeGreaterThan(0.7);
+    // Tinted, yet the cabin has to show through.
+    expect(glass.opacity).toBeGreaterThan(0.4);
+    expect(glass.opacity).toBeLessThan(0.75);
   });
 
   it("keeps the colour of a part that has its own, and materials it does not know", () => {

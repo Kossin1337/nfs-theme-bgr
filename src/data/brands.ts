@@ -1,7 +1,7 @@
 import type { BRAND_ICON_PATHS } from "./brandIcons";
 
 /** Brands without an icon always show their name only. */
-export type BrandId = keyof typeof BRAND_ICON_PATHS | "pagani" | "gmc";
+export type BrandId = keyof typeof BRAND_ICON_PATHS | "gmc";
 
 /**
  * "logo" shows manufacturer emblems in the brand bar, "wordmark" shows the names
@@ -19,7 +19,6 @@ export const BRANDS: { id: BrandId; name: string }[] = [
   { id: "mclaren", name: "McLaren" },
   { id: "bugatti", name: "Bugatti" },
   { id: "koenigsegg", name: "Koenigsegg" },
-  { id: "pagani", name: "Pagani" },
   { id: "rollsroyce", name: "Rolls-Royce" },
   { id: "bentley", name: "Bentley" },
   { id: "astonmartin", name: "Aston Martin" },

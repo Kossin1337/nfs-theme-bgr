@@ -154,14 +154,65 @@ const DETAIL = [
 const triangles = (prims) => prims.reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
 
 /**
+ * Sources that were stored with coarse position rounding come with thousands of triangles
+ * squashed to a line or a point, and with several vertices on one spot whose normals differ by a hair.
+ * The squashed triangles go, and vertices on one spot (a cell of `grid` metres) that agree within `angle`
+ * degrees (and on their texture coordinates) become one, with the mean normal. Nothing visible changes; the file shrinks and
+ * the simplifier is left with a clean surface.
+ */
+const mend = (doc, prim, angle, grid = 0.00005) => {
+  const N = prim.getAttribute("NORMAL"), U = prim.getAttribute("TEXCOORD_0");
+  if (!N || prim.getMode() !== 4) return;
+  const index = prim.getIndices().getArray(), normal = N.getArray(), uv = U?.getArray(), limit = Math.cos((angle * Math.PI) / 180);
+  const P = prim.getAttribute("POSITION").getArray(), cells = new Map(), spot = new Uint32Array(index.length);
+  for (let c = 0; c < index.length; c++) {
+    const v = index[c] * 3, key = `${Math.round(P[v] / grid)},${Math.round(P[v + 1] / grid)},${Math.round(P[v + 2] / grid)}`;
+    spot[c] = cells.get(key) ?? cells.set(key, index[c]).get(key);
+  }
+  const groups = new Map(), slot = new Map(), kept = [], mean = [], from = [], place = [];
+  for (let c = 0; c < index.length; c += 3) {
+    if (spot[c] === spot[c + 1] || spot[c + 1] === spot[c + 2] || spot[c] === spot[c + 2]) continue;
+    for (let k = c; k < c + 3; k++) {
+      const v = index[k];
+      if (!slot.has(v)) {
+        const group = groups.get(spot[k]) ?? groups.set(spot[k], []).get(spot[k]);
+        let found = group.find((g) => {
+          const m = mean[g], f = from[g];
+          const dot = (m[0] * normal[v * 3] + m[1] * normal[v * 3 + 1] + m[2] * normal[v * 3 + 2]) / (Math.hypot(m[0], m[1], m[2]) || 1);
+          return dot >= limit && (!uv || (Math.abs(uv[v * 2] - uv[f * 2]) < 1e-4 && Math.abs(uv[v * 2 + 1] - uv[f * 2 + 1]) < 1e-4));
+        });
+        if (found === undefined) { found = mean.length; group.push(found); mean.push([0, 0, 0]); from.push(v); place.push(spot[k]); }
+        for (let axis = 0; axis < 3; axis++) mean[found][axis] += normal[v * 3 + axis];
+        slot.set(v, found);
+      }
+      kept.push(slot.get(v));
+    }
+  }
+  if (kept.length === index.length && from.length === N.getCount()) return;
+  const buffer = doc.getRoot().listBuffers()[0];
+  for (const name of prim.listSemantics()) {
+    const was = prim.getAttribute(name), size = was.getElementSize(), old = was.getArray(), array = new old.constructor(from.length * size);
+    // Positions come from the first vertex on the spot, so that neighbours on one spot stay closed.
+    for (let v = 0; v < from.length; v++) for (let k = 0; k < size; k++) array[v * size + k] = old[(name === "POSITION" ? place[v] : from[v]) * size + k];
+    if (name === "NORMAL") for (let v = 0; v < from.length; v++) { const m = mean[v], length = Math.hypot(m[0], m[1], m[2]) || 1; for (let k = 0; k < 3; k++) array[v * 3 + k] = m[k] / length; }
+    prim.setAttribute(name, doc.createAccessor().setType(was.getType()).setNormalized(was.getNormalized()).setArray(array).setBuffer(buffer));
+  }
+  prim.getIndices().setArray(new Uint32Array(kept));
+};
+
+/**
  * Brings a car down to `target` triangles, taking them where they are missed least.
  * Primitives in `loose` get new normals afterwards, so their old ones need not hold the
  * simplifier back; plain parts that barely shrink otherwise (tessellated CAD patches) join them.
  */
-const reduce = (prims, target, loose) => {
+const reduce = (prims, target, loose, first = [], crease = new Map()) => {
   const rest = new Set(prims);
-  for (const [names, error, least] of DETAIL) {
+  // `detail` in a recipe: extra stages that run before the usual three, e.g. wheels of CAD-heavy sources.
+  // A fourth value is a crease angle: those parts are simplified by shape alone and get fresh normals at that angle
+  // (tyre treads: a wide angle keeps the block edges and stops every tiny facet from costing its own vertices).
+  for (const [names, error, least, angle] of [...first, ...DETAIL]) {
     const group = [...rest].filter((p) => names.test(p.getMaterial().getName()));
+    if (angle) for (const p of group) { loose.add(p); crease.set(p, angle); }
     for (const p of group) rest.delete(p);
     const all = triangles(prims), size = triangles(group);
     if (all <= target || !size) continue;
@@ -174,10 +225,20 @@ const reduce = (prims, target, loose) => {
       if (next.length > goal * 1.3 && (loose.has(prim) || (!prim.getAttribute("TEXCOORD_0") && names !== DETAIL.at(-1)[0]))) {
         loose.add(prim);
         const welded = spotsOf(prim);
-        [next] = MeshoptSimplifier.simplify(welded, position, 3, goal, error, flags);
+        // The simplifier looks at every vertex in the array, used or not: copies left on the same spot still
+        // count as seams and lock a flat-shaded mesh completely. So hand it one vertex per spot, then map back.
+        const slot = new Map(), first = [];
+        const packed = Uint32Array.from(welded, (v) => slot.get(v) ?? (slot.set(v, first.length), first.push(v) - 1));
+        const spots = new Float32Array(first.length * 3);
+        first.forEach((v, i) => spots.set(position.subarray(v * 3, v * 3 + 3), i * 3));
+        next = MeshoptSimplifier.simplify(packed, spots, 3, goal, error, flags)[0].map((i) => first[i]);
+        // Welding can also leave edges shared by three faces, which are never collapsed: keep the mesh as it came if that went further.
+        const [plain] = MeshoptSimplifier.simplify(index, position, 3, goal, error, flags);
+        if (plain.length < next.length) next = plain;
         // Seats and dashboards built from thousands of loose patches: merge what is close, nobody sees it up close.
         if (next.length > goal * 1.3 && names === DETAIL[0][0]) [next] = MeshoptSimplifier.simplifySloppy(welded, position, 3, null, goal, error);
       }
+      if (process.env.DEBUG) console.log("  ", prim.getMaterial().getName().padEnd(20), index.length / 3, ">", next.length / 3, "goal", goal / 3, loose.has(prim) ? "by shape" : "with normals", "verts", prim.getAttribute("POSITION").getCount()); // debugging aid
       prim.getIndices().setArray(next);
       compactPrimitive(prim);
     }
@@ -271,6 +332,10 @@ for (const [id, cfg] of Object.entries(MODELS)) {
   for (const e of root.listExtensionsUsed()) e.dispose();
   for (const m of root.listMaterials()) {
     if (!m.getName()) m.setName("part");
+    // `look` in a recipe: { name: ["#rrggbb", metalness, roughness] } for a part that keeps its own name
+    // but came with a wrong or placeholder finish (teal mirrors, lamps that glow on their own).
+    const look = cfg.look?.[m.getName()];
+    if (look) m.setBaseColorFactor([...hex(look[0]), m.getBaseColorFactor()[3]]).setMetallicFactor(look[1]).setRoughnessFactor(look[2]).setEmissiveFactor([0, 0, 0]);
     if (m.getAlphaMode() === "BLEND" && !["glass", "lens"].includes(m.getName())) m.setAlphaMode(m.getBaseColorTexture() ? "MASK" : "OPAQUE").setAlphaCutoff(0.5);
     m.setOcclusionTexture(null);
   }
@@ -326,10 +391,12 @@ for (const [id, cfg] of Object.entries(MODELS)) {
   await doc.transform(dedup(), weld(), join({ keepNamed: false }));
   const prims = () => root.listMeshes().flatMap((m) => m.listPrimitives());
   const before = triangles(prims());
+  if (cfg.mend) for (const prim of prims()) mend(doc, prim, ...[cfg.mend].flat()); // mend: degrees or [degrees, cell in metres]
   if (cfg.straighten) straighten(prims(), cfg.straighten);
-  const loose = new Set(cfg.smooth ? prims().filter((prim) => prim.getMaterial().getName() === "paint") : []);
-  reduce(prims(), cfg.triangles ?? 150000, loose);
-  for (const prim of loose) creaseNormals(doc, prim, cfg.smooth ?? 40, prim.getMaterial().getName() === "paint" ? cfg.relax : 0);
+  const loose = new Set(cfg.smooth ? prims().filter((prim) => (cfg.smoothAlso ?? /^paint$/).test(prim.getMaterial().getName())) : []);
+  const crease = new Map();
+  reduce(prims(), cfg.triangles ?? 150000, loose, cfg.detail, crease);
+  for (const prim of loose) creaseNormals(doc, prim, crease.get(prim) ?? cfg.smooth ?? 40, prim.getMaterial().getName() === "paint" ? cfg.relax : 0);
   await doc.transform(weld());
   await doc.transform(textureCompress({ encoder: sharp, targetFormat: "webp", resize: [cfg.texture ?? 1024, cfg.texture ?? 1024], quality: 84 }), prune(), unpartition());
   // Paint and glass mirror the studio lights, and with one byte per normal those reflections wobble.

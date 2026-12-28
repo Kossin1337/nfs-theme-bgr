@@ -25,7 +25,7 @@ const LIT = `uniform sampler2D tDiffuse; uniform float luminosityThreshold; unif
  */
 class LampGlow extends Pass {
   private readonly lamps = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
-  private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.42, 0.55, 0.8);
+  private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.22, 0.35, 0.8);
   private readonly add = new FullScreenQuad(this.bloom.blendMaterial);
   private readonly dark = new MeshBasicMaterial({ color: 0x000000, side: DoubleSide, fog: false });
 
