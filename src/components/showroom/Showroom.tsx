@@ -10,7 +10,6 @@ import Loader from "../loader/Loader";
 import CarInfo, { CarHeading } from "./components/CarInfo";
 import CarStrip from "./components/CarStrip";
 import Configurator, { sectionsOf, type TuningSection } from "./components/Configurator";
-import { ChevronIcon } from "./components/icons";
 import Sheet from "./components/Sheet";
 import StageHint, { type StageHintHandle } from "./components/StageHint";
 import ViewControls from "./components/ViewControls";
@@ -75,7 +74,8 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   const visible = useInView(section, { amount: 0.05 });
   const panels = useMediaQuery("(min-width: 1201px)");
   const sideways = useMediaQuery("(max-height: 520px) and (orientation: landscape)");
-  const reflections = useMediaQuery("(min-width: 1201px) and (pointer: fine)");
+  const fine = useMediaQuery("(pointer: fine)");
+  const reflections = panels && fine;
   const reducedMotion = !!useReducedMotion();
   const webgl = useMemo(hasWebGL, []);
 
@@ -94,7 +94,6 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   const [tuning, setTuning] = useState<{ open: boolean; section: TuningSection; nudge: number }>({ open: false, section: "paint", nudge: 0 });
   const [hover, setHover] = useState<CarPart | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [coached, setCoached] = useState(false);
   const [settled, setSettled] = useState(0);
 
   // Every car arrives in its own colour; rims, calipers and finish carry over.
@@ -217,7 +216,6 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
           aria-roledescription="3D car viewer"
           aria-label={`${name}. Drag to turn the car, pinch or scroll to zoom, double click to reset. Left and right arrow keys change car.`}
           aria-keyshortcuts="ArrowLeft ArrowRight + - 0"
-          onPointerDown={() => setCoached(true)}
         >
           {near && webgl ? (
             <SceneBoundary fallback={picture}>
@@ -257,26 +255,14 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
                   <i aria-hidden="true" />
                 </div>
               )}
-              <div className="car-steps">
-                <button type="button" onClick={() => onSelect(stepFrom(car, -1))} onPointerEnter={() => preload(stepFrom(car, -1))} aria-label="Previous car">
-                  <ChevronIcon />
-                </button>
-                <button type="button" onClick={() => onSelect(stepFrom(car, 1))} onPointerEnter={() => preload(stepFrom(car, 1))} aria-label="Next car">
-                  <ChevronIcon flip />
-                </button>
-              </div>
-              {arrival && !coached && (
-                <p className="stage-coach" aria-hidden="true">
-                  Drag to turn · tap lights, wheels or paint
-                </p>
-              )}
             </>
           )}
         </div>
 
-        <h2 className="showroom-title" data-covers="top">
-          Choose your ride
-        </h2>
+        <div className="showroom-head" data-covers="top">
+          <h2 className="showroom-title">Choose your ride</h2>
+          {webgl && <p className="showroom-tip">Drag to turn · {fine ? "click" : "tap"} lights, wheels or paint</p>}
+        </div>
         {/* On small screens and with the panels hidden the name sits on the stage itself. */}
         <CarHeading car={car} direction={shown.direction} className="stage-caption" decorative />
 
@@ -335,7 +321,7 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
         )}
 
         <div className="selector">
-          <CarStrip cars={cars} active={car} onSelect={onSelect} onPeek={webgl ? preload : undefined} />
+          <CarStrip cars={cars} active={car} onSelect={onSelect} onStep={(step) => onSelect(stepFrom(car, step))} onPeek={webgl ? preload : undefined} />
           <p className="disclaimer">3D preview. Version, colour and equipment of the actual car may differ.</p>
           <div className="brand-slot">
             {near && (

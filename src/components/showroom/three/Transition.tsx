@@ -38,7 +38,8 @@ interface Arc {
 }
 
 // "Next" drives in from the right and turns its nose to the camera. "Previous" is the same film
-// run backwards: the car backs in from the left. A new brand comes out of the dark at the back.
+// run backwards: the car backs in from the left, which keeps it clear of the one leaving at the
+// back. A new brand drives straight out of the dark, lights on.
 const ARRIVALS: Record<"next" | "previous" | "brand", Arc & { seconds: number }> = {
   next: { radius: 7, bend: 1, gear: -1, sweep: 1.4, seconds: 1.4 },
   previous: { radius: 7, bend: -1, gear: 1, sweep: 1.3, seconds: 1.4 },
@@ -117,7 +118,8 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
   const [own, setOwn] = useState(look);
   if (chosen && own !== look) setOwn(look);
   // Lamps stay dark until the car has arrived; null hands them back to the visitor's switch.
-  const [lamps, setLamps] = useState<boolean | null>(false);
+  // A new brand has them on all the way: two lights coming out of the dark.
+  const [lamps, setLamps] = useState<boolean | null>(slot.big ? null : false);
   const life = useRef({
     phase: "loading" as Slot["phase"],
     frames: 0,

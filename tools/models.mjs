@@ -77,7 +77,10 @@ const creaseNormals = (doc, prim, degrees, relax = 0) => {
   const index = prim.getIndices().getArray(), P = prim.getAttribute("POSITION").getArray();
   const corners = index.length, limit = Math.cos((degrees * Math.PI) / 180), spot = spotsOf(prim);
   const groups = new Map();
-  for (let c = 0; c < corners; c++) groups.get(spot[c])?.push(c) ?? groups.set(spot[c], [c]);
+  for (let c = 0; c < corners; c++) {
+    if (!groups.has(spot[c])) groups.set(spot[c], []);
+    groups.get(spot[c]).push(c);
+  }
   // Each corner's face normal, weighted by the corner's angle so thin triangles don't tilt the result.
   const face = new Float32Array(corners * 3), weight = new Float32Array(corners);
   const at = (c) => [P[index[c] * 3], P[index[c] * 3 + 1], P[index[c] * 3 + 2]];
@@ -183,7 +186,8 @@ const reduce = (prims, target, loose) => {
 
 /**
  * Many downloads are posed with the front wheels turned. Finds how far each front tyre is turned
- * (straight is where it is narrowest) and turns the tyre and the other wheel parts back about the hub.
+ * (straight is where it is narrowest) and turns it back about the hub, together with every loose
+ * piece of the other wheel parts that sits inside the wheel. Pieces that reach out of it stay.
  */
 const straighten = (prims, [tyres, parts]) => {
   const named = (names) => prims.filter((prim) => names?.test(prim.getMaterial().getName()));
@@ -203,10 +207,16 @@ const straighten = (prims, [tyres, parts]) => {
     const centre = [(x[0] + x[1]) / 2, (z[0] + z[1]) / 2], [low, high] = range(0, turn);
     const reach = Math.hypot((y[1] - y[0]) / 2, (high - low) / 2) + 0.01, cos = Math.cos(turn), sin = Math.sin(turn);
     for (const prim of [...named(tyres), ...named(parts)]) {
-      const P = prim.getAttribute("POSITION").getArray(), N = prim.getAttribute("NORMAL").getArray();
+      const P = prim.getAttribute("POSITION").getArray(), N = prim.getAttribute("NORMAL").getArray(), index = prim.getIndices().getArray();
+      // Vertices joined by triangles form a piece; a piece turns only if all of it is inside the wheel.
+      const piece = Uint32Array.from({ length: P.length / 3 }, (_, v) => v);
+      const of = (v) => { while (piece[v] !== v) v = piece[v] = piece[piece[v]]; return v; };
+      for (let t = 0; t < index.length; t += 3) { piece[of(index[t + 1])] = of(index[t]); piece[of(index[t + 2])] = of(index[t]); }
+      const outside = new Set();
+      for (let v = 0; v < P.length; v += 3) if (!front(P, v) || P[v + 1] > y[1] + 0.01 || Math.hypot(P[v] - centre[0], P[v + 2] - centre[1]) > reach) outside.add(of(v / 3));
       for (let v = 0; v < P.length; v += 3) {
+        if (outside.has(of(v / 3))) continue;
         const dx = P[v] - centre[0], dz = P[v + 2] - centre[1];
-        if (!front(P, v) || P[v + 1] > y[1] + 0.01 || Math.hypot(dx, dz) > reach) continue;
         P[v] = centre[0] + cos * dx + sin * dz; P[v + 2] = centre[1] - sin * dx + cos * dz;
         [N[v], N[v + 2]] = [cos * N[v] + sin * N[v + 2], -sin * N[v] + cos * N[v + 2]];
       }
@@ -244,11 +254,12 @@ for (const [id, cfg] of Object.entries(MODELS)) {
   for (const [i, m] of materials.entries()) if (cfg.split?.[i]) await splitByTexture(doc, m, cfg.split[i], roleMaterial);
   for (const node of root.listNodes()) if (cfg.dropNodes?.test(node.getName())) node.setMesh(null);
   for (const mesh of root.listMeshes()) {
-    // A rule may name the part of the car it holds for: [material, role, node name].
-    const where = mesh.listParents().find((parent) => parent.propertyType === "Node")?.getName() ?? "";
+    // A rule may name the part of the car it holds for: [material, role, node names], tested on the path "group/…/part".
+    const where = [];
+    for (let node = mesh.listParents().find((parent) => parent.propertyType === "Node"); node; node = node.getParentNode()) where.unshift(node.getName());
     for (const prim of mesh.listPrimitives()) {
       const i = materials.indexOf(prim.getMaterial());
-      const role = i < 0 ? undefined : cfg.roles.find(([key, , node]) => matches(key, materials[i].getName(), i) && (!node || node.test(where)))?.[1];
+      const role = i < 0 ? undefined : cfg.roles.find(([key, , node]) => matches(key, materials[i].getName(), i) && (!node || node.test(where.join("/"))))?.[1];
       if (role === "drop" || (prim.getMode() !== 4)) { mesh.removePrimitive(prim); continue; }
       if (role && role !== "keep") {
         const m = roleMaterial(role);
@@ -300,12 +311,23 @@ for (const [id, cfg] of Object.entries(MODELS)) {
       for (let t = 0; t < index.length; t += 3) if (![0, 1, 2].every((n) => inside(index[t + n]))) rest.push(index[t], index[t + 1], index[t + 2]);
       if (rest.length < index.length) prim.getIndices().setArray(new Uint32Array(rest));
     }
+  // Some cars use one material for every coloured lamp. A red one ahead of the middle is a turn signal.
+  for (const mesh of root.listMeshes())
+    for (const prim of mesh.listPrimitives()) {
+      if (prim.getMaterial()?.getName() !== "taillight") continue;
+      const position = prim.getAttribute("POSITION"), index = prim.getIndices().getArray(), rear = [], front = [];
+      for (let t = 0; t < index.length; t += 3) (position.getElement(index[t], [])[2] > 0 ? front : rear).push(index[t], index[t + 1], index[t + 2]);
+      if (!front.length) continue;
+      const signal = prim.clone().setIndices(doc.createAccessor().setType("SCALAR").setArray(new Uint32Array(front)).setBuffer(root.listBuffers()[0]));
+      mesh.addPrimitive(signal.setMaterial(roleMaterial("indicator")));
+      prim.setIndices(prim.getIndices().clone().setArray(new Uint32Array(rear)));
+    }
   ({ min, max } = getBounds(scene));
   await doc.transform(dedup(), weld(), join({ keepNamed: false }));
   const prims = () => root.listMeshes().flatMap((m) => m.listPrimitives());
   const before = triangles(prims());
   if (cfg.straighten) straighten(prims(), cfg.straighten);
-  const loose = new Set(cfg.smooth ? prims().filter((prim) => (cfg.smoothAlso ?? /^paint$/).test(prim.getMaterial().getName())) : []);
+  const loose = new Set(cfg.smooth ? prims().filter((prim) => prim.getMaterial().getName() === "paint") : []);
   reduce(prims(), cfg.triangles ?? 150000, loose);
   for (const prim of loose) creaseNormals(doc, prim, cfg.smooth ?? 40, prim.getMaterial().getName() === "paint" ? cfg.relax : 0);
   await doc.transform(weld());

@@ -24,7 +24,7 @@ export const FINISHES: Record<Finish, PaintFinish> = {
   // Solid colour: a flat, saturated coat under a mirror lacquer.
   gloss: { metalness: 0, roughness: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 },
   // Metal flakes brighten towards the light and darken away from it.
-  metallic: { metalness: 0.6, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.03 },
+  metallic: { metalness: 0.5, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.03 },
   // Frozen look: broad, milky highlights and almost no mirror.
-  satin: { metalness: 0.45, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 },
+  satin: { metalness: 0.3, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.5 },
 };

@@ -1,26 +1,76 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { HalfFloatType, Vector2, WebGLRenderTarget } from "three";
+import { type Camera, DoubleSide, HalfFloatType, MeshBasicMaterial, type Scene, Vector2, type WebGLRenderer, WebGLRenderTarget } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { FullScreenQuad, Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { lampPass } from "./lampPass";
 import type { StageProps } from "./Stage";
 
-/**
- * What counts as a light source. The stock filter goes by brightness as the eye sees it,
- * which lets a white bonnet glow and leaves a red tail lamp dark. This one goes by the
- * strongest colour channel and only passes what is brighter than any lit paint can be.
- */
-const LAMPS_ONLY = `uniform sampler2D tDiffuse; uniform float luminosityThreshold; uniform float smoothWidth; varying vec2 vUv;
+/** Passes whatever is lit in the picture of the lamps, by its strongest colour, so red tail lamps count too. */
+const LIT = `uniform sampler2D tDiffuse; uniform float luminosityThreshold; uniform float smoothWidth; varying vec2 vUv;
   void main(){
     vec4 texel = texture2D(tDiffuse, vUv);
     float peak = max(texel.r, max(texel.g, texel.b));
     gl_FragColor = vec4(texel.rgb * smoothstep(luminosityThreshold, luminosityThreshold + smoothWidth, peak), 1.0);
   }`;
 
-/** Glow around head lamps, tail lamps and the neon ring. */
-const Bloom = () => {
+/**
+ * Glow for lamps and neon only. Going by brightness alone would also set every highlight
+ * on paint and chrome glowing, so the scene is drawn once more, small, with everything
+ * blacked out except the materials that opted out of it (lit lamps, the neon ring and
+ * the glass in front of them). Only that picture is blurred into a glow and added.
+ */
+class LampGlow extends Pass {
+  private readonly lamps = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+  private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.42, 0.55, 0.8);
+  private readonly add = new FullScreenQuad(this.bloom.blendMaterial);
+  private readonly dark = new MeshBasicMaterial({ color: 0x000000, side: DoubleSide, fog: false });
+
+  constructor(
+    private readonly scene: Scene,
+    private readonly camera: Camera
+  ) {
+    super();
+    this.needsSwap = false;
+    this.bloom.materialHighPassFilter.fragmentShader = LIT;
+    this.bloom.materialHighPassFilter.uniforms.smoothWidth.value = 0.8;
+  }
+
+  setSize(width: number, height: number) {
+    // The glow is blurred anyway: half the picture is enough to find the lamps.
+    this.lamps.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+    this.bloom.setSize(width, height);
+  }
+
+  render(renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget, deltaTime: number, maskActive: boolean) {
+    lampPass.drawing = true;
+    this.scene.overrideMaterial = this.dark;
+    renderer.setRenderTarget(this.lamps);
+    renderer.render(this.scene, this.camera);
+    this.scene.overrideMaterial = null;
+    lampPass.drawing = false;
+
+    // Blurs the lamp picture into a glow, then lays that glow over the real picture.
+    this.bloom.render(renderer, writeBuffer, this.lamps, deltaTime, maskActive);
+    const autoClear = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.setRenderTarget(readBuffer);
+    this.add.render(renderer);
+    renderer.autoClear = autoClear;
+  }
+
+  dispose() {
+    this.lamps.dispose();
+    this.bloom.dispose();
+    this.add.dispose();
+    this.dark.dispose();
+  }
+}
+
+const Glow = () => {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -30,11 +80,8 @@ const Bloom = () => {
   const composer = useMemo(() => {
     // Keeps the smooth edges the plain canvas has, and room above white for the lamps.
     const composer = new EffectComposer(gl, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
-    const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.32, 0.55, 1.7);
-    bloom.materialHighPassFilter.fragmentShader = LAMPS_ONLY;
-    bloom.materialHighPassFilter.uniforms.smoothWidth.value = 1.2;
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(bloom);
+    composer.addPass(new LampGlow(scene, camera));
     composer.addPass(new OutputPass());
     return composer;
   }, [gl, scene, camera]);
@@ -51,4 +98,4 @@ const Bloom = () => {
 };
 
 /** Post-processing for the whole picture; only where there is power to spare. */
-export const Effects = ({ reflections }: StageProps) => (reflections ? <Bloom /> : null);
+export const Effects = ({ reflections }: StageProps) => (reflections ? <Glow /> : null);

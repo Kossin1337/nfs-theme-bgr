@@ -12,6 +12,8 @@ const turntableMaterial = () =>
   new ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    // Neon: it stays lit in the picture of what glows (Effects.tsx).
+    allowOverride: false,
     blending: AdditiveBlending,
     uniforms: {
       uTurn: { value: 0 },

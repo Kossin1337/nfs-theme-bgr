@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { Color, MeshPhysicalMaterial, MeshStandardMaterial } from "three";
+import { type CarLook, FINISHES } from "./look";
+import { applyLook, dress } from "./materials";
+
+const look: CarLook = { paint: "#c40a12", finish: "metallic", rims: "#33363a", calipers: "#f0c000", lights: true };
+const part = (name: string, color = "#808080") => dress(new MeshStandardMaterial({ name, color }));
+
+describe("car materials", () => {
+  it("gives paint a lacquer in every finish, so changing finish never rebuilds the shader", () => {
+    const paint = part("paint");
+    expect(paint).toBeInstanceOf(MeshPhysicalMaterial);
+    for (const finish of Object.keys(FINISHES) as CarLook["finish"][]) {
+      applyLook(paint, { ...look, finish });
+      expect((paint as MeshPhysicalMaterial).clearcoat).toBeGreaterThan(0);
+    }
+    expect(paint.color.getHexString()).toBe("c40a12");
+  });
+
+  it("recolours rims and calipers and leaves other parts alone", () => {
+    const [rim, caliper, chrome] = [part("rim"), part("caliper"), part("chrome")];
+    const chromeBefore = chrome.color.getHex();
+    for (const material of [rim, caliper, chrome]) applyLook(material, look);
+    expect(rim.color.getHexString()).toBe("33363a");
+    expect(caliper.color.getHexString()).toBe("f0c000");
+    expect(chrome.color.getHex()).toBe(chromeBefore);
+  });
+
+  it("switches the lamps with the lights", () => {
+    const lamps = [part("headlight"), part("taillight")];
+    for (const lamp of lamps) applyLook(lamp, look);
+    expect(lamps.every((lamp) => lamp.emissiveIntensity > 1)).toBe(true);
+    for (const lamp of lamps) applyLook(lamp, { ...look, lights: false });
+    expect(lamps.every((lamp) => lamp.emissiveIntensity === 0)).toBe(true);
+  });
+
+  it("finishes rubber and glass the same on every car", () => {
+    expect(part("tire").roughness).toBeGreaterThan(0.8);
+    const glass = dress(new MeshStandardMaterial({ name: "glass", transparent: true, opacity: 0.6 }));
+    expect(glass.transparent).toBe(true);
+    expect(glass.opacity).toBeGreaterThan(0.7);
+  });
+
+  it("keeps the colour of a part that has its own, and materials it does not know", () => {
+    const tan = new Color("#8a7356").getHex();
+    expect(part("leather-8a7356", "#8a7356").color.getHex()).toBe(tan);
+    const unknown = part("Carbon_Fibre", "#123456");
+    expect(unknown.color.getHexString()).toBe("123456");
+    expect(unknown.roughness).toBe(1);
+  });
+});

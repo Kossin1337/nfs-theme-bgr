@@ -40,6 +40,10 @@ const ANGLES: Record<Exclude<ViewName, "wheel">, { theta: number; phi: number }>
   top: { theta: Math.PI / 2, phi: 0.14 },
 };
 
+const WHEEL_PHI = 1.4;
+/** Share of the free area the car may fill. */
+const BREATHING = 0.93;
+const UP = new Vector3(0, 1, 0);
 const TURN = Math.PI * 2;
 const DOUBLE_TAP_MS = 280;
 const here = new Vector3();
@@ -59,13 +63,25 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
   const [length, width, height] = arrival.car.dimensions.map((mm) => mm / 1000);
   const diagonal = Math.hypot(length, width);
 
-  /** Distance from which a box of this half-size, centred on the target, fills the free part of the canvas. */
+  /**
+   * Distance from which every one of these points (given relative to the target) is inside
+   * the free part of the canvas, seen from the given angles. Perspective counted: what is
+   * nearer the lens looks bigger, which matters on small stages where the camera is close.
+   */
   const fit = useCallback(
-    (halfWidth: number, halfHeight: number, depth: number) => {
-      const tan = Math.tan(MathUtils.degToRad(camera.fov / 2));
-      const freeWidth = Math.max(size.width - frame.left - frame.right, size.width * 0.3);
-      const freeHeight = Math.max(size.height - frame.top - frame.bottom, size.height * 0.3);
-      return Math.max((halfWidth * size.height) / (tan * freeWidth), (halfHeight * size.height) / (tan * freeHeight)) + depth;
+    (points: Vector3[], theta: number, phi: number) => {
+      const tan = Math.tan(MathUtils.degToRad(camera.fov / 2)) * BREATHING;
+      const across = (tan * Math.max(size.width - frame.left - frame.right, size.width * 0.3)) / size.height;
+      const up = (tan * Math.max(size.height - frame.top - frame.bottom, size.height * 0.3)) / size.height;
+      const [sinT, cosT, sinP, cosP] = [Math.sin(theta), Math.cos(theta), Math.sin(phi), Math.cos(phi)];
+      let distance = 0;
+      for (const { x, y, z } of points) {
+        const towards = x * sinP * sinT + y * cosP + z * sinP * cosT;
+        const sideways = Math.abs(x * cosT - z * sinT);
+        const upwards = Math.abs(-x * cosP * sinT + y * sinP - z * cosP * cosT);
+        distance = Math.max(distance, sideways / across + towards, upwards / up + towards);
+      }
+      return distance;
     },
     [camera, size.width, size.height, frame.left, frame.right, frame.top, frame.bottom]
   );
@@ -81,26 +97,28 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
   /** The whole pose of a preset for the car on stage. */
   const poseOf = useCallback(
     (name: Exclude<ViewName, "wheel">) => {
-      const { theta, phi } = ANGLES[name];
-      const center = new Vector3(0, height / 2, 0);
-      switch (name) {
-        case "hero":
-          // The turntable may show the car from any side, so leave room for its longest diagonal.
-          return { theta, phi, dist: fit(diagonal * 0.5, height * 0.5 + 0.42, length * 0.18), target: center.setY(height * 0.44) };
-        case "front":
-        case "rear":
-          return { theta, phi, dist: fit(width / 2 + 0.2, height / 2 + 0.18, length / 2), target: center };
-        case "side":
-          return { theta, phi, dist: fit(length / 2 + 0.15, height / 2 + 0.18, width / 2), target: center };
-        case "top": {
-          // Lay the car along the longer side of the free area.
-          const wide = size.width - frame.left - frame.right >= size.height - frame.top - frame.bottom;
-          const [across, along] = wide ? [length, width] : [width, length];
-          return { theta: wide ? theta : 0, phi, dist: fit(across / 2 + 0.15, along / 2 + 0.15, height), target: center };
-        }
+      const angles = ANGLES[name];
+      if (name === "hero") {
+        // The turntable shows the car from every side, so make room for a full turn:
+        // the corners of the body sweep one circle on the floor, the roof a smaller one above.
+        const target = new Vector3(0, height * 0.44, 0);
+        const sweep = Array.from({ length: 32 }, (_, i) => {
+          const angle = (i >> 1) * (Math.PI / 8);
+          const radius = (diagonal / 2) * (i & 1 ? 0.62 : 1);
+          return new Vector3(radius * Math.cos(angle), (i & 1 ? height : 0) - target.y, radius * Math.sin(angle));
+        });
+        return { ...angles, dist: fit(sweep, angles.theta, angles.phi), target };
       }
+      const target = new Vector3(0, height / 2, 0);
+      // From above, lay the car along the longer side of the free area.
+      const upright = name === "top" && size.width - frame.left - frame.right < size.height - frame.top - frame.bottom;
+      const theta = (upright ? 0 : angles.theta) + link.yaw;
+      const corners = [-1, 1].flatMap((x) =>
+        [-1, 1].flatMap((z) => [0, 1].map((top) => new Vector3((x * width) / 2, top * height - target.y, (z * length) / 2).applyAxisAngle(UP, link.yaw)))
+      );
+      return { theta, phi: angles.phi, dist: fit(corners, theta, angles.phi), target };
     },
-    [fit, diagonal, length, width, height, size.width, size.height, frame.left, frame.right, frame.top, frame.bottom]
+    [fit, link, diagonal, length, width, height, size.width, size.height, frame.left, frame.right, frame.top, frame.bottom]
   );
 
   /** How far the camera may zoom around the whole car. */
@@ -115,8 +133,7 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
       if (name === "wheel") return;
       const pose = poseOf(name);
       roam();
-      // Presets are relative to the car, which may have turned with the table.
-      orbit.flyTo({ ...pose, theta: pose.theta + link.yaw }, reducedMotion ? 0.001 : follow);
+      orbit.flyTo(name === "hero" ? { ...pose, theta: pose.theta + link.yaw } : pose, reducedMotion ? 0.001 : follow);
       queued.current = null;
       setView(name);
     },
@@ -134,11 +151,15 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
       const outward = nearestTurn(link.yaw + Math.sign(wheel.x) * (Math.PI / 2), orbit.theta);
       // Stand a little towards the end of the car, looking back along the flank.
       const lean = Math.sign(wheel.x) * Math.sign(wheel.z) * 0.5;
-      const dist = fit(anatomy.wheelRadius * 1.9, anatomy.wheelRadius * 1.5, 0.3);
+      const theta = outward - lean;
+      // The wheel fills the free area; the rest of the car may run under the panels.
+      const reach = anatomy.wheelRadius * 1.3;
+      const around = [-1, 1].flatMap((y) => [-1, 1].map((z) => new Vector3(0, y * reach, z * reach * 1.25).applyAxisAngle(UP, link.yaw)));
+      const dist = fit(around, theta, WHEEL_PHI);
       link.closeUp = true;
       // Never further round than the flank, or the lens would end up inside the car.
-      orbit.limits = { phi: [0.5, 1.5], dist: [Math.max(1.1, dist * 0.6), dist * 1.8], theta: [outward - 1.15, outward + 1.15] };
-      orbit.flyTo({ theta: outward - lean, phi: 1.4, dist, target: car.localToWorld(wheel.clone()) }, reducedMotion ? 0.001 : FOLLOW.fly);
+      orbit.limits = { phi: [0.5, 1.5], dist: [Math.max(1.1, dist * 0.5), dist * 1.8], theta: [outward - 1.15, outward + 1.15] };
+      orbit.flyTo({ theta, phi: WHEEL_PHI, dist, target: car.localToWorld(wheel.clone()) }, reducedMotion ? 0.001 : FOLLOW.fly);
       queued.current = null;
       setView("wheel");
     },
@@ -303,8 +324,14 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
       queued.current = null;
       next.run();
     }
-    // Once the table turns, the camera is no longer where the preset put it.
-    if (view.current && view.current !== "wheel" && Math.abs(link.spin) > 0.02) setView(null);
+    // The table turns again: a preset framed the car from one side only, so pull back to where a full turn fits.
+    if (view.current && view.current !== "wheel" && Math.abs(link.spin) > 0.02) {
+      if (view.current !== "hero") {
+        const { phi, dist, target } = poseOf("hero");
+        orbit.flyTo({ phi, dist, target }, FOLLOW.slow);
+      }
+      setView(null);
+    }
     orbit.update(step);
     orbit.place(camera);
 

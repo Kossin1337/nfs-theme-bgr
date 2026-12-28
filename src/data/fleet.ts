@@ -82,9 +82,8 @@ export const FLEET: Car[] = [
   { id: "toyota-supra-mk4", brand: "toyota", name: "Supra (Mk4)", category: "Classic", dimensions: [4514, 1810, 1265], power: 330, sprint: 5.1, topSpeed: 250, seats: 4, drive: "RWD", color: "#e85d04" },
   { id: "toyota-land-cruiser-300", brand: "toyota", name: "Land Cruiser 300", category: "Off-road", dimensions: [4985, 1980, 1945], power: 415, sprint: 6.7, topSpeed: 210, seats: 7, drive: "4x4", color: "#f0f0ec" },
   { id: "toyota-land-cruiser-250", brand: "toyota", name: "Land Cruiser 250", category: "Off-road", dimensions: [4925, 1980, 1935], power: 204, sprint: 10.9, topSpeed: 170, seats: 7, drive: "4x4", color: "#b09b74" },
-  // GMC, Chevrolet, Nissan
+  // GMC, Nissan
   { id: "gmc-hummer-ev", brand: "gmc", name: "Hummer EV Pickup", category: "Off-road", dimensions: [5507, 2201, 2009], power: 1000, sprint: 3.3, topSpeed: 171, seats: 5, drive: "4x4", color: "#eceeef" },
-  { id: "chevrolet-camaro", brand: "chevrolet", name: "Camaro Z28 1970", category: "Classic", dimensions: [4775, 1890, 1270], power: 360, sprint: 6.5, topSpeed: 214, seats: 4, drive: "RWD", color: "#14532d" },
   { id: "nissan-skyline-r32", brand: "nissan", name: "Skyline GT-R (R32)", category: "Classic", dimensions: [4545, 1755, 1340], power: 280, sprint: 5.9, topSpeed: 250, seats: 4, drive: "AWD", color: "#3a3f45" },
   { id: "nissan-350z", brand: "nissan", name: "350Z", category: "Sports & GT", dimensions: [4310, 1815, 1325], power: 280, sprint: 5.9, topSpeed: 250, seats: 2, drive: "RWD", color: "#c77700" },
 ];

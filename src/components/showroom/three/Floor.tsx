@@ -1,17 +1,21 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { CircleGeometry, Color, LinearMipmapLinearFilter, Matrix4, ShaderMaterial } from "three";
+import { CircleGeometry, Color, LinearMipmapLinearFilter, Matrix4, ShaderMaterial, Vector2 } from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+import type { Car } from "../../../data/fleet";
 import { EDGE, NOISE, OUTPUT, PAGE } from "./glsl";
+import { lampPass } from "./lampPass";
 
 const RADIUS = 24;
+/** The brightest the image of the car in the floor may get; 1 is white paper. */
+const SHEEN = "0.035";
 /** The floor at its brightest, right under the lamps. */
 const LIT = "#1d1c26";
 
 /**
  * Polished dark concrete. It is lit only around the turntable and melts into the page
- * colour further out. With a mirror picture it also reflects the car, blurred and
- * broken up by the grain of the floor.
+ * colour further out. With a mirror picture it also carries a faint image of the car,
+ * close to where the car stands: a polished floor, not a mirror.
  */
 const floorShader = (mirror: boolean) => ({
   name: mirror ? "MirrorFloor" : "Floor",
@@ -20,6 +24,8 @@ const floorShader = (mirror: boolean) => ({
     uPage: { value: new Color(PAGE) },
     tDiffuse: { value: null },
     textureMatrix: { value: new Matrix4() },
+    // Half the width and half the length of the car on stage, metres.
+    uCar: { value: new Vector2(1, 2.3) },
   },
   vertexShader: `uniform mat4 textureMatrix; varying vec2 p; varying vec3 vWorld; varying vec4 vMirror; varying vec4 vClip;
     void main(){
@@ -30,7 +36,7 @@ const floorShader = (mirror: boolean) => ({
       gl_Position = vClip = projectionMatrix * viewMatrix * world;
     }`,
   fragmentShader: `${mirror ? "#define MIRROR" : ""}
-    uniform vec3 color; uniform vec3 uPage; uniform sampler2D tDiffuse;
+    uniform vec3 color; uniform vec3 uPage; uniform sampler2D tDiffuse; uniform vec2 uCar;
     varying vec2 p; varying vec3 vWorld; varying vec4 vMirror; varying vec4 vClip;
     ${NOISE}
     ${EDGE}
@@ -38,14 +44,24 @@ const floorShader = (mirror: boolean) => ({
       float r = length(p);
       float grain = noise(p * 2.3) * 0.6 + noise(p * 9.0) * 0.4;
       float pool = 1.0 - smoothstep(0.5, 7.0, r);
-      vec3 c = color * (0.25 + 0.75 * pool * pool) * (0.8 + 0.4 * grain);
+      vec3 c = color * (0.25 + 0.75 * pool * pool) * (0.9 + 0.2 * grain);
       #ifdef MIRROR
-        // A floor mirrors most when you look along it.
+        // Nine looks at a shrunken copy of the mirror picture: a soft, even blur that widens away from the car.
+        float spread = (0.003 + 0.006 * smoothstep(1.0, 3.6, r)) * vMirror.w;
+        vec3 seen = texture2DProj(tDiffuse, vMirror, 1.5).rgb * 0.2;
+        for (int i = 0; i < 8; i++) {
+          float a = float(i) * 0.7853982 + 0.4;
+          vec4 at = vMirror;
+          at.xy += vec2(cos(a), sin(a)) * spread * (i % 2 == 0 ? 1.0 : 0.55);
+          seen += texture2DProj(tDiffuse, at, 2.0).rgb * 0.1;
+        }
+        // The image is strongest at the car's feet and gone a good metre away from it,
+        // and however white the car, it never lifts the floor above a dim sheen.
+        float away = length(max(abs(p) - uCar, 0.0));
         float glance = 1.0 - normalize(cameraPosition - vWorld).y;
-        vec4 at = vMirror;
-        at.xy += (vec2(noise(p * 7.0), noise(p * 7.0 + 31.0)) - 0.5) * 0.004 * at.w;
-        vec3 seen = texture2DProj(tDiffuse, at, 2.0).rgb * 0.5 + texture2DProj(tDiffuse, at, 3.4).rgb * 0.5;
-        c += seen * (0.16 + 0.6 * pow(glance, 3.0)) * (0.55 + 0.45 * grain);
+        seen *= (0.07 + 0.22 * pow(glance, 3.0)) * exp(-away * away / 0.5);
+        float bright = max(seen.r, max(seen.g, seen.b));
+        c += seen * (${SHEEN} * (1.0 - exp(-bright / ${SHEEN})) / max(bright, 0.0001));
       #endif
       gl_FragColor = vec4(mix(c, uPage, max(smoothstep(3.4, 8.5, r), edge())), 1.0);
       ${OUTPUT}
@@ -53,7 +69,7 @@ const floorShader = (mirror: boolean) => ({
 });
 
 /** Floor with the car mirrored in it: the scene is drawn a second time, so desktops only. */
-const MirrorFloor = () => {
+const MirrorFloor = ({ footprint }: { footprint: Vector2 }) => {
   const size = useThree((state) => state.size);
   const floor = useMemo(() => {
     const reflector = new Reflector(new CircleGeometry(RADIUS, 64), { shader: floorShader(true), color: LIT, multisample: 0 });
@@ -62,8 +78,14 @@ const MirrorFloor = () => {
     const picture = reflector.getRenderTarget().texture;
     picture.generateMipmaps = true;
     picture.minFilter = LinearMipmapLinearFilter;
+    // No need to take the mirror picture again for the picture of the lamps.
+    const takePicture = reflector.onBeforeRender;
+    reflector.onBeforeRender = (...scene) => {
+      if (!lampPass.drawing) takePicture.apply(reflector, scene);
+    };
     return reflector;
   }, []);
+  useEffect(() => void (floor.material as ShaderMaterial).uniforms.uCar.value.copy(footprint), [floor, footprint]);
   useEffect(
     () => () => {
       floor.geometry.dispose();
@@ -86,4 +108,8 @@ const PlainFloor = () => {
   );
 };
 
-export const Floor = ({ mirror }: { mirror: boolean }) => (mirror ? <MirrorFloor /> : <PlainFloor />);
+export const Floor = ({ mirror, car }: { mirror: boolean; car: Car }) => {
+  const [length, width] = car.dimensions;
+  const footprint = useMemo(() => new Vector2(width / 2000, length / 2000), [width, length]);
+  return mirror ? <MirrorFloor footprint={footprint} /> : <PlainFloor />;
+};

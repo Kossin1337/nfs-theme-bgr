@@ -9,9 +9,9 @@ type Tweak = Partial<Pick<MeshStandardMaterial, "roughness" | "metalness" | "opa
  * glass and chrome. A colour is applied only to parts that are plainly coloured in the file.
  */
 const PARTS: Record<string, Tweak> = {
-  // Dark tinted glass: mostly mirror, a hint of the cabin behind it.
-  glass: { color: "#05080b", opacity: 0.8, roughness: 0.03, metalness: 0, envMapIntensity: 1.2 },
-  lens: { color: "#dde6ee", opacity: 0.1, roughness: 0.02, metalness: 0, envMapIntensity: 1.2 },
+  // Dark tinted glass with the cabin showing through.
+  glass: { color: "#05080b", opacity: 0.62, roughness: 0.03, metalness: 0, envMapIntensity: 0.1 },
+  lens: { color: "#dde6ee", opacity: 0.1, roughness: 0.02, metalness: 0, envMapIntensity: 0.25 },
   // Rubber is dark grey, never black, and barely reflects.
   tire: { color: "#17171a", roughness: 0.86, metalness: 0, envMapIntensity: 0.6 },
   black: { color: "#0e0e10", roughness: 0.62, metalness: 0 },
@@ -29,24 +29,32 @@ const PARTS: Record<string, Tweak> = {
   indicator: { roughness: 0.15, metalness: 0 },
 };
 
+/** The brightest a reflection on glass may get; 1 is white paper. */
+const GLASS_CEILING = "0.07";
+
 /** "leather-8a7356" is the leather part in a colour of its own. */
 const partOf = (material: Material) => material.name.split("-")[0];
 
 /**
- * Glass is only as see-through as it is dark: where it mirrors a lamp, the reflection
- * should hide what is behind it instead of fading with the glass.
+ * Glass stays glass from every side: dark, see-through, with only a faint image of the
+ * studio on it. Left alone, a raked windscreen mirrors the whole overhead lamp bank and
+ * turns into a grey slab; here the reflection levels off at a low ceiling, so the bank
+ * becomes a soft sheen and only the brightest strip still draws a line.
  */
-const mirrorOverTint = (material: MeshStandardMaterial) => {
+const faintMirror = (material: MeshStandardMaterial) => {
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `float tint = diffuseColor.a;
-      diffuseColor.a = mix(tint, 1.0, clamp(dot(totalSpecular, vec3(0.3333)), 0.0, 1.0));
-      outgoingLight = (totalDiffuse * tint + totalSpecular) / diffuseColor.a;
+      float mirrored = max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b));
+      vec3 sheen = totalSpecular * (${GLASS_CEILING} * (1.0 - exp(-mirrored / ${GLASS_CEILING})) / max(mirrored, 0.0001));
+      // The sheen lies on top of the tint instead of fading with it.
+      diffuseColor.a = tint + (1.0 - tint) * dot(sheen, vec3(0.3333));
+      outgoingLight = (totalDiffuse * tint + sheen + totalEmissiveRadiance) / diffuseColor.a;
       #include <opaque_fragment>`
     );
   };
-  material.customProgramCacheKey = () => "mirror-over-tint";
+  material.customProgramCacheKey = () => "faint-mirror";
 };
 
 /** A lamp is a beam: blinding when you look into it, a dim glow from the side. */
@@ -69,17 +77,22 @@ export const dress = (source: MeshStandardMaterial): MeshStandardMaterial => {
     return new MeshPhysicalMaterial({ name, map, normalMap, side });
   }
   const material = source.clone();
+  // See-through parts stay themselves in the picture of the lamps (Effects.tsx), or they would hide the lamps behind them.
+  if (material.transparent) material.allowOverride = false;
   const tweak = PARTS[part];
   if (!tweak) return material;
   const { color, ...rest } = tweak;
   Object.assign(material, rest);
   if (color && !material.map && source.name === part) material.color.set(color);
-  if (part === "glass" || part === "lens") mirrorOverTint(material);
+  if (part === "glass" || part === "lens") faintMirror(material);
   if (part === "headlight" || part === "taillight") beam(material);
   return material;
 };
 
-/** Applies the visitor's choices. Only numbers and colours change, never the shader. */
+/**
+ * Applies the visitor's choices. Only numbers and colours change, never the shader.
+ * Lamps that are on are the only solid parts of the car that glow (Effects.tsx).
+ */
 export const applyLook = (material: MeshStandardMaterial, look: CarLook) => {
   switch (partOf(material)) {
     case "paint":
@@ -94,11 +107,13 @@ export const applyLook = (material: MeshStandardMaterial, look: CarLook) => {
       break;
     case "headlight":
       material.emissive.set("#dfe9ff");
-      material.emissiveIntensity = look.lights ? 5 : 0;
+      material.emissiveIntensity = look.lights ? 4 : 0;
+      material.allowOverride = !look.lights;
       break;
     case "taillight":
       material.emissive.set("#ff160e");
-      material.emissiveIntensity = look.lights ? 4 : 0;
+      material.emissiveIntensity = look.lights ? 2.6 : 0;
+      material.allowOverride = !look.lights;
       break;
   }
 };

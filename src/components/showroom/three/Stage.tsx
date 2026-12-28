@@ -16,10 +16,10 @@ export interface StageProps {
 const stillPreferred = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Everything around the car: floor, turntable and backdrop. */
-export const Stage = ({ reflections }: StageProps) => (
+export const Stage = ({ car, reflections }: StageProps) => (
   <>
     <Backdrop />
-    <Floor mirror={reflections} />
+    <Floor mirror={reflections} car={car} />
     <Turntable still={stillPreferred()} />
   </>
 );

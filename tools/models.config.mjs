@@ -1,9 +1,17 @@
 // Recipe for each file in public/models. Where the source files come from is listed
 // in src/data/models.ts. Roles map material names (or numbers) to the names the site
-// recolours; "drop" removes a part, anything not listed keeps its own look.
+// recolours; "drop" removes a part, anything not listed keeps its own look. A rule may end
+// with a pattern for the node path ("…/Wheel_0_0") when one material means different things.
+// Besides file, length (mm) and roles a car can set:
+//   flip, yaw            it faces backwards, or sits askew by this many degrees, in its file
+//   smooth, relax        give the paint new normals with this crease angle; relax evens out lumpy panels (rounds)
+//   straighten           [tyre materials, other wheel parts]: turn posed front wheels straight
+//   triangles, texture   triangle budget (150000) and largest texture side (1024)
+//   dropNodes, dropBoxes remove parts by node name, or inside boxes given in metres
+//   split                divide a material that keeps its colours in one flat picture
 const PLATE = [/^License_Plate/, "drop"];
 /** Material names shared by every car in the openx-assets collection. */
-const OPENX = [PLATE, [/^Body$/, "paint"], [/^Rim/, "rim"], [/^Metal$/, "rim", /^Wheel/], [/^Metal$/, "metal"], [/Caliper/, "caliper"], [/^Lamp_White/, "headlight"], [/^Headlight/, "chrome"], [/^Body_Glass$/, "lens", /^Frontlights/], [/^(Body_)?Glass$/, "glass"], [/^Lamp_Red|^Taillight|^Reflector_Red/, "taillight"], [/^Lens_Red/, "taillight"], [/^Lamp_Amber|^Reflector_Amber|^Lens_Amber/, "indicator"], [/^Lens_Clear/, "lens"], [/^Tire/, "tire"], [/^Chrome|^Mirror/, "chrome"], [/^(Metal_Dark|Brake_Disc|Dark_Metal)/, "darkmetal"], [/^Leather_Beige/, "leather:#8a7356"], [/^Leather|^Interior|^Headliner/, "interior"], [/Black_Gloss/, "gloss"], [/Black|Plastic|Grey/, "black"], [/^Reflector/, "metal"]];
+const OPENX = [PLATE, [/^Body$/, "paint"], [/^Rim/, "rim"], [/^Metal$/, "rim", /\/Wheel_/], [/^Metal$/, "metal"], [/Caliper/, "caliper"], [/^Lamp_White/, "headlight"], [/^Headlight/, "chrome"], [/^Body_Glass$/, "lens", /\/Frontlights/], [/^(Body_)?Glass$/, "glass"], [/^Lamp_Red|^Taillight|^Reflector_Red/, "taillight"], [/^Lens_Red/, "taillight"], [/^Lamp_Amber|^Reflector_Amber|^Lens_Amber/, "indicator"], [/^Lens_Clear/, "lens"], [/^Tire/, "tire"], [/^Chrome|^Mirror/, "chrome"], [/^(Metal_Dark|Brake_Disc|Dark_Metal)/, "darkmetal"], [/^Leather_Beige/, "leather:#8a7356"], [/^Leather|^Interior|^Headliner/, "interior"], [/Black_Gloss/, "gloss"], [/Black|Plastic|Grey/, "black"], [/^Reflector/, "metal"]];
 export const MODELS = {
   "bmw-x5": { file: "bmw_x5_g05.glb", length: 4922, triangles: 160000, roles: [[0, "drop"], [1, "drop"], [/common_Paint/, "paint"], [/Rim_Paint/, "rim"], [/Tire/, "tire"], [/Lens_red|Glass_opaque_re/, "taillight"], [15, "taillight"], [19, "taillight"], [/LightEffect/, "drop"], [33, "drop"], [14, "drop"], [/Lens_clear/, "lens"], [/Glass_1sided/, "glass"], [/Glass/, "gloss"], [/Plastic_gloss/, "gloss"], [/Plastic/, "black"], [/Brake_Discs|Aluminum/, "metal"], [/Chrome/, "chrome"], [/Emission/, "drop"], [/M_I_/, "interior"]] },
   "bmw-m3-e30": { file: "bmw-m3-e30.glb", length: 4346, smooth: 40, straighten: [/TIRE/, /^(rim|caliper|Brake_Disc)$/], roles: [[/PAINT/, "paint"], [/WINDOWS/, "glass"], [/TAILLIGHT/, "taillight"], [/HEADLIGHT/, "headlight"], [/LENS/, "keep"], [/Calipers/, "caliper"], [/PLASTIC/, "black"], [/BLACKOUT/, "gloss"], [/CHROME|MIRROR/, "chrome"], [/RIM/, "rim"], [/Logo_Plane/, "drop"]] },
@@ -19,20 +27,19 @@ export const MODELS = {
   "mercedes-amg-gt": { file: "mercedes-benz-amg-gt.glb", length: 4546, yaw: -13.1, straighten: [/^tire$/, /^(rim|caliper|darkmetal)$/], roles: [[0, "drop"], [1, "paint"], [5, "caliper"], [7, "rim"], [6, "darkmetal"], [28, "glass"], [10, "taillight"], [29, "taillight"], [20, "tire"]] },
   "mercedes-g55-amg": { file: "mercedes_g_class_2008.glb", flip: true, length: 4662, roles: OPENX },
   "mercedes-sl65-black": { file: "mercedes_sl65amg_2008_black.glb", flip: true, length: 4605, roles: [["Glass", "glass"], ["Carbon", "gloss"], ...OPENX] },
-  "mercedes-300sl": { file: "mercedes-300sl.glb", length: 4520, roles: [["main_color", "paint"], ["chrome", "chrome"], ["mid-chrome", "rim"], ["black", "black"], ["tire", "tire"], [1, "glass"], [2, "drop"], [7, "keep"]] },
+  "mercedes-300sl": { file: "mercedes-300sl.glb", length: 4520, roles: [["main_color", "paint"], ["chrome", "chrome"], ["mid-chrome", "rim"], ["black", "black"], ["tire", "tire"], [1, "lens"], [5, "gloss"], [2, "drop"], [7, "keep"]] },
   "lamborghini-revuelto": { file: "lamborghini-revuelto.glb", length: 4947, smooth: 40, relax: 5, roles: [["Body", "paint"], ["Windows", "glass"], [23, "rim"], ["Caliper", "caliper"], ["Light", "headlight"], [14, "headlight"], [/Headlight_glass/, "lens"], [/Tail_light|Taillight/, "taillight"], ["Tire", "tire"], ["Plastic", "gloss"]] },
   "lamborghini-gallardo": { file: "lamborghini-gallardo.glb", length: 4345, smooth: 40, texture: 512, roles: [["paint", "paint"], ["glass", "glass"], [27, "rim"], ["caliper", "caliper"], ["emission_1", "headlight"], ["glass_red", "taillight"], ["glass_yellow", "indicator"], [/glass_(trans|lens)/, "lens"], [16, "drop"]] },
   "lamborghini-urus": { file: "lamborghini-urus.glb", flip: true, length: 5112, smooth: 40, relax: 5, roles: [["glass", "glass"]], split: { 0: [["#ffd21f", 70, "paint"], ["#888888", 40, "darkmetal"], ["#050505", 24, "gloss"]], 1: [["#ffd21f", 70, "caliper"], ["#ef2a2a", 60, "taillight"], ["#ff6d20", 50, "indicator"], ["#dcdcdc", 30, "headlight"], ["#a8a8a8", 30, "rim"], ["#2f2f2f", 14, "tire"]] } },
   "mclaren-p1-gtr": { file: "mclaren-p1-gtr.glb", length: 4588, smooth: 40, roles: [[/^(main_body|wing)$/, "paint"], [/windows$/, "glass"], ["headlight_glass", "lens"], ["headlight_light", "headlight"], [/tail_light_(light|glass)/, "taillight"], ["brake", "caliper"], ["rims", "rim"], ["side_mirrors_glass", "chrome"]] },
-  "bugatti-veyron-ss": { file: "bugatti-veyron.glb", length: 4462, roles: [[0, "paint"], [2, "rim"]] },
+  "bugatti-veyron-ss": { file: "bugatti-veyron.glb", length: 4462, roles: [[0, "caliper", /Wheel/], [0, "paint"], [2, "rim", /Wheel/]] },
   "pagani-zonda-cinque": { file: "pagani-zonda-cinque.glb", length: 4435, roles: [["windows", "glass"]], split: { 1: [["#ff8428", 80, "paint"]] } },
   "koenigsegg-gemera": { file: "koenigsegg-gemera.glb", flip: true, length: 4975, smooth: 40, roles: [["Main_Body", "paint"], ["Windows", "glass"], [22, "headlight"], [24, "taillight"]] },
   "koenigsegg-one": { file: "koenigsegg-one.glb", length: 4500, roles: [["glass", "glass"], [17, "paint"]] },
   "rolls-royce-phantom": { file: "rolls-royce-phantom.glb", length: 5762, roles: [["car_body_in", "paint"], [4, "glass"], [0, "chrome"], [3, "chrome"], [5, "headlight"], [8, "headlight"], [38, "lens"]] },
-  "land-rover-defender-110": { file: "land-rover-defender-110.glb", length: 4639, dropNodes: /^Object_669$/, triangles: 130000, roles: [["glass", "glass"], [4, "paint"], ["rubber", "tire"], ["chrome", "metal"]] },
+  "land-rover-defender-110": { file: "land-rover-defender-110.glb", length: 4639, dropNodes: /^Object_669$/, triangles: 130000, straighten: [/^tire$/, /^(Material|Material\.001|metal)$/], roles: [["glass", "glass"], [4, "paint"], ["Material.002", "tire"], ["rubber", "black"], ["chrome", "metal"]] },
   "gmc-hummer-ev": { file: "gmc_hummer_2021.glb", flip: true, length: 5507, roles: OPENX },
   "toyota-supra-mk4": { file: "toyota-supra-mk.glb", length: 4514, smooth: 40, roles: [[/CAR_PAINT/, "paint"], [/WINDOWS/, "glass"], [/RIM/, "rim"], [/SHADOW/, "drop"], [/MIRROR/, "chrome"], [/LIGHT_GLASS/, "keep"]] },
   "nissan-350z": { file: "nissan_350z_2003.glb", flip: true, length: 4310, roles: OPENX },
   "nissan-skyline-r32": { file: "nissan_skyline_gtr_1989.glb", flip: true, length: 4545, smooth: 40, roles: OPENX },
-  "chevrolet-camaro": { file: "chevrolet-camaro-pro.glb", flip: true, length: 4775, smooth: 40, roles: [["body", "paint"], [/glass/, "glass"], ["chrome", "chrome"], ["lamp", "keep"]] },
 };
