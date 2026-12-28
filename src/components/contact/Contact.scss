@@ -1,27 +1,36 @@
 @use "../../styles/tokens" as *;
 
 .contact {
-  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  // margin-top: 20rem;
   align-items: center;
-  gap: 1.5rem;
-  // height: calc(100vh - 60px);
   min-height: 100vh;
-  padding: 7rem 1.25rem 3rem;
+  min-height: 100svh;
+  padding: calc(#{$nav-height} + 1rem) 1.25rem 3rem;
   color: #fefefe;
   background-color: rgba(5, 0, 5, 1);
 
+  // Part of the flow: however it wraps, it can't end up underneath the heading.
   .bg-text {
-    position: absolute;
-    top: 7.5%;
     opacity: 0.2;
-    font-size: 6rem;
+    // One line from tablets up (6rem as designed from 1400px), two balanced lines on phones.
+    font-size: clamp(2.6rem, 6.8vw, 6rem);
+    line-height: 1.1;
     color: #00ccff;
     text-align: center;
+    text-wrap: balance;
     pointer-events: none;
+  }
+
+  .contact-body {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    padding-top: 1.5rem;
   }
 
   .title {
@@ -31,37 +40,24 @@
     background-image: linear-gradient(to right, #0893e4, #10c2ee);
     -webkit-text-fill-color: transparent;
     -webkit-background-clip: text;
+    background-clip: text;
     padding: 0 2rem;
-  }
-}
-
-@media screen and (max-width: 1420px) {
-  .contact {
-    .bg-text {
-      font-size: 5rem;
-    }
-  }
-}
-
-@include down($tablet) {
-  .contact {
-    .bg-text {
-      font-size: 4rem;
-    }
   }
 }
 
 @include down($phone) {
   .contact {
-    justify-content: flex-start;
-
+    // "Accelerate" alone has to fit a 320px screen.
     .bg-text {
-      top: 6rem;
-      font-size: 2.6rem;
+      font-size: min(2.6rem, 11vw);
+    }
+
+    .contact-body {
+      justify-content: flex-start;
+      padding-top: 2rem;
     }
 
     .title {
-      margin-top: 6.5rem;
       font-size: 2.4rem;
       padding: 0 0.5rem;
     }

@@ -26,7 +26,9 @@ const Footer = () => {
       viewport={{ once: true }}
     >
       <motion.div className="footer" variants={footerVariants}>
-        <span className="title">BGR GARAGE</span>
+        <Link className="title" to="/">
+          BGR GARAGE
+        </Link>
         <div className="icons">
           {SOCIALS.map(({ id, label, icon }) =>
             SOCIAL_LINKS[id] ? (
@@ -34,7 +36,8 @@ const Footer = () => {
                 {icon}
               </a>
             ) : (
-              <div key={id} className={`social-icon ${id}`}>
+              // No address yet (see data/site.ts): shown as a plain badge, not announced or styled as a link.
+              <div key={id} className={`social-icon ${id}`} aria-hidden="true">
                 {icon}
               </div>
             )

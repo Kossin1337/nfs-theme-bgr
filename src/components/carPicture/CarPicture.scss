@@ -9,9 +9,14 @@
   gap: 0.9rem;
   color: rgba(255, 255, 255, 0.55);
 
-  svg {
+  svg,
+  .mark-loading {
     width: 26%;
+    aspect-ratio: 1;
     max-height: 55%;
+  }
+
+  svg {
     fill: rgba(255, 255, 255, 0.16);
   }
 
@@ -23,6 +28,6 @@
 
   span {
     font-family: $font-body;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 }

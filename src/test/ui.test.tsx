@@ -81,6 +81,18 @@ describe("carousel", () => {
     act(() => void vi.advanceTimersByTime(5000));
     expect(current()).toBe(2);
   });
+
+  it("waits while someone tabs through its controls", () => {
+    vi.useFakeTimers();
+    render(<Main />);
+    const next = screen.getByRole("button", { name: "Next slide" });
+    act(() => next.focus());
+    act(() => void vi.advanceTimersByTime(12000));
+    expect(current()).toBe(0);
+    act(() => next.blur());
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(current()).toBe(1);
+  });
 });
 
 describe("navigation", () => {
@@ -109,5 +121,25 @@ describe("fleet list", () => {
     expect(screen.queryByRole("button", { name: "View Land Cruiser 300 in 3D" })).not.toBeInTheDocument();
     expect(screen.getAllByText("Photo coming soon").length).toBeGreaterThan(0);
     expect(onView).toHaveBeenCalledWith(offRoad.find(({ id }) => id === "land-rover-defender-110"));
+  });
+
+  it("starts with full rows for the screen width and shows the rest on request", async () => {
+    const screenWhere = (matches: (media: string) => boolean) =>
+      vi.stubGlobal("matchMedia", (media: string) => ({ matches: matches(media), media, addEventListener() {}, removeEventListener() {} }));
+
+    // One column on phones: both max-width queries match, the min-width one doesn't.
+    screenWhere((media) => media.includes("max-width"));
+    const { unmount } = render(<Fleet onView={vi.fn()} />, { wrapper: MemoryRouter });
+    expect(screen.getAllByRole("listitem")).toHaveLength(6);
+    unmount();
+
+    // Three columns on a laptop: none of the queries match.
+    screenWhere(() => false);
+    render(<Fleet onView={vi.fn()} />, { wrapper: MemoryRouter });
+    expect(screen.getAllByRole("listitem")).toHaveLength(9);
+    await userEvent.click(screen.getByRole("button", { name: `Show all ${FLEET.length} cars` }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(FLEET.length);
+    await userEvent.click(screen.getByRole("button", { name: "Classic" }));
+    expect(screen.queryByRole("button", { name: /^Show all/ })).not.toBeInTheDocument();
   });
 });

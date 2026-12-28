@@ -16,9 +16,12 @@ const LINKS = [
   { to: "/#about", label: "About Us" },
 ];
 
+// Keep in step with $nav-break in styles/_tokens.scss.
+const NAV_BREAK = "(max-width: 960px)";
+
 const Navigation = () => {
   const [open, setOpen] = useState(false);
-  const isMobile = useMediaQuery("(max-width: 860px)");
+  const isMobile = useMediaQuery(NAV_BREAK);
   const menuOpen = isMobile && open;
   const close = () => setOpen(false);
 

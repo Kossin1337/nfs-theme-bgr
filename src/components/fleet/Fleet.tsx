@@ -6,20 +6,34 @@ import { type Car, CATEGORIES, type Category, FLEET } from "../../data/fleet";
 import { hasModel } from "../../data/models";
 import { displayText } from "../../utils/displayText";
 import { priceLabel } from "../../utils/price";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import CarPicture from "../carPicture/CarPicture";
 
 import "./Fleet.scss";
 
-const PAGE = 9;
+/**
+ * Cards shown before "Show all": full rows for the number of columns
+ * Fleet.scss lays out at this width (1, 2, 4, otherwise 3).
+ */
+const usePageSize = () => {
+  const one = useMediaQuery("(max-width: 640px)");
+  const two = useMediaQuery("(max-width: 1200px)");
+  const four = useMediaQuery("(min-width: 1700px)");
+  if (one) return 6;
+  if (two) return 8;
+  return four ? 12 : 9;
+};
 
 const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
   const [category, setCategory] = useState<Category | null>(null);
-  const [limit, setLimit] = useState(PAGE);
+  const [showAll, setShowAll] = useState(false);
+  const pageSize = usePageSize();
   const cars = category ? FLEET.filter((car) => car.category === category) : FLEET;
+  const shown = showAll ? cars : cars.slice(0, pageSize);
 
   const pick = (next: Category | null) => {
     setCategory(next);
-    setLimit(PAGE);
+    setShowAll(false);
   };
 
   return (
@@ -39,7 +53,7 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
         ))}
       </div>
       <ul className="cards">
-        {cars.slice(0, limit).map((car) => (
+        {shown.map((car) => (
           <li className="card" key={car.id}>
             <CarPicture car={car} />
             <span className="card-brand">{brandName(car.brand)}</span>
@@ -61,8 +75,8 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
           </li>
         ))}
       </ul>
-      {limit < cars.length && (
-        <button type="button" className="show-more" onClick={() => setLimit(cars.length)}>
+      {shown.length < cars.length && (
+        <button type="button" className="show-more" onClick={() => setShowAll(true)}>
           Show all {cars.length} cars
         </button>
       )}

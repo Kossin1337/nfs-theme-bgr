@@ -17,6 +17,27 @@
   font-display: swap;
 }
 
+// Shown for the moment before the web fonts arrive. Sized to match them, so the
+// text keeps its place instead of reflowing (both web fonts run about 20% wider
+// than a system sans-serif).
+@font-face {
+  font-family: "Orbitron Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 122%;
+  ascent-override: 83%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "NFS Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 119%;
+  ascent-override: 65%;
+  descent-override: 19%;
+  line-gap-override: 0%;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -27,6 +48,8 @@ html {
   // Keep text at its CSS size when phones rotate.
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  // Dark scrollbars, date pickers and autofill to match the page.
+  color-scheme: dark;
 }
 
 body {

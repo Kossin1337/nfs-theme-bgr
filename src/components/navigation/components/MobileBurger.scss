@@ -1,3 +1,5 @@
+@use "../../../styles/tokens" as *;
+
 .icon {
   border: none;
   background: none;
@@ -8,17 +10,26 @@
   display: inline-block;
   transition: 0.1s ease;
   transform: scale(0.8);
+  @include focus-ring;
 
-  &:not(.open):hover span:nth-child(1) {
-    transform: rotate(-3deg) scaleY(1.1);
+  &:focus-visible {
+    outline-offset: 10px;
   }
 
-  &:not(.open):hover span:nth-child(2) {
-    transform: rotate(3deg) scaleY(1.1);
-  }
+  &:not(.open) {
+    @include hover {
+      span:nth-child(1) {
+        transform: rotate(-3deg) scaleY(1.1);
+      }
 
-  &:not(.open):hover span:nth-child(3) {
-    transform: rotate(-4deg) scaleY(1.1);
+      span:nth-child(2) {
+        transform: rotate(3deg) scaleY(1.1);
+      }
+
+      span:nth-child(3) {
+        transform: rotate(-4deg) scaleY(1.1);
+      }
+    }
   }
 
   // Finger-sized hit area without changing the icon.
@@ -71,7 +82,8 @@
   span {
     background-color: rgb(255, 162, 0) !important;
   }
-  &:hover {
+
+  @include hover {
     span {
       background-color: rgb(255, 162, 0) !important;
       box-shadow: 0px 1px 2px 0px rgba(255, 162, 0, 0.7),
@@ -83,7 +95,7 @@
 }
 
 .icon.disabled {
-  &:hover {
+  @include hover {
     span {
       background-color: rgba(100, 225, 255, 0.7);
       box-shadow: 0px 1px 2px 0px rgba(0, 255, 255, 0.7),

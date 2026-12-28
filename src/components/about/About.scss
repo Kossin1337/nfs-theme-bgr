@@ -15,24 +15,26 @@
   border-top: 2px solid rgba(20, 7, 20, 1);
   background-color: rgba(5, 0, 5, 1);
 
-  span {
-    text-align: center;
-  }
-
   .special-text {
     font-weight: normal;
     text-align: center;
-    font-size: 5rem;
+    font-size: $heading-fluid;
     background-image: linear-gradient(to right, #0893e4, #10c2ee);
     -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text;
     background-clip: text;
-    // -webkit-background-clip: text;
     padding: 0 2rem;
   }
 
   .secondary-text {
-    font-size: 3rem;
+    // 26px on phones, 36px on tablets, 48px from 1230px up.
+    font-size: clamp(1.6rem, 1rem + 2.6vw, 3rem);
     text-align: center;
+
+    // Two separate statements, not one paragraph.
+    & + .secondary-text {
+      margin-top: 0.35em;
+    }
   }
 }
 
@@ -40,14 +42,6 @@
   .about {
     min-height: 70vh;
     padding: 4rem 6%;
-
-    .special-text {
-      font-size: 4rem;
-    }
-
-    .secondary-text {
-      font-size: 2.25rem;
-    }
   }
 }
 
@@ -57,12 +51,7 @@
     padding-top: 6rem;
 
     .special-text {
-      font-size: 3rem;
       padding: 0 0.5rem;
-    }
-
-    .secondary-text {
-      font-size: 1.6rem;
     }
   }
 }

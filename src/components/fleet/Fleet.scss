@@ -11,7 +11,8 @@
   border-top: 2px solid rgba(20, 7, 20, 1);
 
   .fleet-title {
-    font-size: 5rem;
+    padding: 0 $italic-overhang;
+    font-size: $heading-fluid;
     font-weight: normal;
     text-align: center;
     @include gradient-text;
@@ -40,12 +41,16 @@
       background-color: rgba(0, 119, 255, 0.25);
       transition: all 0.15s ease;
 
-      &:hover {
+      @include hover {
         background-color: rgba(20, 100, 220, 0.6);
       }
 
       &.active {
         background-color: rgba(20, 100, 200, 0.9);
+      }
+
+      @include touch {
+        min-height: 44px;
       }
     }
   }
@@ -73,7 +78,7 @@
       transition: transform 0.35s ease;
     }
 
-    &:hover {
+    @include hover {
       background-color: rgba(16, 194, 238, 0.06);
 
       img {
@@ -118,6 +123,9 @@
       button,
       a {
         cursor: pointer;
+        min-height: 44px;
+        display: grid;
+        place-content: center;
         padding: 0.8rem 0.5rem;
         border: none;
         border-radius: 10px;
@@ -131,7 +139,7 @@
         background-color: rgba(25, 25, 25, 1);
         transition: all 0.15s ease;
 
-        &:hover {
+        @include hover {
           color: #00ccff;
         }
       }
@@ -140,7 +148,7 @@
         color: #0b0500;
         background-color: $orange;
 
-        &:hover {
+        @include hover {
           color: #0b0500;
           background-color: #ffc04d;
         }
@@ -150,6 +158,7 @@
 
   .show-more {
     cursor: pointer;
+    min-height: 44px;
     padding: 0.9rem 2rem;
     border: 1px solid rgba(16, 194, 238, 0.35);
     border-radius: 10px;
@@ -160,9 +169,16 @@
     color: $text;
     background: none;
 
-    &:hover {
+    @include hover {
       color: #00ccff;
     }
+  }
+}
+
+// Column counts below are mirrored by usePageSize in Fleet.tsx.
+@include up($desktop-lg) {
+  .fleet .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -180,10 +196,6 @@
   .fleet {
     padding: 6rem 5% 4rem;
     gap: 2rem;
-
-    .fleet-title {
-      font-size: 3rem;
-    }
 
     .cards {
       grid-template-columns: minmax(0, 1fr);

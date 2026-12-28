@@ -1,28 +1,56 @@
 import { AdaptiveDpr } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { type RefObject, Suspense, useMemo, useState } from "react";
 import type { Car } from "../../../data/fleet";
-import { CarModel } from "./CarModel";
 import { Effects } from "./Effects";
+import type { PartHandler } from "./Interactive";
+import { type Arrival, StageLink, type ViewName } from "./link";
 import type { CarLook } from "./look";
-import { Rig, type RigProps } from "./Rig";
-import { CarShadow, Stage } from "./Stage";
+import { type Frame, Rig, type SceneHandle } from "./Rig";
+import { Stage } from "./Stage";
 import { Studio } from "./Studio";
-import { Entrance } from "./Transition";
+import { Showcase } from "./Transition";
 
-export type { SceneHandle } from "./Rig";
+export { preloadCar } from "./cache";
+export type { Arrival, CarPart, ViewName } from "./link";
+export type { Frame, SceneHandle } from "./Rig";
 
-interface SceneProps extends RigProps {
+export interface SceneProps {
+  /** The visitor's choice. It takes the stage as soon as its model has loaded. */
   car: Car;
   look: CarLook;
   /** Rendering stops completely while the section is off screen. */
   active: boolean;
+  autoRotate: boolean;
+  reducedMotion: boolean;
   /** Mirror floor; skipped on phones and tablets. */
   reflections: boolean;
+  /** Parts of the canvas hidden behind panels and buttons. */
+  frame: Frame;
+  handle: RefObject<SceneHandle | null>;
+  onArrive: (arrival: Arrival) => void;
+  onView: (view: ViewName | null) => void;
+  /** The mouse rests on a part that does something, or no longer does. */
+  onHover: PartHandler;
+  /** A part of the car was clicked or tapped. */
+  onPart: PartHandler;
 }
 
-/** Puts the pieces together. Camera: Rig. Car arrival: Transition. Surroundings: Stage, Studio, Effects. */
-const Scene = ({ car, look, active, autoRotate, reflections, panels, handle }: SceneProps) => {
+const BACKGROUND = "#050005";
+
+/** Puts the pieces together. Camera: Rig. Cars coming and going: Transition. Surroundings: Stage, Studio, Effects. */
+const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, frame, handle, onArrive, onView, onHover, onPart }: SceneProps) => {
+  const link = useMemo(() => new StageLink(), []);
+  const [arrival, setArrival] = useState<Arrival>({ car, serial: -1, from: 0, big: true, lights: false });
+  // The surroundings follow the car that is on stage, not the one still loading.
+  const [stagedLook, setStagedLook] = useState(look);
+  if (arrival.car.id === car.id && stagedLook !== look) setStagedLook(look);
+
+  const arrive = (next: Arrival) => {
+    setArrival(next);
+    onArrive(next);
+  };
+
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
@@ -33,18 +61,27 @@ const Scene = ({ car, look, active, autoRotate, reflections, panels, handle }: S
       // ticker never stops scrolling, so the canvas would never get a size.
       resize={{ scroll: false, debounce: 0 }}
     >
-      <color attach="background" args={["#050005"]} />
+      <color attach="background" args={[BACKGROUND]} />
+      {/* Cars drive in from and out into the dark; the Rig keeps it just behind the car. */}
+      <fog attach="fog" args={[BACKGROUND, 16, 25]} />
       <AdaptiveDpr />
       <Suspense fallback={null}>
         <Studio />
-        <Entrance key={car.id}>
-          <CarModel car={car} look={look} />
-          <CarShadow car={car} />
-        </Entrance>
       </Suspense>
-      <Stage car={car} look={look} reflections={reflections} />
-      <Effects car={car} look={look} reflections={reflections} />
-      <Rig car={car} autoRotate={autoRotate} panels={panels} handle={handle} />
+      <Showcase
+        car={car}
+        look={look}
+        link={link}
+        autoRotate={autoRotate}
+        reducedMotion={reducedMotion}
+        rig={handle}
+        onHover={onHover}
+        onPart={onPart}
+        onArrive={arrive}
+      />
+      <Stage car={arrival.car} look={stagedLook} reflections={reflections} />
+      <Effects car={arrival.car} look={stagedLook} reflections={reflections} />
+      <Rig arrival={arrival} frame={frame} link={link} reducedMotion={reducedMotion} handle={handle} onView={onView} />
     </Canvas>
   );
 };

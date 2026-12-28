@@ -1,3 +1,6 @@
+import { motion } from "motion/react";
+import type { ReactNode } from "react";
+
 import type { Car } from "../../../data/fleet";
 import { MODELS } from "../../../data/models";
 import type { CarLook, Finish } from "../three/look";
@@ -33,10 +36,31 @@ const CALIPERS = [
 ];
 const FINISHES: Finish[] = ["gloss", "metallic", "satin"];
 
+export type TuningSection = "paint" | "finish" | "rims" | "calipers";
+
+const LABELS: Record<TuningSection, string> = { paint: "Paint", finish: "Finish", rims: "Rims", calipers: "Calipers" };
+
+/** The options this car's model can actually show. */
+export const sectionsOf = (car: Car): TuningSection[] => {
+  const fixed = MODELS[car.id]?.fixed ?? [];
+  return [
+    ...(fixed.includes("paint") ? [] : (["paint", "finish"] as const)),
+    ...(fixed.includes("rims") ? [] : (["rims"] as const)),
+    ...(fixed.includes("calipers") ? [] : (["calipers"] as const)),
+  ];
+};
+
 interface ConfiguratorProps {
   car: Car;
   look: CarLook;
   onChange: (change: Partial<CarLook>) => void;
+  /** "panel" lists every option; "tabs" shows one at a time, for the small sheet on phones. */
+  layout?: "panel" | "tabs";
+  /** The option to show (tabs) or to point out (panel). */
+  section?: TuningSection;
+  onSection?: (section: TuningSection) => void;
+  /** Changes whenever the visitor asked for `section` again, e.g. by tapping a wheel. */
+  nudge?: number;
 }
 
 interface SwatchesProps {
@@ -48,61 +72,93 @@ interface SwatchesProps {
 }
 
 const Swatches = ({ label, options, value, onPick, custom }: SwatchesProps) => (
-  <fieldset className="swatches">
-    <legend>{label}</legend>
-    <div className="row">
-      {options.map(({ name, hex }) => (
-        <button
-          type="button"
-          key={name}
-          className={value === hex ? "swatch active" : "swatch"}
-          style={{ backgroundColor: hex }}
-          onClick={() => onPick(hex)}
-          aria-label={`${label}: ${name}`}
-          aria-pressed={value === hex}
-          title={name}
-        />
-      ))}
-      {custom && (
-        <label className="swatch custom" title="Any colour">
-          <span className="visually-hidden">Custom {label.toLowerCase()} colour</span>
-          <input type="color" value={value} onChange={(event) => onPick(event.target.value)} />
-        </label>
-      )}
-    </div>
-  </fieldset>
+  <div className="row">
+    {options.map(({ name, hex }) => (
+      <button
+        type="button"
+        key={name}
+        className={value === hex ? "swatch active" : "swatch"}
+        style={{ backgroundColor: hex }}
+        onClick={() => onPick(hex)}
+        aria-label={`${label}: ${name}`}
+        aria-pressed={value === hex}
+        title={name}
+      />
+    ))}
+    {custom && (
+      <label className="swatch custom" title="Any colour">
+        <span className="visually-hidden">Custom {label.toLowerCase()} colour</span>
+        <input type="color" value={value} onChange={(event) => onPick(event.target.value)} />
+      </label>
+    )}
+  </div>
 );
 
-const Configurator = ({ car, look, onChange }: ConfiguratorProps) => {
+const Configurator = ({ car, look, onChange, layout = "panel", section, onSection, nudge = 0 }: ConfiguratorProps) => {
   const paints = [{ name: "Original", hex: car.color }, ...PAINTS.filter(({ hex }) => hex !== car.color)];
-  const fixed = MODELS[car.id]?.fixed ?? [];
+  const available = sectionsOf(car);
+
+  const controls: Record<TuningSection, ReactNode> = {
+    paint: <Swatches label="Paint" options={paints} value={look.paint} onPick={(paint) => onChange({ paint })} custom />,
+    finish: (
+      <div className="row segmented">
+        {FINISHES.map((finish) => (
+          <button
+            type="button"
+            key={finish}
+            className={look.finish === finish ? "active" : undefined}
+            onClick={() => onChange({ finish })}
+            aria-pressed={look.finish === finish}
+          >
+            {finish}
+          </button>
+        ))}
+      </div>
+    ),
+    rims: <Swatches label="Rims" options={RIMS} value={look.rims} onPick={(rims) => onChange({ rims })} />,
+    calipers: <Swatches label="Calipers" options={CALIPERS} value={look.calipers} onPick={(calipers) => onChange({ calipers })} />,
+  };
+
+  if (layout === "tabs") {
+    const open = section && available.includes(section) ? section : available[0];
+    return (
+      <div className="configurator tabs">
+        {/* Plain toggle buttons, not ARIA tabs: the arrow keys already change car in the showroom. */}
+        <div className="tablist" role="group" aria-label="Option">
+          {available.map((id) => (
+            <button type="button" key={id} aria-pressed={id === open} className={id === open ? "active" : undefined} onClick={() => onSection?.(id)}>
+              {LABELS[id]}
+            </button>
+          ))}
+        </div>
+        {open && (
+          <div className="tabpanel" role="group" aria-label={LABELS[open]}>
+            {controls[open]}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="configurator">
-      {!fixed.includes("paint") && (
-        <>
-          <Swatches label="Paint" options={paints} value={look.paint} onPick={(paint) => onChange({ paint })} custom />
-          <fieldset className="swatches">
-            <legend>Finish</legend>
-            <div className="row segmented">
-              {FINISHES.map((finish) => (
-                <button
-                  type="button"
-                  key={finish}
-                  className={look.finish === finish ? "active" : undefined}
-                  onClick={() => onChange({ finish })}
-                  aria-pressed={look.finish === finish}
-                >
-                  {finish}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        </>
-      )}
-      {!fixed.includes("rims") && <Swatches label="Rims" options={RIMS} value={look.rims} onPick={(rims) => onChange({ rims })} />}
-      {!fixed.includes("calipers") && (
-        <Swatches label="Calipers" options={CALIPERS} value={look.calipers} onPick={(calipers) => onChange({ calipers })} />
-      )}
+      {available.map((id) => (
+        <fieldset className="swatches" key={id}>
+          <legend>{LABELS[id]}</legend>
+          {/* A short glow shows where the options for the part that was clicked on the car are. */}
+          {id === section && nudge > 0 && (
+            <motion.span
+              key={nudge}
+              className="nudge"
+              aria-hidden="true"
+              initial={{ opacity: 0.9, scaleX: 0.2 }}
+              animate={{ opacity: 0, scaleX: 1 }}
+              transition={{ duration: 1.1, ease: "easeOut" }}
+            />
+          )}
+          {controls[id]}
+        </fieldset>
+      ))}
     </div>
   );
 };

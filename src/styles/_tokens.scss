@@ -7,19 +7,31 @@ $orange: #ffa600;
 $nav-height: 80px;
 
 // Swap this one line to change the display face site-wide. See README, "Fonts".
-$font-display: "need_for_speed", "Orbitron", sans-serif;
-$font-body: "Orbitron", sans-serif;
+// The "... Fallback" faces (App.scss) are system fonts resized to the web fonts' proportions.
+$font-display: "need_for_speed", "Orbitron", "NFS Fallback", sans-serif;
+$font-body: "Orbitron", "Orbitron Fallback", sans-serif;
 
+$desktop-lg: 1700px;
 $laptop: 1600px;
 $desktop-sm: 1200px;
 $tablet: 960px;
-$nav-break: 860px;
+// Below this the menu no longer fits next to the logo. Keep in step with NAV_BREAK in Navigation.tsx.
+$nav-break: 960px;
 $phone-lg: 640px;
 $phone: 480px;
 $phone-sm: 360px;
 
+// Section headings: 44px on a 320px phone, growing evenly to 80px at 1180px and staying there.
+$heading-fluid: clamp(2.75rem, 1.9rem + 4.2vw, 5rem);
+
 @mixin down($width) {
   @media screen and (max-width: $width) {
+    @content;
+  }
+}
+
+@mixin up($width) {
+  @media screen and (min-width: $width) {
     @content;
   }
 }
@@ -29,6 +41,9 @@ $phone-sm: 360px;
     @content;
   }
 }
+
+// Room for the last slanted letter: clipping a gradient to italic text cuts off whatever leans past the box.
+$italic-overhang: 0.15em;
 
 @mixin gradient-text {
   -webkit-text-fill-color: transparent;
@@ -41,5 +56,32 @@ $phone-sm: 360px;
   &:focus-visible {
     outline: 2px solid $orange;
     outline-offset: 3px;
+  }
+}
+
+// Hover styles only where a pointer can hover: on touch screens :hover sticks to the last tapped element.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// Fingers need about 44px; mice don't, so the desktop look stays as designed.
+@mixin touch {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+// Grows the tappable area of a small control without changing how it looks.
+@mixin hit-area($x: 0px, $y: 0px) {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: (-$y) (-$x);
   }
 }

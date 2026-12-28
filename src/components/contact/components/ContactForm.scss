@@ -13,6 +13,7 @@
   textarea {
     width: 100%;
     box-sizing: border-box;
+    min-height: 44px;
     padding: 0.5rem;
     border-radius: 8px;
     border: none;
@@ -25,7 +26,11 @@
     color: rgba(0, 204, 255, 0.75);
     background-color: rgba(20, 20, 20, 1);
 
-    font-family: "Orbitron";
+    font-family: $font-body;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
   }
 
   input:focus,
@@ -48,6 +53,7 @@
   .submit-btn {
     cursor: pointer;
     width: 100%;
+    min-height: 44px;
     padding: 0.75rem 0;
     border: none;
     border-radius: 10px;
@@ -61,11 +67,11 @@
     color: #fefefe;
     // background-color: rgba(5, 5, 5, 0.5);
     background-color: rgba(25, 25, 25, 1);
-    font-family: "Orbitron";
+    font-family: $font-body;
     font-weight: 600;
     text-transform: uppercase;
 
-    &:hover {
+    @include hover {
       background-color: rgba(25, 25, 25, 0.75);
       color: #00ccff;
     }
@@ -77,7 +83,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem 1rem;
+  gap: 0.5rem;
+  padding: 0.35rem 0.25rem 0.35rem 1rem;
   border-left: 3px solid $orange;
   background-color: rgba(20, 20, 20, 1);
   color: $orange;
@@ -85,8 +92,9 @@
 
   button {
     cursor: pointer;
-    width: 32px;
-    height: 32px;
+    flex: none;
+    width: 44px;
+    height: 44px;
     border: none;
     background: none;
     color: $text-soft;
@@ -111,7 +119,10 @@
   input {
     min-width: 0;
     color-scheme: dark;
-    min-height: 40px;
+    // iOS draws date fields as centred, self-sized pills unless told otherwise.
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
   }
 }
 

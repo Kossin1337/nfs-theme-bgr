@@ -1,6 +1,8 @@
 :root {
   --axis-x: 1.25px;
-  --axis-y: 1rem;
+  // How far each layer bobs: 1rem as designed, less once the type itself gets
+  // small, or the layers drift apart into stripes on phones.
+  --axis-y: min(1rem, 0.25em);
   --delay: 7.5;
 
   --color-black: #000;

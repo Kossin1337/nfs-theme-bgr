@@ -12,6 +12,45 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="BGR Garage | Sports, luxury and off-road car rental" />
     <meta property="og:description" content="Explore the fleet in 3D, pick your colours and send a request online." />
+    <!-- Both fonts are needed for the first screen; fetch them alongside the scripts instead of after the styles. -->
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/NFS-webfont.woff2" crossorigin />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/node_modules/@fontsource-variable/orbitron/files/orbitron-latin-wght-normal.woff2"
+      crossorigin
+    />
+    <!--
+      The first hero photo is the largest thing on the home page. These start fetching it
+      before the scripts have run; the script below switches them on for the home page only.
+      Same photos and conditions as the first slide in src/components/main.
+    -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      fetchpriority="high"
+      media="not all"
+      data-hero="(orientation: landscape)"
+      imagesrcset="/src/assets/hero/desktop-1-1280.avif 1280w, /src/assets/hero/desktop-1-1920.avif 1920w, /src/assets/hero/desktop-1-2560.avif 2560w"
+      imagesizes="100vw"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      fetchpriority="high"
+      media="not all"
+      data-hero="(orientation: portrait)"
+      imagesrcset="/src/assets/hero/phone-1-640.avif 640w, /src/assets/hero/phone-1-1080.avif 1080w"
+      imagesizes="100vw"
+    />
+    <script>
+      if (location.pathname === "/") {
+        for (const link of document.querySelectorAll("link[data-hero]")) link.media = link.dataset.hero;
+      }
+    </script>
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>BGR Garage | Sports, luxury and off-road car rental</title>

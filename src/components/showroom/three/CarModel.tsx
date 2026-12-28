@@ -1,17 +1,11 @@
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo } from "react";
-import { Mesh, MeshPhysicalMaterial, type MeshStandardMaterial, Texture } from "three";
+import { Mesh, type MeshStandardMaterial, Texture } from "three";
 import type { Car } from "../../../data/fleet";
 import { modelUrl } from "../../../data/models";
-import { type CarLook, FINISHES } from "./look";
-
-/** Paint gets a clear coat; everything else keeps the material from the file. */
-const own = (source: MeshStandardMaterial) => {
-  if (source.name !== "paint") return source.clone();
-  const { map, normalMap, side } = source;
-  return new MeshPhysicalMaterial({ name: source.name, map, normalMap, side });
-};
+import type { CarLook } from "./look";
+import { applyLook, dress } from "./materials";
 
 /**
  * A real car model, prepared by tools/models.mjs: metres, front towards +Z,
@@ -27,7 +21,7 @@ export const CarModel = ({ car, look }: { car: Car; look: CarLook }) => {
     root.traverse((o) => {
       if (!(o instanceof Mesh)) return;
       const source = o.material as MeshStandardMaterial;
-      if (!materials.has(source.uuid)) materials.set(source.uuid, own(source));
+      if (!materials.has(source.uuid)) materials.set(source.uuid, dress(source));
       o.material = materials.get(source.uuid);
     });
     return { root, materials: [...materials.values()] };
@@ -46,31 +40,7 @@ export const CarModel = ({ car, look }: { car: Car; look: CarLook }) => {
   );
 
   useLayoutEffect(() => {
-    for (const m of materials) {
-      switch (m.name) {
-        case "paint":
-          m.color.set(look.paint);
-          Object.assign(m, FINISHES[look.finish]);
-          break;
-        case "rim":
-          m.color.set(look.rims);
-          break;
-        case "caliper":
-          m.color.set(look.calipers);
-          break;
-        case "headlight":
-          m.emissive.set("#eaf4ff");
-          m.emissiveIntensity = look.lights ? 2.2 : 0;
-          break;
-        case "tire":
-          m.envMapIntensity = 0.35;
-          break;
-        case "taillight":
-          m.emissive.set("#e00000");
-          m.emissiveIntensity = look.lights ? 0.45 : 0;
-          break;
-      }
-    }
+    for (const material of materials) applyLook(material, look);
     invalidate();
   }, [materials, look, invalidate]);
 

@@ -17,9 +17,6 @@
     rgba(8, 185, 255, 0.1)
   );
 
-  // rgba(8, 147, 228, 0.1),
-  // rgba(16, 194, 238, 0.125)
-
   .bar {
     display: flex;
     gap: 0.5rem;
@@ -28,13 +25,14 @@
       cursor: pointer;
       border: none;
       @include focus-ring;
+      @include hit-area(4px, 7px);
       width: 30px;
       height: 30px;
       border-radius: 25px;
       background-color: rgba(0, 119, 255, 0.25);
       transition: all 0.15s ease;
 
-      &:hover {
+      @include hover {
         background-color: rgba(20, 100, 220, 0.6);
       }
     }
@@ -44,20 +42,32 @@
       background-color: rgba(20, 100, 200, 0.75);
       transition: all 0.15s ease;
 
-      &:hover {
+      @include hover {
         background-color: rgba(20, 100, 200, 0.9);
       }
     }
   }
 }
 
+@include down($phone) {
+  // Leaves room for the arrows at both ends, down to 320px.
+  .images-bar-wrapper {
+    padding: 0.5rem 1rem;
+  }
+}
+
 @include short-landscape {
   .images-bar-wrapper {
-    bottom: 0.75rem;
+    // Stays above the home indicator of a phone held sideways.
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
     height: 36px;
 
     .bar .image-box {
       height: 20px;
+
+      &::after {
+        inset: -12px -4px;
+      }
     }
   }
 }

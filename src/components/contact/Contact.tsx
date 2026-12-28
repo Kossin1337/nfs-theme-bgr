@@ -8,8 +8,10 @@ const Contact = () => {
       <span className="bg-text" aria-hidden="true">
         Accelerate your life
       </span>
-      <h2 className="title">Contact Us</h2>
-      <ContactForm />
+      <div className="contact-body">
+        <h1 className="title">Contact Us</h1>
+        <ContactForm />
+      </div>
     </section>
   );
 };

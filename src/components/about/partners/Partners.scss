@@ -16,7 +16,7 @@
       text-decoration: none;
       @include focus-ring;
 
-      &:hover {
+      @include hover {
         @include gradient-text;
       }
     }
@@ -27,6 +27,7 @@
     margin: 0;
     padding: 0;
     -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text;
     background-clip: text;
     background-image: linear-gradient(to right, #0893e4, #10c2ee);
     padding: 0 1rem;

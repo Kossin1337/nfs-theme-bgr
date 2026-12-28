@@ -1,20 +1,44 @@
-import { Environment, Lightformer } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
+import { useLayoutEffect } from "react";
+import { NeutralToneMapping, PMREMGenerator, Vector3 } from "three";
+import { buildLightRig, EYE } from "./lightRig";
 
-/** Softbox rig baked once into an environment map - no HDR download needed. */
-export const Studio = () => (
-  <>
-    <ambientLight intensity={0.4} />
-    <directionalLight position={[4, 6, 6]} intensity={1.3} />
-    <directionalLight position={[-6, 4, -5]} intensity={0.4} color="#7fd4ff" />
-    <Environment resolution={256} frames={1} environmentIntensity={1.35}>
-      <color attach="background" args={["#0d0a12"]} />
-      <Lightformer intensity={3.2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[3.2, 11, 1]} />
-      <Lightformer intensity={2} position={[-4.5, 5, 0]} rotation-x={Math.PI / 2} scale={[0.7, 11, 1]} />
-      <Lightformer intensity={2} position={[4.5, 5, 0]} rotation-x={Math.PI / 2} scale={[0.7, 11, 1]} />
-      <Lightformer intensity={2} position={[-9, 1.8, 0]} rotation-y={Math.PI / 2} scale={[14, 1.6, 1]} color="#a8e0ff" />
-      <Lightformer intensity={2} position={[9, 1.8, 0]} rotation-y={-Math.PI / 2} scale={[14, 1.6, 1]} color="#ffe2b8" />
-      <Lightformer intensity={0.6} position={[0, 2, 10]} rotation-y={Math.PI} scale={[10, 1.8, 1]} />
-      <Lightformer intensity={0.35} position={[0, 2, -10]} scale={[10, 1.8, 1]} color="#4fd0f5" />
-    </Environment>
-  </>
-);
+/** Reflection sharpness. Phones get a quarter of the memory; their screens can't show the difference. */
+const mapSize = () => (window.matchMedia("(min-width: 1201px) and (pointer: fine)").matches ? 512 : 256);
+
+/** A slight blur (radians) of the studio photo: thin neon lines would otherwise show as staircases. */
+const SOFTEN = 0.012;
+
+/**
+ * All the light in the showroom. A studio of softboxes and neon tubes (lightRig.ts) is
+ * photographed once into a reflection map; the car is lit by that map alone, the way a
+ * car in a photo studio is lit by what it reflects. No HDR download, no per-frame cost.
+ */
+export const Studio = () => {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const invalidate = useThree((state) => state.invalidate);
+
+  useLayoutEffect(() => {
+    const rig = buildLightRig();
+    const generator = new PMREMGenerator(gl);
+    const map = generator.fromScene(rig.scene, SOFTEN, 0.1, 100, { size: mapSize(), position: new Vector3(...EYE) });
+    generator.dispose();
+    rig.dispose();
+
+    const before = { environment: scene.environment, toneMapping: gl.toneMapping, exposure: gl.toneMappingExposure };
+    scene.environment = map.texture;
+    // Keeps a paint colour the colour of its swatch; the default film curve bleaches reds and yellows.
+    gl.toneMapping = NeutralToneMapping;
+    gl.toneMappingExposure = 1;
+    invalidate();
+    return () => {
+      scene.environment = before.environment;
+      gl.toneMapping = before.toneMapping;
+      gl.toneMappingExposure = before.exposure;
+      map.dispose();
+    };
+  }, [gl, scene, invalidate]);
+
+  return null;
+};

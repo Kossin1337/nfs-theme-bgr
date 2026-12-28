@@ -8,7 +8,7 @@
 
   .steps-title {
     margin-bottom: 3.5rem;
-    font-size: 5rem;
+    font-size: $heading-fluid;
     font-weight: normal;
     text-align: center;
     @include gradient-text;
@@ -19,6 +19,9 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2rem;
+    // Same cap as the fleet cards, so very wide screens don't stretch the lines.
+    max-width: 1500px;
+    margin: 0 auto;
   }
 
   .number {
@@ -43,13 +46,15 @@
   }
 }
 
+@include down($desktop-sm) {
+  .steps {
+    padding: 6rem 6%;
+  }
+}
+
 @include down($tablet) {
   .steps {
     padding: 6rem 6% 4rem;
-
-    .steps-title {
-      font-size: 4rem;
-    }
 
     ol {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -61,7 +66,6 @@
   .steps {
     .steps-title {
       margin-bottom: 2rem;
-      font-size: 2.75rem;
     }
 
     ol {

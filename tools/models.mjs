@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join as path } from "node:path";
 import { Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { dedup, dequantize, flatten, getBounds, join, meshopt, prune, simplify, textureCompress, transformMesh, unpartition, weld } from "@gltf-transform/functions";
+import { compactPrimitive, dedup, dequantize, flatten, getBounds, join, meshopt, prune, textureCompress, transformMesh, unpartition, weld } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import { MODELS } from "./models.config.mjs";
@@ -57,6 +57,163 @@ const splitByTexture = async (doc, material, rules, roleMaterial) => {
     }
 };
 
+/** For every corner of a primitive, a number shared by all corners on the same spot. */
+const spotsOf = (prim) => {
+  const index = prim.getIndices().getArray(), P = prim.getAttribute("POSITION").getArray();
+  const seen = new Map(), spot = new Uint32Array(index.length);
+  for (let c = 0; c < index.length; c++) {
+    const v = index[c] * 3, key = `${Math.round(P[v] * 2e4)},${Math.round(P[v + 1] * 2e4)},${Math.round(P[v + 2] * 2e4)}`;
+    if (!seen.has(key)) seen.set(key, index[c]);
+    spot[c] = seen.get(key);
+  }
+  return spot;
+};
+
+/**
+ * Fresh normals from the shape itself: faces that meet at less than `degrees` shade as one
+ * surface. Many downloads carry coarse or broken normals, which show as blotches in glossy paint.
+ */
+const creaseNormals = (doc, prim, degrees, relax = 0) => {
+  const index = prim.getIndices().getArray(), P = prim.getAttribute("POSITION").getArray();
+  const corners = index.length, limit = Math.cos((degrees * Math.PI) / 180), spot = spotsOf(prim);
+  const groups = new Map();
+  for (let c = 0; c < corners; c++) groups.get(spot[c])?.push(c) ?? groups.set(spot[c], [c]);
+  // Each corner's face normal, weighted by the corner's angle so thin triangles don't tilt the result.
+  const face = new Float32Array(corners * 3), weight = new Float32Array(corners);
+  const at = (c) => [P[index[c] * 3], P[index[c] * 3 + 1], P[index[c] * 3 + 2]];
+  for (let t = 0; t < corners; t += 3) {
+    const p = [at(t), at(t + 1), at(t + 2)];
+    const edge = (a, b) => [p[b][0] - p[a][0], p[b][1] - p[a][1], p[b][2] - p[a][2]];
+    const [u, v] = [edge(0, 1), edge(0, 2)];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], area = Math.hypot(...n);
+    for (let k = 0; k < 3; k++) {
+      const a = edge(k, (k + 1) % 3), b = edge(k, (k + 2) % 3);
+      weight[t + k] = area ? Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b) || 1)))) : 0;
+      for (let axis = 0; axis < 3; axis++) face[(t + k) * 3 + axis] = area ? n[axis] / area : 0;
+    }
+  }
+  const normal = new Float32Array(corners * 3);
+  for (const group of groups.values())
+    for (const c of group) {
+      let x = 0, y = 0, z = 0;
+      for (const o of group) {
+        if (face[c * 3] * face[o * 3] + face[c * 3 + 1] * face[o * 3 + 1] + face[c * 3 + 2] * face[o * 3 + 2] < limit) continue;
+        x += face[o * 3] * weight[o]; y += face[o * 3 + 1] * weight[o]; z += face[o * 3 + 2] * weight[o];
+      }
+      const length = Math.hypot(x, y, z);
+      normal.set(length ? [x / length, y / length, z / length] : [face[c * 3], face[c * 3 + 1], face[c * 3 + 2]], c * 3);
+    }
+  // Lumpy bodywork (decimated scans): let each normal lean towards its neighbours a few times.
+  // The shape stays, the reflections calm down, and creases keep out of it.
+  if (relax) {
+    const ids = new Map(), id = new Uint32Array(corners);
+    for (let c = 0; c < corners; c++) {
+      const key = `${spot[c]},${Math.round(normal[c * 3] * 500)},${Math.round(normal[c * 3 + 1] * 500)},${Math.round(normal[c * 3 + 2] * 500)}`;
+      id[c] = ids.get(key) ?? (ids.set(key, ids.size), ids.size - 1);
+    }
+    let now = new Float32Array(ids.size * 3);
+    for (let c = 0; c < corners; c++) for (let k = 0; k < 3; k++) now[id[c] * 3 + k] = normal[c * 3 + k];
+    for (let round = 0; round < relax; round++) {
+      const next = Float32Array.from(now);
+      for (let t = 0; t < corners; t += 3)
+        for (let k = 0; k < 3; k++) {
+          const a = id[t + k] * 3, b = id[t + ((k + 1) % 3)] * 3;
+          if (now[a] * now[b] + now[a + 1] * now[b + 1] + now[a + 2] * now[b + 2] < limit) continue;
+          for (let axis = 0; axis < 3; axis++) { next[a + axis] += now[b + axis]; next[b + axis] += now[a + axis]; }
+        }
+      for (let v = 0; v < next.length; v += 3) { const length = Math.hypot(next[v], next[v + 1], next[v + 2]) || 1; next[v] /= length; next[v + 1] /= length; next[v + 2] /= length; }
+      now = next;
+    }
+    for (let c = 0; c < corners; c++) for (let k = 0; k < 3; k++) normal[c * 3 + k] = now[id[c] * 3 + k];
+  }
+  // One vertex per corner for now; weld() merges the equal ones again.
+  const buffer = doc.getRoot().listBuffers()[0];
+  for (const name of prim.listSemantics()) {
+    if (name === "NORMAL") continue;
+    const from = prim.getAttribute(name), size = from.getElementSize(), old = from.getArray(), array = new old.constructor(corners * size);
+    for (let c = 0; c < corners; c++) for (let k = 0; k < size; k++) array[c * size + k] = old[index[c] * size + k];
+    prim.setAttribute(name, doc.createAccessor().setType(from.getType()).setNormalized(from.getNormalized()).setArray(array).setBuffer(buffer));
+  }
+  prim.setAttribute("NORMAL", doc.createAccessor().setType("VEC3").setArray(normal).setBuffer(buffer));
+  prim.getIndices().setArray(Uint32Array.from({ length: corners }, (_, c) => c));
+};
+
+/**
+ * How far a simplified surface may stray, in metres, and the share of triangles that must stay.
+ * Paint and glass carry the reflections, so they are touched last and least; what sits behind
+ * tinted glass goes first.
+ */
+const DETAIL = [
+  [/^(interior|leather)/, 0.012, 0.1],
+  [/^(?!paint$|glass$)/, 0.003, 0.3],
+  [/./, 0.0006, 0.4],
+];
+const triangles = (prims) => prims.reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
+
+/**
+ * Brings a car down to `target` triangles, taking them where they are missed least.
+ * Primitives in `loose` get new normals afterwards, so their old ones need not hold the
+ * simplifier back; plain parts that barely shrink otherwise (tessellated CAD patches) join them.
+ */
+const reduce = (prims, target, loose) => {
+  const rest = new Set(prims);
+  for (const [names, error, least] of DETAIL) {
+    const group = [...rest].filter((p) => names.test(p.getMaterial().getName()));
+    for (const p of group) rest.delete(p);
+    const all = triangles(prims), size = triangles(group);
+    if (all <= target || !size) continue;
+    const keep = Math.max(least, 1 - (all - target) / size);
+    for (const prim of group) {
+      const index = new Uint32Array(prim.getIndices().getArray()), position = prim.getAttribute("POSITION").getArray();
+      const goal = Math.floor((index.length / 3) * keep) * 3, flags = ["ErrorAbsolute", "Prune"];
+      // Normals take part, so creases and panel edges survive.
+      let next = loose.has(prim) ? index : MeshoptSimplifier.simplifyWithAttributes(index, position, 3, prim.getAttribute("NORMAL").getArray(), 3, [0.5, 0.5, 0.5], null, goal, error, flags)[0];
+      if (next.length > goal * 1.3 && (loose.has(prim) || (!prim.getAttribute("TEXCOORD_0") && names !== DETAIL.at(-1)[0]))) {
+        loose.add(prim);
+        const welded = spotsOf(prim);
+        [next] = MeshoptSimplifier.simplify(welded, position, 3, goal, error, flags);
+        // Seats and dashboards built from thousands of loose patches: merge what is close, nobody sees it up close.
+        if (next.length > goal * 1.3 && names === DETAIL[0][0]) [next] = MeshoptSimplifier.simplifySloppy(welded, position, 3, null, goal, error);
+      }
+      prim.getIndices().setArray(next);
+      compactPrimitive(prim);
+    }
+  }
+};
+
+/**
+ * Many downloads are posed with the front wheels turned. Finds how far each front tyre is turned
+ * (straight is where it is narrowest) and turns the tyre and the other wheel parts back about the hub.
+ */
+const straighten = (prims, [tyres, parts]) => {
+  const named = (names) => prims.filter((prim) => names?.test(prim.getMaterial().getName()));
+  for (const side of [-1, 1]) {
+    const front = (P, v) => P[v] * side > 0 && P[v + 2] > 0;
+    const points = [];
+    for (const prim of named(tyres)) { const P = prim.getAttribute("POSITION").getArray(); for (let v = 0; v < P.length; v += 3) if (front(P, v)) points.push(P[v], P[v + 1], P[v + 2]); }
+    const range = (axis, turn = 0) => {
+      let low = Infinity, high = -Infinity;
+      for (let v = 0; v < points.length; v += 3) { const at = axis === 1 ? points[v + 1] : Math.cos(turn) * points[v] + Math.sin(turn) * points[v + 2]; low = Math.min(low, at); high = Math.max(high, at); }
+      return [low, high];
+    };
+    const [x, y, z] = [range(0), range(1), range(0, Math.PI / 2)];
+    let turn = 0;
+    for (let degrees = -40; degrees <= 40; degrees += 0.25) { const [low, high] = range(0, (degrees * Math.PI) / 180), [a, b] = range(0, turn); if (high - low < b - a) turn = (degrees * Math.PI) / 180; }
+    if (!turn) continue;
+    const centre = [(x[0] + x[1]) / 2, (z[0] + z[1]) / 2], [low, high] = range(0, turn);
+    const reach = Math.hypot((y[1] - y[0]) / 2, (high - low) / 2) + 0.01, cos = Math.cos(turn), sin = Math.sin(turn);
+    for (const prim of [...named(tyres), ...named(parts)]) {
+      const P = prim.getAttribute("POSITION").getArray(), N = prim.getAttribute("NORMAL").getArray();
+      for (let v = 0; v < P.length; v += 3) {
+        const dx = P[v] - centre[0], dz = P[v + 2] - centre[1];
+        if (!front(P, v) || P[v + 1] > y[1] + 0.01 || Math.hypot(dx, dz) > reach) continue;
+        P[v] = centre[0] + cos * dx + sin * dz; P[v + 2] = centre[1] - sin * dx + cos * dz;
+        [N[v], N[v + 2]] = [cos * N[v] + sin * N[v + 2], -sin * N[v] + cos * N[v + 2]];
+      }
+    }
+  }
+};
+
 const rotation = (deg) => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; };
 const mul = (a, b) => { const r = Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
 
@@ -85,12 +242,13 @@ for (const [id, cfg] of Object.entries(MODELS)) {
     return kept.get(role);
   };
   for (const [i, m] of materials.entries()) if (cfg.split?.[i]) await splitByTexture(doc, m, cfg.split[i], roleMaterial);
-  const roleOf = materials.map((m, i) => cfg.roles.find(([key]) => matches(key, m.getName(), i))?.[1]);
   for (const node of root.listNodes()) if (cfg.dropNodes?.test(node.getName())) node.setMesh(null);
-  for (const mesh of root.listMeshes())
+  for (const mesh of root.listMeshes()) {
+    // A rule may name the part of the car it holds for: [material, role, node name].
+    const where = mesh.listParents().find((parent) => parent.propertyType === "Node")?.getName() ?? "";
     for (const prim of mesh.listPrimitives()) {
       const i = materials.indexOf(prim.getMaterial());
-      const role = i < 0 ? undefined : roleOf[i];
+      const role = i < 0 ? undefined : cfg.roles.find(([key, , node]) => matches(key, materials[i].getName(), i) && (!node || node.test(where)))?.[1];
       if (role === "drop" || (prim.getMode() !== 4)) { mesh.removePrimitive(prim); continue; }
       if (role && role !== "keep") {
         const m = roleMaterial(role);
@@ -98,6 +256,7 @@ for (const [id, cfg] of Object.entries(MODELS)) {
         prim.setMaterial(m);
       }
     }
+  }
   for (const e of root.listExtensionsUsed()) e.dispose();
   for (const m of root.listMaterials()) {
     if (!m.getName()) m.setName("part");
@@ -115,7 +274,7 @@ for (const [id, cfg] of Object.entries(MODELS)) {
   const scene = root.listScenes()[0];
   const raw = getBounds(scene);
   const sideways = raw.max[0] - raw.min[0] > raw.max[2] - raw.min[2];
-  const spin = rotation((sideways ? 90 : 0) + (cfg.flip ? 180 : 0));
+  const spin = rotation((sideways ? 90 : 0) + (cfg.flip ? 180 : 0) + (cfg.yaw ?? 0)); // yaw: degrees a model sits askew in its file
   for (const node of root.listNodes()) {
     const mesh = node.getMesh();
     if (!mesh) continue;
@@ -143,12 +302,24 @@ for (const [id, cfg] of Object.entries(MODELS)) {
     }
   ({ min, max } = getBounds(scene));
   await doc.transform(dedup(), weld(), join({ keepNamed: false }));
-  const count = () => root.listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
-  const before = count(), target = cfg.triangles ?? 110000;
-  if (before > target) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: target / before, error: cfg.error ?? 0.0008 }));
-  await doc.transform(textureCompress({ encoder: sharp, targetFormat: "webp", resize: [cfg.texture ?? 1024, cfg.texture ?? 1024], quality: 82 }), prune(), unpartition(), meshopt({ encoder: MeshoptEncoder, level: "high" }));
+  const prims = () => root.listMeshes().flatMap((m) => m.listPrimitives());
+  const before = triangles(prims());
+  if (cfg.straighten) straighten(prims(), cfg.straighten);
+  const loose = new Set(cfg.smooth ? prims().filter((prim) => (cfg.smoothAlso ?? /^paint$/).test(prim.getMaterial().getName())) : []);
+  reduce(prims(), cfg.triangles ?? 150000, loose);
+  for (const prim of loose) creaseNormals(doc, prim, cfg.smooth ?? 40, prim.getMaterial().getName() === "paint" ? cfg.relax : 0);
+  await doc.transform(weld());
+  await doc.transform(textureCompress({ encoder: sharp, targetFormat: "webp", resize: [cfg.texture ?? 1024, cfg.texture ?? 1024], quality: 84 }), prune(), unpartition());
+  // Paint and glass mirror the studio lights, and with one byte per normal those reflections wobble.
+  // They get 12 bits; one byte is plenty for everything else and keeps the download small.
+  for (const prim of prims()) {
+    if (/^(paint|glass)$/.test(prim.getMaterial().getName())) continue;
+    const normal = prim.getAttribute("NORMAL");
+    prim.setAttribute("NORMAL", normal.clone().setArray(Int8Array.from(normal.getArray(), (v) => Math.round(v * 127))).setNormalized(true));
+  }
+  await doc.transform(prune(), meshopt({ encoder: MeshoptEncoder, level: "medium", quantizeNormal: 12 }));
   root.getAsset().extras = { source: cfg.source, note: "Modified: resized, simplified, recoloured, number plates and props removed." };
   const bytes = await io.writeBinary(doc);
   await writeFile(path(OUT, `${id}.glb`), bytes);
-  console.log(id.padEnd(26), `${(max[0] - min[0]).toFixed(2)}w ${(max[1] - min[1]).toFixed(2)}h ${(max[2] - min[2]).toFixed(2)}l`, `${Math.round(before / 1000)}k>${Math.round(count() / 1000)}k tris`, `${(bytes.length / 1e6).toFixed(2)} MB`, root.listMaterials().length + " mats");
+  console.log(id.padEnd(26), `${(max[0] - min[0]).toFixed(2)}w ${(max[1] - min[1]).toFixed(2)}h ${(max[2] - min[2]).toFixed(2)}l`, `${Math.round(before / 1000)}k>${Math.round(triangles(prims()) / 1000)}k tris`, `${(bytes.length / 1e6).toFixed(2)} MB`, root.listMaterials().length + " mats");
 }
