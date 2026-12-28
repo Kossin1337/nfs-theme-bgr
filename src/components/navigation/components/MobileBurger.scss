@@ -1,4 +1,6 @@
 .icon {
+  border: none;
+  background: none;
   width: 35px;
   height: 30px;
   position: relative;
@@ -17,6 +19,13 @@
 
   &:not(.open):hover span:nth-child(3) {
     transform: rotate(-4deg) scaleY(1.1);
+  }
+
+  // Finger-sized hit area without changing the icon.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
   }
 
   span {

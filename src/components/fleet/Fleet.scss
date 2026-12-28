@@ -1,0 +1,189 @@
+@use "../../styles/tokens" as *;
+
+.fleet {
+  padding: 6rem 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+  color: $text;
+  background-color: $bg;
+  border-top: 2px solid rgba(20, 7, 20, 1);
+
+  .fleet-title {
+    font-size: 5rem;
+    font-weight: normal;
+    text-align: center;
+    @include gradient-text;
+  }
+
+  button,
+  a {
+    @include focus-ring;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+
+    button {
+      cursor: pointer;
+      padding: 0.7rem 1.1rem;
+      border: none;
+      border-radius: 25px;
+      font-family: $font-body;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: $text;
+      background-color: rgba(0, 119, 255, 0.25);
+      transition: all 0.15s ease;
+
+      &:hover {
+        background-color: rgba(20, 100, 220, 0.6);
+      }
+
+      &.active {
+        background-color: rgba(20, 100, 200, 0.9);
+      }
+    }
+  }
+
+  .cards {
+    list-style: none;
+    width: 100%;
+    max-width: 1500px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.5rem 1.5rem;
+    border-radius: 10px;
+    background: linear-gradient(to bottom, rgba(16, 194, 238, 0.09), rgba(20, 20, 20, 0.55) 60%);
+    transition: background-color 0.2s ease;
+
+    img {
+      width: 100%;
+      height: auto;
+      transition: transform 0.35s ease;
+    }
+
+    &:hover {
+      background-color: rgba(16, 194, 238, 0.06);
+
+      img {
+        transform: scale(1.05);
+      }
+    }
+
+    .card-brand {
+      font-size: 1rem;
+      color: $orange;
+    }
+
+    h3 {
+      margin: 0.2rem 0 0.75rem;
+      font-size: 1.6rem;
+      font-weight: normal;
+      line-height: 1.15;
+    }
+
+    .card-specs {
+      font-family: $font-body;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .card-price {
+      margin: 0.75rem 0 1.1rem;
+      font-size: 1.15rem;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+
+      button,
+      a {
+        cursor: pointer;
+        padding: 0.8rem 0.5rem;
+        border: none;
+        border-radius: 10px;
+        text-align: center;
+        text-decoration: none;
+        font-family: $font-body;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: $text;
+        background-color: rgba(25, 25, 25, 1);
+        transition: all 0.15s ease;
+
+        &:hover {
+          color: #00ccff;
+        }
+      }
+
+      a {
+        color: #0b0500;
+        background-color: $orange;
+
+        &:hover {
+          color: #0b0500;
+          background-color: #ffc04d;
+        }
+      }
+    }
+  }
+
+  .show-more {
+    cursor: pointer;
+    padding: 0.9rem 2rem;
+    border: 1px solid rgba(16, 194, 238, 0.35);
+    border-radius: 10px;
+    font-family: $font-body;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: $text;
+    background: none;
+
+    &:hover {
+      color: #00ccff;
+    }
+  }
+}
+
+@include down($desktop-sm) {
+  .fleet {
+    padding: 5rem 6%;
+
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@include down($phone-lg) {
+  .fleet {
+    padding: 6rem 5% 4rem;
+    gap: 2rem;
+
+    .fleet-title {
+      font-size: 3rem;
+    }
+
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+}

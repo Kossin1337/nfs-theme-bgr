@@ -1,3 +1,5 @@
+@use "../../../styles/tokens" as *;
+
 .contact-form {
   display: flex;
   flex-direction: column;
@@ -5,17 +7,18 @@
   text-align: left;
   gap: 1rem;
   z-index: 5;
-  min-width: 320px;
+  width: min(420px, 100%);
 
   input,
   textarea {
-    width: 420px;
+    width: 100%;
     box-sizing: border-box;
     padding: 0.5rem;
     border-radius: 8px;
     border: none;
     outline: none;
-    font-size: 0.9rem;
+    // 16px keeps iOS Safari from zooming in on focus.
+    font-size: 1rem;
     font-weight: 700;
 
     border-bottom: 2px solid rgba(20, 20, 20, 1);
@@ -29,12 +32,11 @@
   textarea:focus {
     color: rgba(0, 204, 255, 1);
     border-bottom: 2px solid #10c2ee !important;
-    padding-bottom: -2px;
-    z-index: 222;
   }
 
   textarea {
     min-height: 175px;
+    resize: vertical;
   }
 
   label {
@@ -48,8 +50,14 @@
     width: 100%;
     padding: 0.75rem 0;
     border: none;
-    outline: none;
     border-radius: 10px;
+    @include focus-ring;
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+    }
+
     color: #fefefe;
     // background-color: rgba(5, 5, 5, 0.5);
     background-color: rgba(25, 25, 25, 1);
@@ -61,5 +69,72 @@
       background-color: rgba(25, 25, 25, 0.75);
       color: #00ccff;
     }
+  }
+}
+
+.selected-car {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid $orange;
+  background-color: rgba(20, 20, 20, 1);
+  color: $orange;
+  font-size: 1.3rem;
+
+  button {
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    color: $text-soft;
+    font-size: 1.5rem;
+    line-height: 1;
+    @include focus-ring;
+  }
+}
+
+.dates {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  > div {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  input {
+    min-width: 0;
+    color-scheme: dark;
+    min-height: 40px;
+  }
+}
+
+.form-error,
+.form-success {
+  width: 100%;
+  font-family: $font-body;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.form-error {
+  color: #ff8a7a;
+}
+
+.form-success {
+  max-width: 420px;
+  text-align: center;
+  color: $text;
+}
+
+@include down($phone-sm) {
+  .dates {
+    grid-template-columns: 1fr;
   }
 }

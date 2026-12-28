@@ -1,9 +1,11 @@
+@use "../../../styles/tokens" as *;
+
 .images-bar-wrapper {
   position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 500;
+  z-index: 6;
   padding: 0.5rem 2rem;
   height: 50px;
   bottom: 2rem;
@@ -24,6 +26,8 @@
 
     .image-box {
       cursor: pointer;
+      border: none;
+      @include focus-ring;
       width: 30px;
       height: 30px;
       border-radius: 25px;
@@ -43,6 +47,17 @@
       &:hover {
         background-color: rgba(20, 100, 200, 0.9);
       }
+    }
+  }
+}
+
+@include short-landscape {
+  .images-bar-wrapper {
+    bottom: 0.75rem;
+    height: 36px;
+
+    .bar .image-box {
+      height: 20px;
     }
   }
 }

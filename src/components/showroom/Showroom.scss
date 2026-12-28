@@ -1,0 +1,426 @@
+@use "../../styles/tokens" as *;
+
+.showroom {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 760px;
+  overflow: hidden;
+  color: $text;
+  background-color: $bg;
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    .stage-fallback {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .showroom-title {
+    position: absolute;
+    top: 6rem;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 3.5rem;
+    font-weight: normal;
+    pointer-events: none;
+    @include gradient-text;
+  }
+
+  .car-info {
+    position: absolute;
+    left: 4%;
+    top: 11.5rem;
+    width: 300px;
+
+    .car-brand {
+      font-size: 1.25rem;
+      color: $orange;
+    }
+
+    h3 {
+      margin: 0.25rem 0 1.25rem;
+      font-size: 2.4rem;
+      font-weight: normal;
+      line-height: 1.1;
+    }
+
+    dl {
+      display: grid;
+      gap: 0.6rem;
+      font-family: $font-body;
+
+      div {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(16, 194, 238, 0.2);
+      }
+
+      dt {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.65);
+      }
+
+      dd {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+    }
+
+    .price {
+      margin: 1.25rem 0;
+      font-size: 1.4rem;
+    }
+
+    .cta {
+      display: inline-block;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      font-family: $font-body;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #0b0500;
+      background-color: $orange;
+      transition: background-color 0.15s ease;
+      @include focus-ring;
+
+      &:hover {
+        background-color: #ffc04d;
+      }
+    }
+  }
+
+  .tuning {
+    position: absolute;
+    right: 4%;
+    top: 11.5rem;
+    width: 250px;
+
+    .tuning-toggle {
+      display: none;
+    }
+  }
+
+  .view-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 236px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+
+    button {
+      cursor: pointer;
+      min-width: 44px;
+      height: 40px;
+      padding: 0 0.9rem;
+      border: 1px solid rgba(16, 194, 238, 0.35);
+      border-radius: 20px;
+      font-family: $font-body;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: $text;
+      background-color: rgba(5, 5, 15, 0.7);
+      transition: all 0.15s ease;
+      @include focus-ring;
+
+      &:hover {
+        background-color: rgba(20, 100, 220, 0.6);
+      }
+
+      &.active {
+        background-color: rgba(20, 100, 200, 0.75);
+      }
+    }
+  }
+
+  .selector {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to top, $bg 72%, transparent);
+  }
+
+  .car-strip {
+    position: relative;
+    list-style: none;
+    display: flex;
+    gap: 0.75rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0.25rem 4%;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    .car-chip {
+      cursor: pointer;
+      width: 168px;
+      height: 112px;
+      padding: 0.25rem 0.5rem 0.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: rgba(255, 255, 255, 0.7);
+      background: none;
+      transition: all 0.15s ease;
+      @include focus-ring;
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
+      img {
+        width: 100%;
+        height: 76px;
+        object-fit: contain;
+        opacity: 0.6;
+        transition: inherit;
+      }
+
+      span {
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: $font-body;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+
+      &:hover,
+      &.active {
+        color: $text;
+
+        img {
+          opacity: 1;
+        }
+      }
+
+      &.active {
+        border-bottom-color: $orange;
+        background: linear-gradient(to top, rgba(255, 166, 0, 0.16), transparent 70%);
+      }
+    }
+  }
+
+  .disclaimer {
+    padding: 0.35rem 4%;
+    text-align: center;
+    font-family: $font-body;
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  // Reserved so the ticker doesn't push things around when it loads.
+  .brand-slot {
+    height: 84px;
+  }
+}
+
+@include down($laptop) {
+  .showroom {
+    .showroom-title {
+      font-size: 3rem;
+      top: 5.5rem;
+    }
+
+    .car-info,
+    .tuning {
+      top: 10rem;
+    }
+
+    .car-info {
+      width: 270px;
+
+      h3 {
+        font-size: 2rem;
+      }
+    }
+
+    .tuning {
+      width: 226px;
+    }
+  }
+}
+
+// Below this width there is no room beside the car: everything stacks.
+@include down($desktop-sm) {
+  .showroom {
+    height: auto;
+    min-height: 0;
+    padding-top: 5.5rem;
+    display: flex;
+    flex-direction: column;
+
+    .showroom-title,
+    .stage,
+    .car-info,
+    .tuning,
+    .view-controls,
+    .selector {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      transform: none;
+    }
+
+    .showroom-title {
+      order: 1;
+      font-size: 2.75rem;
+    }
+
+    .stage {
+      order: 2;
+      height: 52vh;
+      height: 52svh;
+      min-height: 280px;
+      max-height: 620px;
+    }
+
+    .view-controls {
+      order: 3;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 1rem 1rem;
+    }
+
+    // Picker right under the car, details after it.
+    .selector {
+      order: 4;
+      background: none;
+    }
+
+    .car-info {
+      order: 5;
+      padding: 1.5rem 6% 1rem;
+
+      h3 {
+        margin-bottom: 1rem;
+      }
+
+      dl {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 2rem;
+      }
+
+      .cta {
+        display: block;
+        text-align: center;
+      }
+    }
+
+    .tuning {
+      order: 6;
+      padding: 0 6% 2.5rem;
+
+      .tuning-toggle {
+        display: block;
+        cursor: pointer;
+        width: 100%;
+        padding: 0.85rem 1.25rem;
+        border: 1px solid rgba(16, 194, 238, 0.35);
+        border-radius: 10px;
+        font-family: $font-body;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: $text;
+        background: none;
+        @include focus-ring;
+      }
+
+      &:not(.open) .configurator {
+        display: none;
+      }
+
+      &.open .configurator {
+        padding-top: 1.25rem;
+      }
+    }
+  }
+}
+
+@include down($phone-lg) {
+  .showroom {
+    .showroom-title {
+      font-size: 2.1rem;
+    }
+
+    .stage {
+      height: 40vh;
+      height: 40svh;
+    }
+
+    .car-strip .car-chip {
+      width: 138px;
+      height: 98px;
+
+      img {
+        height: 62px;
+      }
+    }
+
+    .car-info dl {
+      column-gap: 1.25rem;
+
+      div {
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+    }
+  }
+}
+
+@include short-landscape {
+  .showroom .stage {
+    height: 78vh;
+    height: 78svh;
+  }
+}
+
+// Wide but not tall: tighten the panels so they clear the picker.
+@media screen and (min-width: 1201px) and (max-height: 860px) {
+  .showroom {
+    .showroom-title {
+      top: 5rem;
+      font-size: 2.4rem;
+    }
+
+    .car-info,
+    .tuning {
+      top: 8rem;
+    }
+
+    .car-info {
+      h3 {
+        margin-bottom: 0.75rem;
+        font-size: 1.8rem;
+      }
+
+      dl {
+        gap: 0.35rem;
+      }
+
+      .price {
+        margin: 0.8rem 0;
+      }
+    }
+  }
+}

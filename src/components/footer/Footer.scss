@@ -1,10 +1,29 @@
+@use "../../styles/tokens" as *;
+
+.footer-wrapper {
+  margin-top: auto;
+  overflow: hidden;
+  background-color: rgba(8, 0, 8, 1);
+
+  .legal {
+    padding: 0 10% 1.25rem;
+    font-family: $font-body;
+    font-size: 0.7rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.55);
+
+    a {
+      color: inherit;
+    }
+  }
+}
+
 .footer {
   width: 100%;
   display: flex;
   padding: 1rem 10%;
   justify-content: space-between;
   align-items: center;
-  margin-top: auto;
 
   color: #fefefe;
   background-color: rgba(8, 0, 8, 1);
@@ -35,6 +54,7 @@
     gap: 0.75rem;
 
     .social-icon {
+      @include focus-ring;
       cursor: pointer;
       display: flex;
       justify-content: center;

@@ -1,0 +1,41 @@
+@use "../../styles/tokens" as *;
+
+.loader {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+
+  svg {
+    width: min(220px, 50vw);
+  }
+
+  .car {
+    fill: $text;
+    transform-origin: 160px 160px;
+    animation: loader-lap 2s linear infinite;
+  }
+
+  .puff {
+    fill: $cyan;
+    transform-origin: 160px 40px;
+    animation: loader-puff 2s ease-out infinite;
+  }
+}
+
+@keyframes loader-lap {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-puff {
+  from {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}

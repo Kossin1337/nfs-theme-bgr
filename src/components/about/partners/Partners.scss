@@ -1,3 +1,5 @@
+@use "../../../styles/tokens" as *;
+
 .partners {
   display: flex;
   margin-top: 4rem;
@@ -10,10 +12,17 @@
     .special {
       margin-top: 1rem;
       font-size: 3rem;
+      color: inherit;
+      text-decoration: none;
+      @include focus-ring;
+
+      &:hover {
+        @include gradient-text;
+      }
     }
   }
 
-  h2 {
+  h3 {
     font-size: 2rem;
     margin: 0;
     padding: 0;
@@ -21,5 +30,19 @@
     background-clip: text;
     background-image: linear-gradient(to right, #0893e4, #10c2ee);
     padding: 0 1rem;
+  }
+}
+
+@include down($phone) {
+  .partners {
+    margin-top: 3rem;
+
+    .partner .special {
+      font-size: 2rem;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+    }
   }
 }

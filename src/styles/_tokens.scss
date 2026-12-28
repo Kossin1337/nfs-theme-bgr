@@ -1,0 +1,45 @@
+$bg: rgba(5, 0, 5, 1);
+$text: #fefefe;
+$text-soft: #ddd;
+$blue: #0893e4;
+$cyan: #10c2ee;
+$orange: #ffa600;
+$nav-height: 80px;
+
+// Swap this one line to change the display face site-wide. See README, "Fonts".
+$font-display: "need_for_speed", "Orbitron", sans-serif;
+$font-body: "Orbitron", sans-serif;
+
+$laptop: 1600px;
+$desktop-sm: 1200px;
+$tablet: 960px;
+$nav-break: 860px;
+$phone-lg: 640px;
+$phone: 480px;
+$phone-sm: 360px;
+
+@mixin down($width) {
+  @media screen and (max-width: $width) {
+    @content;
+  }
+}
+
+@mixin short-landscape {
+  @media screen and (max-height: 520px) and (orientation: landscape) {
+    @content;
+  }
+}
+
+@mixin gradient-text {
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(to right, $blue, $cyan);
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $orange;
+    outline-offset: 3px;
+  }
+}

@@ -1,3 +1,5 @@
+@use "../../../styles/tokens" as *;
+
 .image-scroll {
   width: 100%;
   height: 100%;
@@ -6,10 +8,14 @@
   justify-content: space-between;
   align-items: center;
   z-index: 5;
+  pointer-events: none;
   padding: 0 2rem;
 
   .arrow {
+    pointer-events: auto;
     cursor: pointer;
+    border: none;
+    @include focus-ring;
     background-color: rgba(20, 20, 20, 0.15);
     border-radius: 50px;
     color: #fefefe;
@@ -60,6 +66,35 @@
 
       svg {
         color: #fefefe;
+      }
+    }
+  }
+}
+
+@include down($tablet) {
+  .image-scroll {
+    padding: 0 1rem;
+
+    .arrow svg {
+      width: 40px;
+      height: 40px;
+    }
+  }
+}
+
+@include down($phone) {
+  .image-scroll {
+    padding: 0 0.5rem;
+
+    .arrow {
+      &:nth-child(1),
+      &:nth-child(2) {
+        padding: 0.5rem;
+      }
+
+      svg {
+        width: 32px;
+        height: 32px;
       }
     }
   }

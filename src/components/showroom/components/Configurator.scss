@@ -1,0 +1,96 @@
+@use "../../../styles/tokens" as *;
+
+.configurator {
+  display: grid;
+  gap: 1.1rem;
+
+  .swatches {
+    border: none;
+    min-width: 0;
+
+    legend {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+      color: $text-soft;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  }
+
+  .swatch {
+    position: relative;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    transition: transform 0.1s ease;
+    @include focus-ring;
+
+    &:hover {
+      transform: scale(1.12);
+    }
+
+    &.active {
+      border-color: $orange;
+      box-shadow: 0 0 10px rgba(255, 166, 0, 0.6);
+    }
+
+    &.custom {
+      background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+
+      &:focus-within {
+        outline: 2px solid $orange;
+        outline-offset: 3px;
+      }
+
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        opacity: 0;
+      }
+    }
+  }
+
+  .segmented button {
+    cursor: pointer;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid rgba(16, 194, 238, 0.35);
+    border-radius: 8px;
+    font-family: $font-body;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: $text;
+    background: none;
+    @include focus-ring;
+
+    &.active {
+      background-color: rgba(20, 100, 200, 0.75);
+    }
+  }
+}
+
+@include down($desktop-sm) {
+  .configurator {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+
+    // Comfortable for thumbs.
+    .swatch {
+      width: 40px;
+      height: 40px;
+    }
+
+    .segmented button {
+      padding: 0.7rem 0.9rem;
+      font-size: 0.8rem;
+    }
+  }
+}

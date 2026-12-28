@@ -1,0 +1,72 @@
+@use "../../styles/tokens" as *;
+
+.steps {
+  padding: 6rem 10%;
+  color: $text;
+  background-color: $bg;
+  border-top: 2px solid rgba(20, 7, 20, 1);
+
+  .steps-title {
+    margin-bottom: 3.5rem;
+    font-size: 5rem;
+    font-weight: normal;
+    text-align: center;
+    @include gradient-text;
+  }
+
+  ol {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .number {
+    font-size: 6rem;
+    line-height: 1;
+    color: $orange;
+    opacity: 0.25;
+  }
+
+  h3 {
+    margin: -1.75rem 0 0.75rem;
+    font-size: 2rem;
+    font-weight: normal;
+    color: $orange;
+  }
+
+  p {
+    font-family: $font-body;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: $text-soft;
+  }
+}
+
+@include down($tablet) {
+  .steps {
+    padding: 6rem 6% 4rem;
+
+    .steps-title {
+      font-size: 4rem;
+    }
+
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@include down($phone) {
+  .steps {
+    .steps-title {
+      margin-bottom: 2rem;
+      font-size: 2.75rem;
+    }
+
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+}

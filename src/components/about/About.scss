@@ -1,3 +1,5 @@
+@use "../../styles/tokens" as *;
+
 .about {
   min-height: 100vh;
   box-sizing: border-box;
@@ -18,6 +20,8 @@
   }
 
   .special-text {
+    font-weight: normal;
+    text-align: center;
     font-size: 5rem;
     background-image: linear-gradient(to right, #0893e4, #10c2ee);
     -webkit-text-fill-color: transparent;
@@ -29,5 +33,36 @@
   .secondary-text {
     font-size: 3rem;
     text-align: center;
+  }
+}
+
+@include down($tablet) {
+  .about {
+    min-height: 70vh;
+    padding: 4rem 6%;
+
+    .special-text {
+      font-size: 4rem;
+    }
+
+    .secondary-text {
+      font-size: 2.25rem;
+    }
+  }
+}
+
+@include down($phone) {
+  .about {
+    min-height: 0;
+    padding-top: 6rem;
+
+    .special-text {
+      font-size: 3rem;
+      padding: 0 0.5rem;
+    }
+
+    .secondary-text {
+      font-size: 1.6rem;
+    }
   }
 }

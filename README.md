@@ -1,70 +1,50 @@
-# Getting Started with Create React App
+# BGR Garage
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Car rental site with a 3D showroom. React 19, TypeScript, SCSS, Vite, Motion and three.js (react-three-fiber).
 
-## Available Scripts
+```bash
+npm install
+npm run dev       # http://localhost:3000
+npm run build     # type-check + production build in /build
+npm test
+npm run lint
+```
 
-In the project directory, you can run:
+Needs Node 22.22 or newer.
 
-### `npm start`
+## Before going live
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. **Contact form.** Copy `.env.example` to `.env.local` and set `VITE_CONTACT_ENDPOINT` to a URL that accepts a JSON POST (Formspree, your own API...). Until then the form tells visitors that nothing was sent.
+2. **Fleet.** `src/data/fleet.ts` holds a sample line-up. Keep the cars you really have and check their figures. Set `pricePerDay` (EUR) to replace "Price on request".
+3. **Social links.** Fill in `src/data/site.ts`.
+4. **Fonts and trademarks.** Read the two sections below.
+5. **Hosting.** Send unknown paths to `index.html`, otherwise refreshing `/contact` gives a 404.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Adding a car
 
-### `npm test`
+Add an entry to `src/data/fleet.ts`. The 3D body is generated from the real `dimensions` (mm), the body `style` and the `face` options; `shape` fine-tunes the proportions. Then render its picture:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm run thumbs -- your-car-id
+```
 
-### `npm run build`
+(First time only: `npx playwright install chromium`.)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Mid-engine cars share one detailed concept model scaled to their dimensions. To use a dedicated model for any car, put a licensed GLB in `public/models` and set `model: "/models/file.glb"`. Materials named like `CarPaint`, `Rim`, `Glass` or `Caliper` pick up the colour options.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Fonts
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`NFS-webfont` has no licence for commercial use: its own metadata says "by DaXaka (exclusive for nfs-game.com)". Replace it, or get written permission, before the site goes public. To swap it, change `$font-display` in `src/styles/_tokens.scss`. It also has no accented letters.
 
-### `npm run eject`
+Orbitron is under the SIL Open Font License and is self-hosted.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Trademarks
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Car makers' names and emblems are registered trademarks. Naming the car you rent is generally accepted; showing the emblem is riskier without permission. To switch the brand bar to names only, set `BRAND_DISPLAY` to `"wordmark"` in `src/data/brands.ts`. This is not legal advice.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Credits
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- `public/models/supercar.glb`: "Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept). Modified: compressed, parts removed, recoloured at runtime.
+- Brand icon paths: [Simple Icons](https://simpleicons.org) (CC0; the marks belong to their owners).
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+`design-assets/` keeps the original photos and font files. It is not part of the build.
