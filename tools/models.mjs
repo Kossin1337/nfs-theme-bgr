@@ -132,6 +132,15 @@ for (const [id, cfg] of Object.entries(MODELS)) {
   const k = cfg.length / 1000 / (max[2] - min[2]);
   const place = [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, (-k * (min[0] + max[0])) / 2, -k * min[1], (-k * (min[2] + max[2])) / 2, 1];
   for (const mesh of root.listMeshes()) transformMesh(mesh, place);
+  // Cut out leftovers inside the given boxes (metres, after placing), never the bodywork.
+  for (const [low, high] of cfg.dropBoxes ?? [])
+    for (const prim of root.listMeshes().flatMap((mesh) => mesh.listPrimitives())) {
+      if (prim.getMaterial()?.getName() === "paint") continue;
+      const position = prim.getAttribute("POSITION"), index = prim.getIndices().getArray(), rest = [];
+      const inside = (i) => position.getElement(i, []).every((v, axis) => v >= low[axis] && v <= high[axis]);
+      for (let t = 0; t < index.length; t += 3) if (![0, 1, 2].every((n) => inside(index[t + n]))) rest.push(index[t], index[t + 1], index[t + 2]);
+      if (rest.length < index.length) prim.getIndices().setArray(new Uint32Array(rest));
+    }
   ({ min, max } = getBounds(scene));
   await doc.transform(dedup(), weld(), join({ keepNamed: false }));
   const count = () => root.listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
