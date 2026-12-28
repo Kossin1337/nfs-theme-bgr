@@ -3,8 +3,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { type ComponentRef, type Ref, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { AdditiveBlending, type Group, MathUtils, type PerspectiveCamera, ShaderMaterial, Vector2 } from "three";
 import type { Car } from "../../../data/fleet";
-import { type CarLook, GeneratedCar } from "./CarModel";
-import { GlbCar } from "./GlbCar";
+import { CarModel } from "./CarModel";
+import type { CarLook } from "./look";
 import { Studio } from "./Studio";
 
 export interface SceneHandle {
@@ -23,9 +23,6 @@ interface SceneProps {
   panels: boolean;
   handle: Ref<SceneHandle>;
 }
-
-const Car3D = ({ car, look }: { car: Car; look: CarLook }) =>
-  car.model || car.style === "mid-engine" ? <GlbCar car={car} look={look} /> : <GeneratedCar car={car} look={look} />;
 
 /** Slides each new car onto the turntable. */
 const Entrance = ({ children }: { children: React.ReactNode }) => {
@@ -208,7 +205,7 @@ const Scene = ({ car, look, active, autoRotate, reflections, panels, handle }: S
       <Suspense fallback={null}>
         <Studio />
         <Entrance key={car.id}>
-          <Car3D car={car} look={look} />
+          <CarModel car={car} look={look} />
           <CarShadow car={car} />
         </Entrance>
       </Suspense>

@@ -3,14 +3,14 @@ import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, 
 import { Link } from "react-router";
 
 import { type BrandId, brandName } from "../../data/brands";
-import { type Car, FLEET } from "../../data/fleet";
+import { type Car, SHOWROOM } from "../../data/fleet";
 import { thumbOf } from "../../data/thumbs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { displayText } from "../../utils/displayText";
 import { priceLabel } from "../../utils/price";
 import Loader from "../loader/Loader";
 import Configurator from "./components/Configurator";
-import type { CarLook } from "./three/CarModel";
+import type { CarLook } from "./three/look";
 import type { SceneHandle } from "./three/Scene";
 
 import "./Showroom.scss";
@@ -64,20 +64,18 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
     rims: "#a9adb1",
     calipers: "#d11220",
     lights: true,
-    doorsOpen: false,
   });
 
   // Every car arrives in its own colour; rims, calipers and finish carry over.
   const [shownId, setShownId] = useState(car.id);
   if (shownId !== car.id) {
     setShownId(car.id);
-    setLook((current) => ({ ...current, paint: car.color, doorsOpen: false }));
+    setLook((current) => ({ ...current, paint: car.color }));
   }
 
-  const cars = useMemo(() => FLEET.filter(({ brand }) => brand === car.brand), [car.brand]);
-  const hasDoors = !car.model && car.style === "mid-engine";
+  const cars = useMemo(() => SHOWROOM.filter(({ brand }) => brand === car.brand), [car.brand]);
   const selectBrand = (brand: BrandId) => {
-    const first = FLEET.find((candidate) => candidate.brand === brand);
+    const first = SHOWROOM.find((candidate) => candidate.brand === brand);
     if (first && brand !== car.brand) onSelect(first);
   };
 
@@ -178,16 +176,6 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
           >
             Lights
           </button>
-          {hasDoors && (
-            <button
-              type="button"
-              className={look.doorsOpen ? "active" : undefined}
-              aria-pressed={look.doorsOpen}
-              onClick={() => setLook((current) => ({ ...current, doorsOpen: !current.doorsOpen }))}
-            >
-              Doors
-            </button>
-          )}
         </div>
       )}
 
@@ -207,7 +195,7 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
             </li>
           ))}
         </ul>
-        <p className="disclaimer">Stylised 3D preview. The actual car may look different.</p>
+        <p className="disclaimer">3D preview. Version, colour and equipment of the actual car may differ.</p>
         <div className="brand-slot">
           {near && (
             <Suspense fallback={null}>

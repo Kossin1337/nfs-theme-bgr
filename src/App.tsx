@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router";
 /* components */
 import About from "./components/about/About";
 import Contact from "./components/contact/Contact";
+import Credits from "./components/credits/Credits";
 import Fleet from "./components/fleet/Fleet";
 import Footer from "./components/footer/Footer";
 import Main from "./components/main/Main";
@@ -11,13 +12,13 @@ import Navigation from "./components/navigation/Navigation";
 import Offer from "./components/offer/Offer";
 import Showroom from "./components/showroom/Showroom";
 import Steps from "./components/steps/Steps";
-import { type Car, findCar, FLEET } from "./data/fleet";
+import { type Car, SHOWROOM } from "./data/fleet";
 import { scrollToSection } from "./utils/scroll";
 
 import "./App.scss";
 
 const Home = () => {
-  const [car, setCar] = useState<Car>(() => findCar("lamborghini-huracan") ?? FLEET[0]);
+  const [car, setCar] = useState<Car>(() => SHOWROOM[0]);
 
   const viewIn3D = useCallback((next: Car) => {
     setCar(next);
@@ -59,6 +60,7 @@ const App = () => {
             </main>
           }
         />
+        <Route path="/credits" element={<Credits />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />

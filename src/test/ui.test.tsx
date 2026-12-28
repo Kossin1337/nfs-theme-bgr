@@ -105,7 +105,9 @@ describe("fleet list", () => {
     await userEvent.click(screen.getByRole("button", { name: "Off-road" }));
     const offRoad = FLEET.filter(({ category }) => category === "Off-road");
     expect(screen.getAllByRole("listitem")).toHaveLength(offRoad.length);
-    await userEvent.click(screen.getByRole("button", { name: "View Land Cruiser 300 in 3D" }));
-    expect(onView).toHaveBeenCalledWith(offRoad.find(({ id }) => id === "toyota-land-cruiser-300"));
+    await userEvent.click(screen.getByRole("button", { name: "View Defender 110 Expedition in 3D" }));
+    expect(screen.queryByRole("button", { name: "View Land Cruiser 300 in 3D" })).not.toBeInTheDocument();
+    expect(screen.getAllByText("Photo coming soon").length).toBeGreaterThan(0);
+    expect(onView).toHaveBeenCalledWith(offRoad.find(({ id }) => id === "land-rover-defender-110"));
   });
 });

@@ -1,0 +1,48 @@
+@use "../../styles/tokens" as *;
+
+.credits {
+  min-height: 70vh;
+  padding: 9rem 10% 4rem;
+  color: $text;
+  background-color: $bg;
+  font-family: $font-body;
+  font-size: 0.85rem;
+  line-height: 1.7;
+
+  h1 {
+    margin-bottom: 1.5rem;
+    font-family: $font-display;
+    font-size: 4rem;
+    font-weight: normal;
+    @include gradient-text;
+  }
+
+  > p {
+    max-width: 70ch;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  ul {
+    list-style: none;
+    margin: 2.5rem 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1.5rem 2rem;
+  }
+
+  h2 {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  li p {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  a {
+    color: $orange;
+    overflow-wrap: anywhere;
+    @include focus-ring;
+  }
+}

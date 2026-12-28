@@ -1,10 +1,9 @@
-import { Box3 } from "three";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { createGreenhouse, createLowerBody } from "../components/showroom/three/bodyGeometry";
 import { BRANDS } from "../data/brands";
-import { findCar, FLEET } from "../data/fleet";
-import { buildShape } from "../data/shapes";
+import { findCar, FLEET, SHOWROOM } from "../data/fleet";
+import { LICENSE_URLS, MODELS } from "../data/models";
 import { thumbOf } from "../data/thumbs";
 import { priceLabel } from "../utils/price";
 
@@ -18,8 +17,8 @@ describe("fleet data", () => {
     expect([...used].sort()).toEqual(BRANDS.map(({ id }) => id).sort());
   });
 
-  it("has a studio picture for every car", () => {
-    expect(FLEET.filter(({ id }) => !thumbOf(id))).toEqual([]);
+  it("has a studio picture for every 3D car", () => {
+    expect(SHOWROOM.filter(({ id }) => !thumbOf(id))).toEqual([]);
   });
 
   it("formats prices only when one is set", () => {
@@ -34,20 +33,29 @@ describe("fleet data", () => {
   });
 });
 
-describe("generated bodies", () => {
-  const generated = FLEET.filter(({ style }) => style !== "mid-engine");
+/** Material names inside a GLB, read from its JSON header. */
+const materialNames = (file: string) => {
+  const bytes = readFileSync(file);
+  const json = JSON.parse(bytes.toString("utf8", 20, 20 + bytes.readUInt32LE(12)));
+  return (json.materials as { name: string }[]).map(({ name }) => name);
+};
 
-  it.each(generated.map((car) => [car.id, car] as const))("%s matches its real dimensions", (_, car) => {
-    const shape = buildShape(car.style, car.dimensions, car.shape);
-    const box = new Box3();
-    for (const geometry of [createLowerBody(shape), createGreenhouse(shape)]) {
-      expect([...geometry.attributes.position.array].every(Number.isFinite)).toBe(true);
-      geometry.computeBoundingBox();
-      box.union(geometry.boundingBox!);
-    }
-    expect(box.max.z - box.min.z).toBeCloseTo(shape.length, 1);
-    expect(box.max.y).toBeCloseTo(shape.height, 1);
-    expect(Math.abs(box.max.x - box.min.x - shape.width)).toBeLessThan(0.08);
-    expect(box.min.y).toBeGreaterThan(0.05);
+describe("3D models", () => {
+  it("publishes no model without a car and a credit", () => {
+    const files = readdirSync("public/models").map((file) => file.replace(".glb", ""));
+    expect(files.sort()).toEqual(Object.keys(MODELS).sort());
+    expect(SHOWROOM.map(({ id }) => id).sort()).toEqual(files);
+  });
+
+  it.each(Object.entries(MODELS))("%s is credited, light enough and offers only the options it has", (id, credit) => {
+    const file = `public/models/${id}.glb`;
+    expect(existsSync(file)).toBe(true);
+    expect(statSync(file).size).toBeLessThan(3_000_000);
+    expect(credit.author && credit.title).toBeTruthy();
+    expect(credit.source).toMatch(/^https:\/\//);
+    for (const name of credit.license.split(", ")) expect(LICENSE_URLS[name]).toBeDefined();
+    const names = materialNames(file);
+    for (const [option, material] of [["paint", "paint"], ["rims", "rim"], ["calipers", "caliper"]] as const)
+      expect(names.includes(material)).toBe(!credit.fixed?.includes(option));
   });
 });

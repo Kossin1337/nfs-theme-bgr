@@ -3,9 +3,10 @@ import { Link } from "react-router";
 
 import { brandName } from "../../data/brands";
 import { type Car, CATEGORIES, type Category, FLEET } from "../../data/fleet";
-import { thumbOf } from "../../data/thumbs";
+import { hasModel } from "../../data/models";
 import { displayText } from "../../utils/displayText";
 import { priceLabel } from "../../utils/price";
+import CarPicture from "../carPicture/CarPicture";
 
 import "./Fleet.scss";
 
@@ -40,7 +41,7 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
       <ul className="cards">
         {cars.slice(0, limit).map((car) => (
           <li className="card" key={car.id}>
-            <img src={thumbOf(car.id)} alt="" width="640" height="320" loading="lazy" />
+            <CarPicture car={car} />
             <span className="card-brand">{brandName(car.brand)}</span>
             <h3>{displayText(car.name)}</h3>
             <p className="card-specs">
@@ -48,9 +49,11 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
             </p>
             <p className="card-price">{priceLabel(car)}</p>
             <div className="card-actions">
-              <button type="button" onClick={() => onView(car)} aria-label={`View ${car.name} in 3D`}>
-                View in 3D
-              </button>
+              {hasModel(car.id) && (
+                <button type="button" onClick={() => onView(car)} aria-label={`View ${car.name} in 3D`}>
+                  View in 3D
+                </button>
+              )}
               <Link to={`/contact?car=${car.id}`} aria-label={`Request ${car.name}`}>
                 Request
               </Link>

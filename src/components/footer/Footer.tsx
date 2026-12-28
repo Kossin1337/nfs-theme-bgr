@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 
 import Facebook from "../../assets/icons/Facebook";
 import Instagram from "../../assets/icons/Instagram";
@@ -42,12 +43,8 @@ const Footer = () => {
       </motion.div>
       <p className="legal">
         BGR Garage is an independent rental company, not affiliated with or endorsed by any car manufacturer. Brand
-        names and marks belong to their owners and only identify the vehicles. 3D wheels and supercar model based on
-        &ldquo;Car Concept&rdquo; by Eric Chadwick, Darmstadt Graphics Group,{" "}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
-          CC BY 4.0
-        </a>
-        , modified.
+        names and marks belong to their owners and only identify the vehicles. 3D models by
+        independent artists, used under open licences: <Link to="/credits">credits</Link>.
       </p>
     </motion.footer>
   );

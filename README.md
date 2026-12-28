@@ -22,15 +22,16 @@ Needs Node 22.22 or newer.
 
 ## Adding a car
 
-Add an entry to `src/data/fleet.ts`. The 3D body is generated from the real `dimensions` (mm), the body `style` and the `face` options; `shape` fine-tunes the proportions. Then render its picture:
+Add an entry to `src/data/fleet.ts`. Without a 3D model it shows in the fleet list with its brand and "Photo coming soon"; save a 640x320 picture as `src/assets/thumbs/<id>.webp` to replace that.
 
-```bash
-npm run thumbs -- your-car-id
-```
+To put it in the 3D showroom:
 
-(First time only: `npx playwright install chromium`.)
+1. Get a model you may use commercially, as a `.glb`. Check that the uploader really made it: many "free" car models are ripped from games, and a licence from someone who doesn't own the work is worth nothing.
+2. Add a recipe to `tools/models.config.mjs` and run `npm run models -- <folder with the .glb> <id>`. It scales the car to its real length, removes plates and props, names the paint, rims, calipers, glass and lights, and compresses the file into `public/models`.
+3. Add its credit to `src/data/models.ts`. This also puts it on the credits page.
+4. Render its picture: `npm run thumbs -- <id>` (first time only: `npx playwright install chromium`).
 
-Mid-engine cars share one detailed concept model scaled to their dimensions. To use a dedicated model for any car, put a licensed GLB in `public/models` and set `model: "/models/file.glb"`. Materials named like `CarPaint`, `Rim`, `Glass` or `Caliper` pick up the colour options.
+`tools/bmw-x5.py` is the Blender script that assembled the X5 from BMW's published parts.
 
 ## Fonts
 
@@ -40,11 +41,11 @@ Orbitron is under the SIL Open Font License and is self-hosted.
 
 ## Trademarks
 
-Car makers' names and emblems are registered trademarks. Naming the car you rent is generally accepted; showing the emblem is riskier without permission. To switch the brand bar to names only, set `BRAND_DISPLAY` to `"wordmark"` in `src/data/brands.ts`. This is not legal advice.
+Car makers' names and emblems are registered trademarks. Naming the car you rent is generally accepted; showing the emblem is riskier without permission. The same goes for the shape of the cars: a model's licence covers the artist's work, not the car maker's design and trademark rights. Photos of your own cars are the safest pictures. To switch the brand bar to names only, set `BRAND_DISPLAY` to `"wordmark"` in `src/data/brands.ts`. This is not legal advice.
 
 ## Credits
 
-- `public/models/supercar.glb`: "Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept). Modified: compressed, parts removed, recoloured at runtime.
+- 3D cars: every author, source and licence is in `src/data/models.ts` and shown on the `/credits` page. Most are CC BY 4.0: keep the credit visible and commercial use is allowed. The 911 Carrera 4S (991) is CC BY-SA 4.0, so changed versions of that file must stay under the same licence. The seven cars from openx-assets are also under MPL 2.0. The files in `public/models` are the changed versions.
 - Brand icon paths: [Simple Icons](https://simpleicons.org) (CC0; the marks belong to their owners).
 
 `design-assets/` keeps the original photos and font files. It is not part of the build.

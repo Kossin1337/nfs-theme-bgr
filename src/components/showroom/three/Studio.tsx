@@ -13,8 +13,8 @@ export const Studio = () => (
       <Lightformer intensity={2} position={[4.5, 5, 0]} rotation-x={Math.PI / 2} scale={[0.7, 11, 1]} />
       <Lightformer intensity={2} position={[-9, 1.8, 0]} rotation-y={Math.PI / 2} scale={[14, 1.6, 1]} color="#a8e0ff" />
       <Lightformer intensity={2} position={[9, 1.8, 0]} rotation-y={-Math.PI / 2} scale={[14, 1.6, 1]} color="#ffe2b8" />
-      <Lightformer intensity={2.2} position={[0, 2, 10]} rotation-y={Math.PI} scale={[10, 1.8, 1]} />
-      <Lightformer intensity={1.8} position={[0, 2, -10]} scale={[10, 1.8, 1]} color="#4fd0f5" />
+      <Lightformer intensity={0.6} position={[0, 2, 10]} rotation-y={Math.PI} scale={[10, 1.8, 1]} />
+      <Lightformer intensity={0.35} position={[0, 2, -10]} scale={[10, 1.8, 1]} color="#4fd0f5" />
     </Environment>
   </>
 );

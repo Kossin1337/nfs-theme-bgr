@@ -111,6 +111,10 @@
       grid-template-columns: 1fr 1fr;
       gap: 0.6rem;
 
+      > :only-child {
+        grid-column: 1 / -1;
+      }
+
       button,
       a {
         cursor: pointer;

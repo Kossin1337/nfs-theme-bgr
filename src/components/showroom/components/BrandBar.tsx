@@ -2,11 +2,15 @@ import { useEffect, useRef } from "react";
 
 import { BRAND_ICON_PATHS } from "../../../data/brandIcons";
 import { BRAND_DISPLAY, BRANDS, type BrandId } from "../../../data/brands";
+import { SHOWROOM } from "../../../data/fleet";
 
 import "./BrandBar.scss";
 
 const SPEED = 42; // px per second
 const RESUME_MS = 3500;
+
+const ICONS: Partial<Record<BrandId, string>> = BRAND_DISPLAY === "logo" ? BRAND_ICON_PATHS : {};
+const IN_3D = BRANDS.filter(({ id }) => SHOWROOM.some((car) => car.brand === id));
 
 interface BrandBarProps {
   active: BrandId;
@@ -68,7 +72,7 @@ const BrandBar = ({ active, onSelect }: BrandBarProps) => {
   // The list is rendered twice so the loop has no visible seam.
   const list = (copy: boolean) => (
     <ul aria-hidden={copy}>
-      {BRANDS.map(({ id, name }) => (
+      {IN_3D.map(({ id, name }) => (
         <li key={id}>
           <button
             type="button"
@@ -78,9 +82,9 @@ const BrandBar = ({ active, onSelect }: BrandBarProps) => {
             aria-pressed={id === active}
             tabIndex={copy ? -1 : 0}
           >
-            {BRAND_DISPLAY === "logo" && (
+            {ICONS[id] && (
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={BRAND_ICON_PATHS[id]} />
+                <path d={ICONS[id]} />
               </svg>
             )}
             <span>{name}</span>

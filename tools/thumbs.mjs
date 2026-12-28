@@ -15,11 +15,10 @@ const worker = async (index, count) => {
   await page.goto("http://localhost:3199/tools/thumbs.html");
   await page.waitForFunction(() => window.shoot);
   const ids = (await page.evaluate(() => window.carIds)).filter((id) => !only.length || only.includes(id));
-  let first = true;
   for (const id of ids.filter((_, i) => i % count === index)) {
     await page.evaluate((next) => window.shoot(next), id);
-    await page.waitForTimeout(first ? 4000 : 900);
-    first = false;
+    await page.waitForFunction((next) => window.onStage === next, id);
+    await page.waitForTimeout(700); // reflections and shaders
     const data = await page.evaluate(() => {
       const small = document.createElement("canvas");
       small.width = 640;

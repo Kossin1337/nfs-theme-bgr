@@ -1,6 +1,7 @@
 import type { BRAND_ICON_PATHS } from "./brandIcons";
 
-export type BrandId = keyof typeof BRAND_ICON_PATHS;
+/** Brands without an icon always show their name only. */
+export type BrandId = keyof typeof BRAND_ICON_PATHS | "pagani" | "gmc";
 
 /**
  * "logo" shows manufacturer emblems in the brand bar, "wordmark" shows the names
@@ -9,22 +10,25 @@ export type BrandId = keyof typeof BRAND_ICON_PATHS;
 export const BRAND_DISPLAY: "logo" | "wordmark" = "logo";
 
 export const BRANDS: { id: BrandId; name: string }[] = [
+  { id: "lamborghini", name: "Lamborghini" },
+  { id: "porsche", name: "Porsche" },
   { id: "mercedes", name: "Mercedes-Benz" },
   { id: "bmw", name: "BMW" },
-  { id: "porsche", name: "Porsche" },
   { id: "audi", name: "Audi" },
   { id: "ferrari", name: "Ferrari" },
-  { id: "lamborghini", name: "Lamborghini" },
   { id: "mclaren", name: "McLaren" },
-  { id: "astonmartin", name: "Aston Martin" },
-  { id: "bentley", name: "Bentley" },
+  { id: "bugatti", name: "Bugatti" },
+  { id: "koenigsegg", name: "Koenigsegg" },
+  { id: "pagani", name: "Pagani" },
   { id: "rollsroyce", name: "Rolls-Royce" },
+  { id: "bentley", name: "Bentley" },
+  { id: "astonmartin", name: "Aston Martin" },
   { id: "maserati", name: "Maserati" },
   { id: "landrover", name: "Land Rover" },
   { id: "toyota", name: "Toyota" },
-  { id: "cadillac", name: "Cadillac" },
-  { id: "chevrolet", name: "Chevrolet" },
   { id: "nissan", name: "Nissan" },
+  { id: "chevrolet", name: "Chevrolet" },
+  { id: "gmc", name: "GMC" },
 ];
 
 export const brandName = (id: BrandId) => BRANDS.find((b) => b.id === id)?.name ?? id;

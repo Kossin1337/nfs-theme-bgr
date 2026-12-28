@@ -1,6 +1,6 @@
 import type { Car } from "../../../data/fleet";
-import type { CarLook } from "../three/CarModel";
-import type { Finish } from "../three/paintMaterial";
+import { MODELS } from "../../../data/models";
+import type { CarLook, Finish } from "../three/look";
 
 import "./Configurator.scss";
 
@@ -75,27 +75,34 @@ const Swatches = ({ label, options, value, onPick, custom }: SwatchesProps) => (
 
 const Configurator = ({ car, look, onChange }: ConfiguratorProps) => {
   const paints = [{ name: "Original", hex: car.color }, ...PAINTS.filter(({ hex }) => hex !== car.color)];
+  const fixed = MODELS[car.id]?.fixed ?? [];
   return (
     <div className="configurator">
-      <Swatches label="Paint" options={paints} value={look.paint} onPick={(paint) => onChange({ paint })} custom />
-      <fieldset className="swatches">
-        <legend>Finish</legend>
-        <div className="row segmented">
-          {FINISHES.map((finish) => (
-            <button
-              type="button"
-              key={finish}
-              className={look.finish === finish ? "active" : undefined}
-              onClick={() => onChange({ finish })}
-              aria-pressed={look.finish === finish}
-            >
-              {finish}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <Swatches label="Rims" options={RIMS} value={look.rims} onPick={(rims) => onChange({ rims })} />
-      <Swatches label="Calipers" options={CALIPERS} value={look.calipers} onPick={(calipers) => onChange({ calipers })} />
+      {!fixed.includes("paint") && (
+        <>
+          <Swatches label="Paint" options={paints} value={look.paint} onPick={(paint) => onChange({ paint })} custom />
+          <fieldset className="swatches">
+            <legend>Finish</legend>
+            <div className="row segmented">
+              {FINISHES.map((finish) => (
+                <button
+                  type="button"
+                  key={finish}
+                  className={look.finish === finish ? "active" : undefined}
+                  onClick={() => onChange({ finish })}
+                  aria-pressed={look.finish === finish}
+                >
+                  {finish}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
+      {!fixed.includes("rims") && <Swatches label="Rims" options={RIMS} value={look.rims} onPick={(rims) => onChange({ rims })} />}
+      {!fixed.includes("calipers") && (
+        <Swatches label="Calipers" options={CALIPERS} value={look.calipers} onPick={(calipers) => onChange({ calipers })} />
+      )}
     </div>
   );
 };
