@@ -15,7 +15,7 @@ export interface Car {
   sprint: number;
   topSpeed: number;
   seats: number;
-  drive: "RWD" | "AWD" | "4x4";
+  drive: "FWD" | "RWD" | "AWD" | "4x4";
   /** Paint the car is shown in first. */
   color: string;
   /** Rental price per day in EUR. Leave empty to show "Price on request". */
