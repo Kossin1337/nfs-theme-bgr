@@ -1,25 +1,27 @@
 import type { Car } from "../../../data/fleet";
 import { Backdrop } from "./Backdrop";
 import { Floor } from "./Floor";
-import type { CarLook } from "./look";
+import type { StageLink } from "./link";
+import type { Frame } from "./Rig";
 import { Turntable } from "./Turntable";
 
 export { CarShadow } from "./CarShadow";
 
 export interface StageProps {
   car: Car;
-  look: CarLook;
   /** Mirror floor and other costly extras; off on phones and tablets. */
   reflections: boolean;
+  /** Parts of the canvas hidden behind panels and buttons. */
+  frame: Frame;
+  link: StageLink;
+  reducedMotion: boolean;
 }
 
-const stillPreferred = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** Everything around the car: floor, turntable and backdrop. */
-export const Stage = ({ car, reflections }: StageProps) => (
+export const Stage = ({ car, reflections, frame, link, reducedMotion }: StageProps) => (
   <>
-    <Backdrop />
-    <Floor mirror={reflections} car={car} />
-    <Turntable still={stillPreferred()} />
+    <Backdrop car={car} frame={frame} link={link} still={reducedMotion} sharp={reflections} />
+    <Floor mirror={reflections} car={car} link={link} />
+    <Turntable link={link} still={reducedMotion} />
   </>
 );

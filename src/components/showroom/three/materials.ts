@@ -1,4 +1,4 @@
-import { type Material, MeshPhysicalMaterial, type MeshStandardMaterial } from "three";
+import { Color, type Material, MathUtils, MeshPhysicalMaterial, type MeshStandardMaterial } from "three";
 import { type CarLook, FINISHES } from "./look";
 
 type Tweak = Partial<Pick<MeshStandardMaterial, "roughness" | "metalness" | "opacity" | "envMapIntensity">> & { color?: string };
@@ -99,21 +99,33 @@ export const dress = (source: MeshStandardMaterial): MeshStandardMaterial => {
   return material;
 };
 
+const wanted = new Color();
+const FINISH_NUMBERS = ["metalness", "roughness", "clearcoat", "clearcoatRoughness"] as const;
+
+/** Moves a colour `share` of the way to another; all the way lands on it exactly. */
+const tint = (color: Color, to: string, share: number) => (share >= 1 ? color.set(to) : color.lerp(wanted.set(to), share));
+
 /**
  * Applies the visitor's choices. Only numbers and colours change, never the shader.
  * Lamps that are on are the only solid parts of the car that glow (Effects.tsx).
+ *
+ * `share` is how far paint, rims and calipers go from what they show now towards the look:
+ * 1 puts them there at once, less is one step of a blend (CarModel.tsx). Lamps always switch at once.
  */
-export const applyLook = (material: MeshStandardMaterial, look: CarLook) => {
+export const applyLook = (material: MeshStandardMaterial, look: CarLook, share = 1) => {
   switch (partOf(material)) {
-    case "paint":
-      material.color.set(look.paint);
-      Object.assign(material, FINISHES[look.finish]);
+    case "paint": {
+      tint(material.color, look.paint, share);
+      const paint = material as MeshPhysicalMaterial;
+      const finish = FINISHES[look.finish];
+      for (const key of FINISH_NUMBERS) paint[key] = share >= 1 ? finish[key] : MathUtils.lerp(paint[key], finish[key], share);
       break;
+    }
     case "rim":
-      material.color.set(look.rims);
+      tint(material.color, look.rims, share);
       break;
     case "caliper":
-      material.color.set(look.calipers);
+      tint(material.color, look.calipers, share);
       break;
     case "headlight":
       material.emissive.set("#dfe9ff");

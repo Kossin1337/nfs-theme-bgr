@@ -1,13 +1,13 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { type Camera, DoubleSide, HalfFloatType, MeshBasicMaterial, type Scene, Vector2, type WebGLRenderer, WebGLRenderTarget } from "three";
+import { AdditiveBlending, type Camera, DoubleSide, HalfFloatType, MeshBasicMaterial, type Scene, ShaderMaterial, Vector2, type WebGLRenderer, WebGLRenderTarget } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { FullScreenQuad, Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { EDGE_FROM } from "./glsl";
 import { lampPass } from "./lampPass";
-import type { StageProps } from "./Stage";
 
 /** Passes whatever is lit in the picture of the lamps, by its strongest colour, so red tail lamps count too. */
 const LIT = `uniform sampler2D tDiffuse; uniform float luminosityThreshold; uniform float smoothWidth; varying vec2 vUv;
@@ -18,6 +18,23 @@ const LIT = `uniform sampler2D tDiffuse; uniform float luminosityThreshold; unif
   }`;
 
 /**
+ * Lays the glow over the picture. Like everything else on the stage it is gone before the top
+ * and bottom edge of the canvas, which sits in the page without a frame (glsl.ts).
+ */
+const overlay = () =>
+  new ShaderMaterial({
+    uniforms: { tDiffuse: { value: null } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+      void main(){ gl_FragColor = texture2D(tDiffuse, vUv) * (1.0 - smoothstep(${EDGE_FROM}, 0.97, abs(vUv.y * 2.0 - 1.0))); }`,
+    premultipliedAlpha: true,
+    blending: AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+  });
+
+/**
  * Glow for lamps and neon only. Going by brightness alone would also set every highlight
  * on paint and chrome glowing, so the scene is drawn once more, small, with everything
  * blacked out except the materials that opted out of it (lit lamps, the neon ring and
@@ -26,7 +43,8 @@ const LIT = `uniform sampler2D tDiffuse; uniform float luminosityThreshold; unif
 class LampGlow extends Pass {
   private readonly lamps = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
   private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.22, 0.35, 0.8);
-  private readonly add = new FullScreenQuad(this.bloom.blendMaterial);
+  private readonly glow = overlay();
+  private readonly add = new FullScreenQuad(this.glow);
   private readonly dark = new MeshBasicMaterial({ color: 0x000000, side: DoubleSide, fog: false });
 
   constructor(
@@ -55,6 +73,7 @@ class LampGlow extends Pass {
 
     // Blurs the lamp picture into a glow, then lays that glow over the real picture.
     this.bloom.render(renderer, writeBuffer, this.lamps, deltaTime, maskActive);
+    this.glow.uniforms.tDiffuse.value = this.bloom.renderTargetsHorizontal[0].texture;
     const autoClear = renderer.autoClear;
     renderer.autoClear = false;
     renderer.setRenderTarget(readBuffer);
@@ -66,6 +85,7 @@ class LampGlow extends Pass {
     this.lamps.dispose();
     this.bloom.dispose();
     this.add.dispose();
+    this.glow.dispose();
     this.dark.dispose();
   }
 }
@@ -105,4 +125,4 @@ const Glow = () => {
 };
 
 /** Post-processing for the whole picture; only where there is power to spare. */
-export const Effects = ({ reflections }: StageProps) => (reflections ? <Glow /> : null);
+export const Effects = ({ enabled }: { enabled: boolean }) => (enabled ? <Glow /> : null);

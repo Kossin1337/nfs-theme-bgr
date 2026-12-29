@@ -8,6 +8,8 @@ import "./BrandBar.scss";
 
 const SPEED = 42; // px per second
 const RESUME_MS = 3500;
+/** Share of the ticker's width that fades out at each end. Keep in step with $fade in BrandBar.scss. */
+const EDGE = 0.08;
 
 const ICONS: Partial<Record<BrandId, string>> = BRAND_DISPLAY === "logo" ? BRAND_ICON_PATHS : {};
 const IN_3D = BRANDS.filter(({ id }) => SHOWROOM.some((car) => car.brand === id));
@@ -23,19 +25,29 @@ interface BrandBarProps {
 const BrandBar = ({ active, onSelect, onPeek }: BrandBarProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const pausedUntil = useRef(0);
+  const arrived = useRef(false);
 
-  // The brand changed from elsewhere (arrow keys, the fleet list): bring it into view and hold still a while.
+  // The brand changed (here, by the arrow keys, from the fleet list): bring it to the middle and hold still a while.
   useEffect(() => {
     const bar = ref.current;
     if (!bar) return;
+    const first = !arrived.current;
+    arrived.current = true;
     const view = bar.getBoundingClientRect();
     const middle = view.left + view.width / 2;
+    // Both ends of the ticker fade out: a brand there does not count as in sight.
+    const edge = view.width * EDGE;
     const copies = [...bar.querySelectorAll<HTMLElement>(".brand.active")].map((button) => button.getBoundingClientRect());
-    if (!copies.length || copies.some((box) => box.left >= view.left && box.right <= view.right)) return;
-    const nearest = copies.reduce((a, b) => (Math.abs(b.left - middle) < Math.abs(a.left - middle) ? b : a));
+    if (!copies.length || copies.some((box) => box.left >= view.left + edge && box.right <= view.right - edge)) return;
+    // Of the two copies, the nearer one the scroller can actually bring to the middle.
+    const reach = bar.scrollWidth - bar.clientWidth;
+    const targets = copies.map((box) => bar.scrollLeft + box.left + box.width / 2 - middle).filter((left) => left >= 0 && left <= reach);
+    if (!targets.length) return;
+    const left = targets.reduce((a, b) => (Math.abs(b - bar.scrollLeft) < Math.abs(a - bar.scrollLeft) ? b : a));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     pausedUntil.current = performance.now() + RESUME_MS;
-    bar.scrollTo({ left: bar.scrollLeft + nearest.left + nearest.width / 2 - middle, behavior: reducedMotion ? "auto" : "smooth" });
+    // On arrival the ticker simply starts there; later it glides.
+    bar.scrollTo({ left, behavior: reducedMotion || first ? "auto" : "smooth" });
   }, [active]);
 
   useEffect(() => {

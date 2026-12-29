@@ -28,11 +28,15 @@ const Tool = ({ label, onClick, pressed, className, children }: ToolProps) => (
     onClick={onClick}
     aria-label={label}
     aria-pressed={pressed}
-    title={label}
+    // Shown by the stylesheet as a small label above the icon; quicker and calmer than the browser's own tooltip.
+    data-tip={label}
   >
     {children}
   </button>
 );
+
+/** A hairline between the kinds of tools: zoom, switches, the rest. */
+const Divider = () => <span className="sep" aria-hidden="true" />;
 
 interface ViewControlsProps {
   /** Phones held sideways: the buttons stand along both edges of the stage instead of under it. */
@@ -60,7 +64,7 @@ const ViewControls = ({ rails, view, onView, onZoom, onReset, spin, onSpin, ligh
   <div className="view-controls" data-covers={rails ? undefined : "bottom"}>
     <div className="views" role="group" aria-label="Camera view" data-covers={rails ? "left" : undefined}>
       {VIEWS.map(({ id, label, name }) => (
-        <button type="button" key={id} className={view === id ? "active" : undefined} aria-pressed={view === id} aria-label={name} title={name} onClick={() => onView(id)}>
+        <button type="button" key={id} className={view === id ? "active" : undefined} aria-pressed={view === id} aria-label={name} onClick={() => onView(id)}>
           {label}
         </button>
       ))}
@@ -72,6 +76,7 @@ const ViewControls = ({ rails, view, onView, onZoom, onReset, spin, onSpin, ligh
       <Tool label="Zoom in" onClick={() => onZoom(0.8)}>
         <PlusIcon />
       </Tool>
+      {(spin !== undefined || lights !== undefined) && <Divider />}
       {spin !== undefined && (
         <Tool label="Turntable" pressed={spin} onClick={onSpin}>
           <SpinIcon />
@@ -82,6 +87,7 @@ const ViewControls = ({ rails, view, onView, onZoom, onReset, spin, onSpin, ligh
           <LightsIcon />
         </Tool>
       )}
+      <Divider />
       <Tool label="Reset view" onClick={onReset}>
         <ResetIcon />
       </Tool>
@@ -91,10 +97,13 @@ const ViewControls = ({ rails, view, onView, onZoom, onReset, spin, onSpin, ligh
         </Tool>
       )}
       {tuning !== undefined && (
-        <button type="button" className={tuning ? "customise active" : "customise"} aria-expanded={tuning} aria-controls="tuning-sheet" onClick={onTuning}>
-          <PaletteIcon />
-          <span>Customise</span>
-        </button>
+        <>
+          <Divider />
+          <button type="button" className={tuning ? "customise active" : "customise"} aria-expanded={tuning} aria-controls="tuning-sheet" onClick={onTuning}>
+            <PaletteIcon />
+            <span>Customise</span>
+          </button>
+        </>
       )}
     </div>
   </div>

@@ -1,12 +1,18 @@
 @use "../../../styles/tokens" as *;
+@use "./ui" as *;
+
+$height: 64px;
+// How far the names fade out towards both ends of the ticker.
+$fade: clamp(1.5rem, 7vw, 7rem);
 
 .brand-bar {
-  height: 84px;
+  height: $height;
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
-  border-top: 1px solid rgba(16, 194, 238, 0.25);
-  background-image: linear-gradient(to right, rgba(17, 150, 255, 0.1), rgba(8, 185, 255, 0.06));
+  border-top: 1px solid $hair;
+  // Names drift in and out of sight instead of being cut off at the edge.
+  mask-image: linear-gradient(to right, transparent, #000 $fade, #000 calc(100% - #{$fade}), transparent);
 
   &::-webkit-scrollbar {
     display: none;
@@ -22,14 +28,14 @@
     position: relative;
     cursor: pointer;
     height: 100%;
-    padding: 0 1.6rem;
+    padding: 0 1.5rem;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
     border: none;
-    color: rgba(255, 255, 255, 0.6);
+    color: $ink-quiet;
     background: none;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition: color 0.2s ease;
     @include focus-ring;
 
     &:focus-visible {
@@ -37,34 +43,46 @@
     }
 
     svg {
-      width: 40px;
-      height: 40px;
+      width: 30px;
+      height: 30px;
       fill: currentColor;
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
     }
 
     span {
       white-space: nowrap;
       font-family: $font-body;
-      font-size: 0.8rem;
+      font-size: 0.7rem;
       font-weight: 600;
+      letter-spacing: 0.08em;
     }
 
-    &:hover {
-      color: $text;
-      background-color: rgba(16, 194, 238, 0.1);
+    @include hover {
+      color: $ink;
+
+      svg {
+        opacity: 1;
+      }
     }
 
+    // The chosen brand: bright, with a lit stretch of the line above it.
     &.active {
-      color: $orange;
+      color: $ink;
+
+      svg {
+        opacity: 1;
+      }
 
       &::after {
         content: "";
         position: absolute;
-        left: 1.6rem;
-        right: 1.6rem;
-        top: 0;
+        left: 1.5rem;
+        right: 1.5rem;
+        top: -1px;
         height: 2px;
         background-color: $orange;
+        box-shadow: 0 0 12px 1px rgba($orange, 0.6);
       }
     }
   }
@@ -74,9 +92,14 @@
   .brand-bar .brand {
     padding: 0 1.1rem;
 
+    &.active::after {
+      left: 1.1rem;
+      right: 1.1rem;
+    }
+
     svg {
-      width: 34px;
-      height: 34px;
+      width: 28px;
+      height: 28px;
     }
   }
 }

@@ -26,6 +26,33 @@ describe("car materials", () => {
     expect(chrome.color.getHex()).toBe(chromeBefore);
   });
 
+  it("blends towards a new look in steps, and lands on it exactly", () => {
+    const [paint, rim] = [part("paint"), part("rim")];
+    for (const material of [paint, rim]) applyLook(material, { ...look, paint: "#000000", rims: "#000000", finish: "gloss" });
+    for (const material of [paint, rim]) applyLook(material, look, 0.5);
+    // Half way from black: darker than the colour asked for, no longer black.
+    expect(paint.color.r).toBeGreaterThan(0);
+    expect(paint.color.r).toBeLessThan(new Color(look.paint).r);
+    expect(rim.color.getHexString()).not.toBe("33363a");
+    expect(paint.metalness).toBeCloseTo((FINISHES.gloss.metalness + FINISHES.metallic.metalness) / 2);
+    // A step of nothing leaves the colours alone.
+    const before = paint.color.getHex();
+    applyLook(paint, look, 0);
+    expect(paint.color.getHex()).toBe(before);
+    for (const material of [paint, rim]) applyLook(material, look, 1);
+    expect(paint.color.getHexString()).toBe("c40a12");
+    expect(rim.color.getHexString()).toBe("33363a");
+    expect(paint.metalness).toBe(FINISHES.metallic.metalness);
+  });
+
+  it("switches lamps at once even in the middle of a blend", () => {
+    const lamp = part("headlight");
+    applyLook(lamp, look, 0);
+    expect(lamp.emissiveIntensity).toBeGreaterThan(1);
+    applyLook(lamp, { ...look, lights: false }, 0.2);
+    expect(lamp.emissiveIntensity).toBe(0);
+  });
+
   it("switches the lamps with the lights", () => {
     const lamps = [part("headlight"), part("taillight")];
     for (const lamp of lamps) applyLook(lamp, look);

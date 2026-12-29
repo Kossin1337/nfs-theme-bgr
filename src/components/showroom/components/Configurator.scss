@@ -1,31 +1,54 @@
 @use "../../../styles/tokens" as *;
+@use "./ui" as *;
 
 .configurator {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.05rem;
 
   .swatches {
     position: relative;
-    border: none;
     min-width: 0;
 
-    legend {
-      margin-bottom: 0.5rem;
-      font-size: 1.1rem;
-      color: $text-soft;
+    // A hairline between one kind of option and the next.
+    & + .swatches {
+      padding-top: 1.05rem;
+      border-top: 1px solid $hair;
     }
 
-    // Sweeps under the heading of the option that was asked for on the car.
+    // Sweeps along the top of the option that was asked for on the car.
     .nudge {
       position: absolute;
-      top: 1.5rem;
+      top: -1px;
       left: 0;
       width: 100%;
-      height: 2px;
+      height: 1px;
       transform-origin: left;
-      background-image: linear-gradient(to right, $orange, $cyan);
+      background-image: linear-gradient(to right, $cyan, rgba($cyan, 0.2));
+      box-shadow: 0 0 8px $cyan;
       pointer-events: none;
     }
+  }
+
+  // The name of the group and, level with it, what is chosen.
+  .swatches-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .legend {
+    @include label;
+  }
+
+  .chosen {
+    font-family: $font-body;
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    color: $ink;
   }
 
   .row {
@@ -34,34 +57,81 @@
     gap: 0.5rem;
   }
 
+  // Seven to a row, so two rows hold every paint and the short rows line up under them.
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    // The ring of the first and the last reaches the edge of the text above.
+    margin-inline: -3px;
+  }
+
   .swatch {
     position: relative;
-    flex-shrink: 0;
     cursor: pointer;
-    width: 30px;
-    height: 30px;
-    border: 2px solid rgba(255, 255, 255, 0.18);
-    border-radius: 8px;
-    transition: transform 0.1s ease;
+    aspect-ratio: 1;
+    padding: 4px;
+    display: block;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    transition: box-shadow 0.15s ease;
     @include focus-ring;
 
-    @media (hover: hover) {
-      &:hover {
-        transform: scale(1.12);
+    &:focus-visible {
+      outline-offset: 1px;
+    }
+
+    .dot {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      // Dark paints still read as dots on the dark stage.
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+      color: #fff;
+      transition: transform 0.15s $ease-out;
+
+      &.light {
+        color: #0a0a0f;
+      }
+
+      svg {
+        width: 58%;
+        height: 58%;
+        stroke-width: 2.6;
       }
     }
 
+    @include hover {
+      box-shadow: inset 0 0 0 1px $hair-strong;
+    }
+
+    &:active .dot {
+      transform: scale(0.9);
+    }
+
     &.active {
-      border-color: $orange;
-      box-shadow: 0 0 10px rgba(255, 166, 0, 0.6);
+      box-shadow: inset 0 0 0 1.5px $ink;
     }
 
     &.custom {
-      background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+      > .dot {
+        background: conic-gradient(#f33, #fd3, #4d4, #3cf, #36f, #d3d, #f33);
+        box-shadow: none;
+      }
+
+      // The picked colour sits in the middle of the wheel.
+      .dot .dot {
+        width: 62%;
+        height: 62%;
+        box-shadow: 0 0 0 1.5px rgba(5, 0, 8, 0.9);
+      }
 
       &:focus-within {
         outline: 2px solid $orange;
-        outline-offset: 3px;
+        outline-offset: 1px;
       }
 
       input {
@@ -75,53 +145,145 @@
     }
   }
 
-  .segmented button,
-  .tablist button {
-    cursor: pointer;
-    flex-shrink: 0;
-    padding: 0.45rem 0.6rem;
-    border: 1px solid rgba(16, 194, 238, 0.35);
-    border-radius: 8px;
-    font-family: $font-body;
-    font-size: 0.68rem;
-    font-weight: 600;
-    text-transform: capitalize;
-    color: $text;
-    background: none;
-    @include focus-ring;
+  // Three finishes in one outlined bar; the chosen one is filled and outlined.
+  .segmented {
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid $hair;
+    border-radius: 9px;
 
-    &.active {
-      background-color: rgba(20, 100, 200, 0.75);
+    button {
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+      padding: 0.5rem 0.25rem;
+      border: none;
+      border-radius: 6px;
+      font-family: $font-body;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: capitalize;
+      color: $ink-soft;
+      background: none;
+      transition:
+        background-color 0.15s ease,
+        box-shadow 0.15s ease,
+        color 0.15s ease,
+        transform 0.1s ease;
+      @include focus-ring;
+      @include press;
+
+      &:focus-visible {
+        outline-offset: 1px;
+      }
+
+      @include hover {
+        color: $ink;
+        background-color: rgba(255, 255, 255, 0.07);
+      }
+
+      &.active {
+        color: $ink;
+        background-color: $on;
+        box-shadow: inset 0 0 0 1px $on-line;
+      }
     }
   }
 
   // Fingers on a wide screen (tablet in landscape): same panel, bigger targets.
-  @media (pointer: coarse) {
+  @include touch {
+    .dots {
+      grid-template-columns: repeat(5, 44px);
+      justify-content: space-between;
+      gap: 0;
+      margin-inline: -6px;
+    }
+
     .swatch {
       width: 44px;
-      height: 44px;
+      padding: 6px;
     }
 
     .segmented button {
       min-height: 44px;
-      padding: 0.6rem 0.8rem;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
     }
   }
 
   // One option at a time, in the sheet on small screens.
   &.tabs {
-    gap: 0.75rem;
+    gap: 0.8rem;
 
-    .tablist,
+    // Words on a hairline; a lit stretch of it marks the open one.
+    .tablist {
+      display: flex;
+      gap: 0.25rem;
+      margin: 0 -1rem;
+      padding: 0 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      box-shadow: inset 0 -1px 0 $hair;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      button {
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+        min-height: 44px;
+        padding: 0 0.7rem;
+        border: none;
+        @include label;
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        background: none;
+        transition: color 0.15s ease;
+        @include focus-ring;
+
+        &:focus-visible {
+          outline-offset: -4px;
+        }
+
+        &.active {
+          color: $ink;
+        }
+
+        i {
+          position: absolute;
+          left: 0.7rem;
+          right: 0.7rem;
+          bottom: 0;
+          height: 2px;
+          background-color: $cyan;
+          box-shadow: 0 0 10px rgba($cyan, 0.8);
+        }
+      }
+    }
+
+    .tabpanel {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .chosen {
+      color: $ink-soft;
+    }
+
     .row {
       display: flex;
       flex-wrap: nowrap;
-      gap: 0.5rem;
+      // The same height for dots and for the finishes: the sheet must not jump between tabs.
+      min-height: 46px;
+      align-items: center;
+      box-sizing: content-box;
       overflow-x: auto;
-      // Room for the focus ring and the glow of the chosen swatch, which the scroller would clip.
-      margin: -6px -1rem;
-      padding: 6px 1rem;
+      // Room for the focus ring, which the scroller would clip.
+      margin: -4px -1rem;
+      padding: 4px 1rem;
       scrollbar-width: none;
 
       &::-webkit-scrollbar {
@@ -129,22 +291,29 @@
       }
     }
 
-    .tablist button {
-      min-height: 44px;
-      padding: 0 1rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
+    .dots {
+      justify-content: flex-start;
+      gap: 2px;
+      // Lines the first dot, not its ring, up with the text.
+      padding-left: calc(1rem - 5px);
     }
 
     .swatch {
+      flex-shrink: 0;
       width: 44px;
-      height: 44px;
+      padding: 5px;
     }
 
-    .segmented button {
-      min-height: 44px;
-      padding: 0 1.1rem;
-      font-size: 0.8rem;
+    .segmented {
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+
+      button {
+        min-height: 44px;
+        font-size: 0.74rem;
+      }
     }
   }
 }
@@ -152,24 +321,22 @@
 // Short screens: the panel must end above the car strip.
 @media screen and (min-width: 1201px) and (max-height: 800px) and (pointer: fine) {
   .configurator {
-    gap: 0.7rem;
+    gap: 0.75rem;
 
-    .swatches legend {
-      margin-bottom: 0.35rem;
-      font-size: 1rem;
+    .swatches + .swatches {
+      padding-top: 0.75rem;
     }
 
-    .row {
-      gap: 0.4rem;
+    .swatches-head {
+      margin-bottom: 0.45rem;
     }
 
     .swatch {
-      width: 28px;
-      height: 28px;
+      padding: 4px;
     }
 
     .segmented button {
-      padding: 0.35rem 0.6rem;
+      padding-block: 0.4rem;
     }
   }
 }
@@ -177,14 +344,44 @@
 // The side sheet of a phone held sideways has the height for wrapped rows.
 @media screen and (max-height: 520px) and (orientation: landscape) {
   .configurator.tabs {
-    .tablist,
+    // Four names in one narrow row.
+    .tablist {
+      gap: 0;
+
+      button {
+        padding: 0 0.5rem;
+        font-size: 0.66rem;
+        letter-spacing: 0.06em;
+
+        i {
+          left: 0.5rem;
+          right: 0.5rem;
+        }
+      }
+    }
+
     .row {
       flex-wrap: wrap;
       overflow: visible;
     }
 
-    .tablist button {
-      padding: 0 0.8rem;
+    .dots {
+      padding-left: calc(1rem - 5px);
+    }
+  }
+}
+
+// Very wide screens: the panel is wider, its type follows.
+@media screen and (min-width: 2200px) {
+  .configurator {
+    .legend,
+    .chosen {
+      font-size: 0.78rem;
+    }
+
+    .segmented button {
+      padding-block: 0.65rem;
+      font-size: 0.76rem;
     }
   }
 }

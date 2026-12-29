@@ -2,7 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { type Ref, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { type Fog, MathUtils, type PerspectiveCamera, Vector3 } from "three";
 import { type Arrival, RESUME, type StageLink, type ViewName } from "./link";
-import { FOLLOW, nearestTurn, Orbit } from "./orbit";
+import { BREATHING, FOLLOW, HERO, nearestTurn, Orbit } from "./orbit";
 import { anatomyOf, nearestWheel } from "./parts";
 
 export interface SceneHandle {
@@ -33,7 +33,7 @@ export interface RigProps {
 
 /** Where each preset looks from, relative to the car's nose. */
 const ANGLES: Record<Exclude<ViewName, "wheel">, { theta: number; phi: number }> = {
-  hero: { theta: 0.62, phi: 1.42 },
+  hero: HERO,
   front: { theta: 0, phi: 1.47 },
   side: { theta: Math.PI / 2, phi: 1.49 },
   rear: { theta: Math.PI, phi: 1.44 },
@@ -41,8 +41,6 @@ const ANGLES: Record<Exclude<ViewName, "wheel">, { theta: number; phi: number }>
 };
 
 const WHEEL_PHI = 1.4;
-/** Share of the free area the car may fill. */
-const BREATHING = 0.93;
 const UP = new Vector3(0, 1, 0);
 const TURN = Math.PI * 2;
 const DOUBLE_TAP_MS = 280;

@@ -55,9 +55,6 @@ const ContextWatch = ({ onLost }: { onLost: () => void }) => {
 const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, frame, handle, onArrive, onView, onHover, onPart, onLost }: SceneProps) => {
   const link = useMemo(() => new StageLink(), []);
   const [arrival, setArrival] = useState<Arrival>({ car, serial: -1, from: 0, big: true, lights: false });
-  // The surroundings follow the car that is on stage, not the one still loading.
-  const [stagedLook, setStagedLook] = useState(look);
-  if (arrival.car.id === car.id && stagedLook !== look) setStagedLook(look);
 
   const arrive = (next: Arrival) => {
     setArrival(next);
@@ -93,8 +90,8 @@ const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, fram
         onPart={onPart}
         onArrive={arrive}
       />
-      <Stage car={arrival.car} look={stagedLook} reflections={reflections} />
-      <Effects car={arrival.car} look={stagedLook} reflections={reflections} />
+      <Stage car={arrival.car} reflections={reflections} frame={frame} link={link} reducedMotion={reducedMotion} />
+      <Effects enabled={reflections} />
       <Rig arrival={arrival} frame={frame} link={link} reducedMotion={reducedMotion} handle={handle} onView={onView} />
     </Canvas>
   );

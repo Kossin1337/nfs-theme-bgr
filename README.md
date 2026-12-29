@@ -35,7 +35,7 @@ To put it in the 3D showroom:
 
 ## The showroom
 
-`src/components/showroom` holds the page section, `three/` the 3D scene: `Studio` (lighting), `materials.ts` (how paint, glass, tyres and lamps look), `Stage` (floor, turntable, haze), `Rig` (camera), `Transition` (how cars arrive and leave) and `Interactive` (clicks on the car). Phones and tablets skip the mirror floor and the glow. Each hero photo exists as `.webp` and `.avif`; `index.html` preloads the first slide by file name.
+`src/components/showroom` holds the page section, `three/` the 3D scene: `Studio` (lighting), `materials.ts` (how paint, glass, tyres and lamps look), `Stage` (floor, turntable, and a backdrop with a horizon glow and the brand name in large letters), `Rig` (camera), `Transition` (how cars arrive and leave) and `Interactive` (clicks on the car). Phones and tablets skip the mirror floor and the glow. Each hero photo exists as `.webp` and `.avif`; `index.html` preloads the first slide by file name.
 
 ## Fonts
 

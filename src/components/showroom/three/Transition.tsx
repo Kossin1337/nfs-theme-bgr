@@ -1,11 +1,13 @@
 import { useFrame } from "@react-three/fiber";
-import { type RefObject, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AdditiveBlending, type Camera, Color, type Group, MathUtils, ShaderMaterial, Vector3 } from "three";
 import type { Car } from "../../../data/fleet";
 import { directionBetween } from "../order";
 import { trimModels } from "./cache";
 import { CarModel } from "./CarModel";
+import { EDGE } from "./glsl";
 import { Interactive, type PartHandler } from "./Interactive";
+import { LampPools } from "./LampPools";
 import type { Arrival, StageLink } from "./link";
 import type { CarLook } from "./look";
 import { type Anatomy, anatomyOf } from "./parts";
@@ -56,6 +58,11 @@ const SETTLE_SECONDS = 2.2;
 const WARM_UP_FRAMES = 2;
 /** Headlights come on as the car stops: a flash, a blink, then steady. Seconds after the lamps first fire. */
 const FLICKER = { blink: 0.07, steady: 0.16 };
+/**
+ * The stage lights (link.light) while cars change places: down to `low` within `down` seconds as the
+ * old car pulls away, back up over the last stretch of the arrival, with a flash that dies away as the car stops.
+ */
+const HOUSE_LIGHTS = { low: 0.3, down: 0.3, upFrom: 0.5, flash: 0.5, flashSeconds: 0.3, follow: 0.07 };
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const easeIn = (t: number) => t ** 1.8;
@@ -125,7 +132,11 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
     frames: 0,
     time: 0,
     flicker: -1,
-    pulsed: false,
+    /** When the pulse went out, and how strong; before that, -1. */
+    pulsed: -1,
+    power: 0,
+    /** How bright the stage was when this car set off. */
+    lightFrom: 1,
     exit: null as Arc | null,
     from: new Vector3(),
     yaw: 0,
@@ -154,6 +165,7 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
         link.spin = 0;
         link.closeUp = false;
         link.hold = (reducedMotion ? 0 : arc.seconds + ARRIVE_AFTER) + SETTLE_SECONDS;
+        now.lightFrom = link.light;
       } else {
         now.from.copy(car.position);
         now.yaw = car.rotation.y;
@@ -173,9 +185,17 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
       car.rotation.y = pose.heading + link.yaw;
       // Braking: the nose dips while the car slows down and comes back up as it stops.
       car.rotation.x = -arc.gear * 0.02 * Math.sin(Math.PI * progress) * progress;
-      if (progress > 0.72 && !now.pulsed && !reducedMotion) {
-        now.pulsed = true;
-        link.pulse = slot.big ? 1 : 0.45;
+      if (progress > 0.72 && now.pulsed < 0 && !reducedMotion) {
+        now.pulsed = now.time;
+        now.power = slot.big ? 1 : 0.45;
+        link.pulse = now.power;
+      }
+      if (reducedMotion) link.light = 1;
+      else {
+        const down = MathUtils.lerp(now.lightFrom, HOUSE_LIGHTS.low, MathUtils.smoothstep(now.time, 0, HOUSE_LIGHTS.down));
+        const flash = now.pulsed < 0 ? 0 : HOUSE_LIGHTS.flash * now.power * Math.exp(-(now.time - now.pulsed) / HOUSE_LIGHTS.flashSeconds);
+        const wanted = MathUtils.lerp(down, 1, MathUtils.smoothstep(progress, HOUSE_LIGHTS.upFrom, 1)) + flash;
+        link.light += (wanted - link.light) * (1 - Math.exp(-step / HOUSE_LIGHTS.follow));
       }
       if (progress > 0.8 && lamps !== null) {
         if (now.flicker < 0) now.flicker = now.time;
@@ -207,9 +227,10 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
   return (
     <group ref={group} scale={0.001} position-y={0.3}>
       <Interactive enabled={slot.phase === "on"} anatomy={slot.anatomy} link={link} rig={rig} onHover={onHover} onPart={onPart}>
-        <CarModel car={slot.car} look={shown} />
+        <CarModel car={slot.car} look={shown} still={reducedMotion} />
       </Interactive>
       <CarShadow car={slot.car} />
+      {slot.anatomy?.lights && <LampPools car={slot.car} lit={lit} still={reducedMotion} />}
     </group>
   );
 };
@@ -223,12 +244,13 @@ const Pulse = ({ link }: { link: StageLink }) => {
         depthWrite: false,
         blending: AdditiveBlending,
         uniforms: { uRadius: { value: 0 }, uPower: { value: 0 }, uColor: { value: new Color("#10a8f0") } },
-        vertexShader: "varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-        fragmentShader: `varying vec2 p; uniform float uRadius; uniform float uPower; uniform vec3 uColor;
+        vertexShader: "varying vec2 p; varying vec4 vClip; void main(){ p = position.xy; gl_Position = vClip = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: `varying vec2 p; varying vec4 vClip; uniform float uRadius; uniform float uPower; uniform vec3 uColor;
+          ${EDGE}
           void main(){
             float d = length(p) - uRadius;
-            float ring = exp(-d * d / 0.012) + 0.35 * exp(-d * d / 0.5) * step(d, 0.0);
-            gl_FragColor = vec4(uColor * ring * uPower, 1.0);
+            float ring = exp(-d * d / 0.004) + 0.15 * exp(-d * d / 0.5) * step(d, 0.0);
+            gl_FragColor = vec4(uColor * ring * uPower * (1.0 - edge()), 1.0);
           }`,
       }),
     []
@@ -306,6 +328,13 @@ export const Showcase = ({ car, look, link, autoRotate, reducedMotion, rig, onHo
     });
   }, []);
   const gone = useCallback((key: number) => setSlots((previous) => previous.filter((slot) => slot.key !== key)), []);
+
+  // Until the first car drives in, the stage waits in half-light.
+  useLayoutEffect(() => {
+    if (!reducedMotion) link.light = HOUSE_LIGHTS.low;
+    // Only when the stage is built: later the arrivals set the light.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [link]);
 
   const staged = slots.find(({ phase }) => phase === "on");
   useEffect(() => {

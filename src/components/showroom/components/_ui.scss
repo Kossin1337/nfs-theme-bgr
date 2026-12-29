@@ -1,0 +1,46 @@
+// What the showroom's own interface shares: one hairline, three levels of text, one glass.
+// Everything around the car is drawn with these, so nothing competes with it.
+@use "../../../styles/tokens" as *;
+
+// The single line weight: separators, outlines of quiet controls, tracks of the bars.
+$hair: rgba(190, 220, 255, 0.14);
+$hair-strong: rgba(190, 220, 255, 0.3);
+
+// Text over the stage: bright, quiet and quieter. All three keep 4.5:1 over the darkest and the bluest floor.
+$ink: $text;
+$ink-soft: rgba(255, 255, 255, 0.78);
+$ink-quiet: rgba(255, 255, 255, 0.62);
+
+// Controls that float over the car.
+$glass: rgba(8, 8, 20, 0.58);
+$glass-solid: rgba(9, 7, 20, 0.96);
+// A control that is on.
+$on: rgba(16, 194, 238, 0.16);
+$on-line: rgba(16, 194, 238, 0.75);
+$amber-dark: #0b0500;
+
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+// Small capitals in the body face: names of groups and of figures.
+@mixin label {
+  font-family: $font-body;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $ink-quiet;
+}
+
+@mixin glass {
+  border: 1px solid $hair;
+  background-color: $glass;
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+// A press is felt on every control the same way.
+@mixin press {
+  &:active {
+    transform: scale(0.96);
+  }
+}

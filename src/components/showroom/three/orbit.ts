@@ -111,3 +111,8 @@ export class Orbit {
     camera.lookAt(target);
   }
 }
+
+/** Where the camera rests: a front three-quarter view, relative to the car's nose. */
+export const HERO = { theta: 0.62, phi: 1.42 };
+/** Share of the free area the car may fill. */
+export const BREATHING = 0.93;
