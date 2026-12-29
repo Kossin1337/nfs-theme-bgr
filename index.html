@@ -53,9 +53,96 @@
     </script>
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <!--
+      The loading screen: the site's drifting car (src/components/loader), drawn before any script
+      has arrived. src/utils/splash.ts takes it away once the first screen is ready.
+    -->
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        background-color: #050005;
+        transition: opacity 0.35s ease, visibility 0.35s;
+      }
+      #splash.gone {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #splash svg {
+        width: min(220px, 50vw);
+      }
+      #splash .car {
+        fill: #fefefe;
+        transform-origin: 160px 160px;
+        animation: splash-lap 2s linear infinite;
+      }
+      #splash .puff {
+        fill: #10c2ee;
+        transform-origin: 160px 40px;
+        animation: splash-puff 2s ease-out infinite;
+      }
+      @keyframes splash-lap {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes splash-puff {
+        from {
+          transform: scale(0.6);
+          opacity: 0.8;
+        }
+        to {
+          transform: scale(2.6);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash,
+        #splash .car,
+        #splash .puff {
+          animation: none;
+          transition: none;
+        }
+        #splash .puff {
+          opacity: 0.35;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        #splash {
+          display: none;
+        }
+      </style>
+    </noscript>
     <title>BGR Garage | Sports, luxury and off-road car rental</title>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading BGR Garage">
+      <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g transform="rotate(0 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -2s" /></g>
+        <g transform="rotate(22.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1.875s" /></g>
+        <g transform="rotate(45 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1.75s" /></g>
+        <g transform="rotate(67.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1.625s" /></g>
+        <g transform="rotate(90 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1.5s" /></g>
+        <g transform="rotate(112.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1.375s" /></g>
+        <g transform="rotate(135 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1.25s" /></g>
+        <g transform="rotate(157.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1.125s" /></g>
+        <g transform="rotate(180 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -1s" /></g>
+        <g transform="rotate(202.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -0.875s" /></g>
+        <g transform="rotate(225 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -0.75s" /></g>
+        <g transform="rotate(247.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -0.625s" /></g>
+        <g transform="rotate(270 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -0.5s" /></g>
+        <g transform="rotate(292.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -0.375s" /></g>
+        <g transform="rotate(315 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -0.25s" /></g>
+        <g transform="rotate(337.5 160 160)"><circle class="puff" cx="160" cy="40" r="6" style="animation-delay: -0.125s" /></g>
+        <g class="car"><path transform="translate(137 29) rotate(14 23 11)" d="M45.6,16.9l0-11.4c0-3-1.5-5.5-4.5-5.5L3.5,0C0.5,0,0,1.5,0,4.5l0,13.4c0,3,0.5,4.5,3.5,4.5l37.6,0C44.1,22.4,45.6,19.9,45.6,16.9z M31.9,21.4l-23.3,0l2.2-2.6l14.1,0L31.9,21.4z M34.2,21c-3.8-1-7.3-3.1-7.3-3.1l0-13.4l7.3-3.1C34.2,1.4,37.1,11.9,34.2,21z M6.9,1.5c0-0.9,2.3,3.1,2.3,3.1l0,13.4c0,0-0.7,1.5-2.3,3.1C5.8,19.3,5.1,5.8,6.9,1.5z M24.9,3.9l-14.1,0L8.6,1.3l23.3,0L24.9,3.9z" /></g>
+      </svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

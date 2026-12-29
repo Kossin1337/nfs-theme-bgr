@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { brandName } from "../../../data/brands";
 import { findCar } from "../../../data/fleet";
 import { displayText } from "../../../utils/displayText";
+import Loader from "../../loader/Loader";
 
 import "./ContactForm.scss";
 
@@ -89,7 +90,14 @@ const ContactForm = () => {
         </p>
       )}
       <button type="submit" className="submit-btn" disabled={status === "sending"}>
-        {status === "sending" ? "Sending..." : "Send a message"}
+        {status === "sending" ? (
+          <>
+            <Loader compact label="Sending" />
+            Sending...
+          </>
+        ) : (
+          "Send a message"
+        )}
       </button>
     </form>
   );

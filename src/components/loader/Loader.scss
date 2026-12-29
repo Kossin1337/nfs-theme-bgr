@@ -10,6 +10,15 @@
     width: min(220px, 50vw);
   }
 
+  &.compact {
+    width: auto;
+    height: auto;
+
+    svg {
+      width: 3.25rem;
+    }
+  }
+
   .car {
     fill: $text;
     transform-origin: 160px 160px;

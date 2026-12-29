@@ -64,6 +64,16 @@
       opacity: 0.6;
     }
 
+    // While the message is on its way: the drifting car beside the words.
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+
+    .loader svg {
+      width: 1.75rem;
+    }
+
     color: #fefefe;
     // background-color: rgba(5, 5, 5, 0.5);
     background-color: rgba(25, 25, 25, 1);

@@ -3,9 +3,15 @@ import "./Loader.scss";
 const PUFFS = 16;
 
 /** Car drifting in circles, leaving smoke behind. */
-const Loader = ({ label = "Loading" }: { label?: string }) => {
+interface LoaderProps {
+  label?: string;
+  /** A small one, for a button or a caption. */
+  compact?: boolean;
+}
+
+const Loader = ({ label = "Loading", compact = false }: LoaderProps) => {
   return (
-    <div className="loader" role="status" aria-label={label}>
+    <div className={compact ? "loader compact" : "loader"} role="status" aria-label={label}>
       <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         {Array.from({ length: PUFFS }, (_, i) => (
           <g key={i} transform={`rotate(${(i / PUFFS) * 360} 160 160)`}>

@@ -14,6 +14,7 @@ import Showroom from "./components/showroom/Showroom";
 import Steps from "./components/steps/Steps";
 import { type Car, SHOWROOM } from "./data/fleet";
 import { scrollToSection } from "./utils/scroll";
+import { dismissSplash } from "./utils/splash";
 
 import "./App.scss";
 
@@ -46,6 +47,9 @@ const App = () => {
     if (hash) scrollToSection(hash.slice(1));
     else window.scrollTo({ top: 0, behavior: pathname === "/" && key !== "default" ? "smooth" : "auto" });
   }, [pathname, hash, key]);
+
+  // The first screen is in the page: the loading screen may go once its fonts and photo are in too.
+  useEffect(dismissSplash, []);
 
   return (
     <div className="application">
