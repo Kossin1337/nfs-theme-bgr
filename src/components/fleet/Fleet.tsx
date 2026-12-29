@@ -8,6 +8,7 @@ import { displayText } from "../../utils/displayText";
 import { priceLabel } from "../../utils/price";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import CarPicture from "../carPicture/CarPicture";
+import DriveIcon from "../showroom/components/DriveIcon";
 
 import "./Fleet.scss";
 
@@ -59,7 +60,10 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
             <span className="card-brand">{brandName(car.brand)}</span>
             <h3>{displayText(car.name)}</h3>
             <p className="card-specs">
-              {car.power} hp &middot; {car.sprint.toFixed(1)} s &middot; {car.seats} seats &middot; {car.drive}
+              {car.power} hp &middot; {car.sprint.toFixed(1)} s &middot; {car.seats} seats &middot;{" "}
+              <span className="card-drive">
+                <DriveIcon drive={car.drive} /> {car.drive}
+              </span>
             </p>
             <p className="card-price">{priceLabel(car)}</p>
             <div className="card-actions">

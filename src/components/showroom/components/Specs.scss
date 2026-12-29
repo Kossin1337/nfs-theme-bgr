@@ -1,0 +1,163 @@
+// The rest of the spec sheet, opened on request under the three headline figures.
+@use "../../../styles/tokens" as *;
+@use "./ui" as *;
+
+// How long the sheet takes to open or close. Keep in step with OPENING in CarInfo.tsx.
+$sheet-time: 0.45s;
+
+.showroom .car-info {
+  // Room for the tick of the last bar, which stands taller than its track.
+  .car-headline .car-stats {
+    padding-bottom: 0.6rem;
+  }
+
+  // Opens the sheet: a name and a rule, like the line that heads the panel. Quiet until wanted.
+  .specs-toggle {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    margin-top: 0.15rem;
+    padding: 0.6rem 0;
+    border: none;
+    @include label;
+    color: $ink-soft;
+    background: none;
+    transition: color 0.15s ease;
+    @include focus-ring;
+
+    svg {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      color: $cyan;
+      transition: transform 0.35s $ease-out;
+    }
+
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      margin-left: 0.3rem;
+      background-color: $hair;
+      transition: background-color 0.15s ease;
+    }
+
+    &[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    @include hover {
+      color: $ink;
+
+      &::after {
+        background-color: $hair-strong;
+      }
+    }
+
+    @include touch {
+      min-height: 44px;
+    }
+  }
+
+  // Clipped while it opens and closes.
+  .car-specs {
+    overflow: hidden;
+
+    .car-stats {
+      padding-top: 0.5rem;
+    }
+
+    // Nothing but small print follows: no gap is left open under it.
+    .specs-note {
+      padding-bottom: 0.25rem;
+    }
+  }
+
+  // As many groups side by side as fit: one in the panel beside the car, three on a tablet.
+  .spec-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.15rem 2rem;
+    margin-top: 1.3rem;
+    font-family: $font-body;
+  }
+
+  .spec-group {
+    h4 {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0;
+      @include label;
+      color: $ink-soft;
+
+      &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background-color: $hair;
+      }
+    }
+
+    dl {
+      display: grid;
+      gap: 0.42rem;
+      margin-top: 0.6rem;
+    }
+  }
+
+  // Name left, value right. A long value wraps under itself and stays against the right edge.
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.03em;
+
+    dt {
+      flex: none;
+      color: $ink-quiet;
+    }
+
+    dd {
+      min-width: 0;
+      text-align: right;
+      text-wrap: balance;
+      font-variant-numeric: tabular-nums;
+      color: $ink;
+    }
+
+    .drive-icon {
+      margin-right: 0.4em;
+    }
+  }
+
+  // Small print: where the figures come from.
+  .specs-note {
+    margin-top: 1.1rem;
+    font-family: $font-body;
+    font-size: 0.62rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    color: $ink-quiet;
+  }
+}
+
+@media screen and (min-width: 2200px) {
+  .showroom .car-info {
+    .specs-toggle,
+    .spec-group h4 {
+      font-size: 0.76rem;
+    }
+
+    .spec-row {
+      font-size: 0.84rem;
+    }
+  }
+}

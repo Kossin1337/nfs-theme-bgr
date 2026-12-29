@@ -72,6 +72,22 @@ describe("car materials", () => {
     expect(unit.emissiveIntensity).toBe(0);
   });
 
+  it("lights a lamp unit with the glow the artist painted only when its name asks for it", () => {
+    const [picture, glow] = [new Texture(), new Texture()];
+    const unit = (name: string) => dress(new MeshStandardMaterial({ name, map: picture, emissiveMap: glow }));
+    expect(unit("lamps-glow").emissiveMap).toBe(glow);
+    expect(unit("lamps-glow-2").emissiveMap).toBe(glow);
+    expect(unit("lamps").emissiveMap).toBe(picture);
+    const lit = unit("lamps-glow");
+    applyLook(lit, look);
+    expect(lit.emissiveIntensity).toBeGreaterThan(0);
+    applyLook(lit, { ...look, lights: false });
+    expect(lit.emissiveIntensity).toBe(0);
+    // A plain one shines in its own colour.
+    const plain = dress(new MeshStandardMaterial({ name: "lamps", color: "#ff5a48" }));
+    expect(plain.emissive.getHexString()).toBe("ff5a48");
+  });
+
   it("lets only lit lamps glow", () => {
     // A material that refuses the override stays itself in the picture of what glows.
     const lamps = [part("headlight"), part("taillight")];

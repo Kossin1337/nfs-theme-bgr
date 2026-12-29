@@ -7,6 +7,7 @@ import { thumbOf } from "../../data/thumbs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useStageFrame } from "../../hooks/useStageFrame";
 import Loader from "../loader/Loader";
+import { useDeparture } from "../loader/useDeparture";
 import CarInfo, { CarHeading } from "./components/CarInfo";
 import CarStrip from "./components/CarStrip";
 import Configurator, { sectionsOf, type TuningSection } from "./components/Configurator";
@@ -136,6 +137,9 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   const live = webgl && broken !== car.id;
   const sections = useMemo(() => (live ? sectionsOf(car) : []), [car, live]);
   const staged = arrival?.car.id === car.id;
+  // Both loaders stay a moment longer than the loading: their car drives off as the real one arrives.
+  const firstLoad = useDeparture(!arrival);
+  const nextLoad = useDeparture(!!arrival && !staged);
   const hidePanels = panels && immersive;
   const sheetOpen = !panels && tuning.open && sections.length > 0;
   const frame = useStageFrame(section, stage, `${panels}${hidePanels}${sheetOpen}${sideways}${settled}${!!arrival}`);
@@ -287,9 +291,9 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
                   onLost={lost}
                 />
                 {/* The first car is on its way: the stage must not look broken. */}
-                {!arrival && (
+                {firstLoad !== "gone" && (
                   <div className="stage-wait">
-                    <Loader label={`Loading ${name}`} />
+                    <Loader label={`Loading ${name}`} leaving={firstLoad === "leaving"} />
                   </div>
                 )}
               </Suspense>
@@ -301,10 +305,13 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
             <>
               <StageHint text={toast ?? (hover && hints[hover])} handle={hint} />
               {/* The previous car stays on stage while the next one downloads. */}
-              {arrival && !staged && (
-                <div className="stage-loading" role="status">
+              {nextLoad !== "gone" && (
+                <div className={`stage-loading ${nextLoad}`} role="status">
+                  {/* The site's own loader, small. It announces itself, so here it is hidden: the words below are what is read out. */}
+                  <span className="stage-loading-car" aria-hidden="true">
+                    <Loader compact leaving={nextLoad === "leaving"} />
+                  </span>
                   <span>Loading {car.name}</span>
-                  <i aria-hidden="true" />
                 </div>
               )}
             </>

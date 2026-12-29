@@ -13,6 +13,7 @@ import type { CarLook } from "./look";
 import { type Anatomy, anatomyOf } from "./parts";
 import type { SceneHandle } from "./Rig";
 import { CarShadow } from "./Stage";
+import { rollWheels, type Wheel, wheelsOf } from "./wheels";
 
 type Side = -1 | 0 | 1;
 
@@ -73,6 +74,9 @@ const along = ({ radius, bend, gear }: Arc, angle: number) => ({
   z: gear * radius * Math.sin(angle),
   heading: bend * gear * angle,
 });
+
+/** Metres rolled forwards at that point of the arc; the wheels come to rest the way the file has them. */
+const driven = ({ radius, gear }: Arc, angle: number) => gear * radius * angle;
 
 const point = new Vector3();
 const right = new Vector3();
@@ -137,6 +141,7 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
     power: 0,
     /** How bright the stage was when this car set off. */
     lightFrom: 1,
+    wheels: [] as Wheel[],
     exit: null as Arc | null,
     from: new Vector3(),
     yaw: 0,
@@ -151,7 +156,10 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
     const step = Math.min(delta, 0.05);
 
     if (slot.phase === "loading") {
-      if (++now.frames === WARM_UP_FRAMES) onReady(slot.key, anatomyOf(car, slot.car));
+      if (++now.frames === WARM_UP_FRAMES) {
+        now.wheels = wheelsOf(car);
+        onReady(slot.key, anatomyOf(car, slot.car));
+      }
       return;
     }
     if (now.phase !== slot.phase) {
@@ -183,6 +191,7 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
       car.visible = progress > 0;
       car.position.set(pose.x, 0, pose.z);
       car.rotation.y = pose.heading + link.yaw;
+      rollWheels(now.wheels, driven(arc, arc.sweep * rest));
       // Braking: the nose dips while the car slows down and comes back up as it stops.
       car.rotation.x = -arc.gear * 0.02 * Math.sin(Math.PI * progress) * progress;
       if (progress > 0.72 && now.pulsed < 0 && !reducedMotion) {
@@ -208,7 +217,9 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
 
     if (!now.exit || now.done) return;
     const progress = reducedMotion ? 1 : Math.min(1, now.time / LEAVE_SECONDS);
-    const pose = along(now.exit, now.exit.sweep * easeIn(progress));
+    const angle = now.exit.sweep * easeIn(progress);
+    const pose = along(now.exit, angle);
+    rollWheels(now.wheels, driven(now.exit, angle));
     const cos = Math.cos(now.yaw);
     const sin = Math.sin(now.yaw);
     car.position.set(now.from.x + pose.x * cos + pose.z * sin, 0, now.from.z + pose.z * cos - pose.x * sin);

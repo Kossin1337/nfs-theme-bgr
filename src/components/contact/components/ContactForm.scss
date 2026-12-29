@@ -70,8 +70,10 @@
     justify-content: center;
     gap: 0.6rem;
 
-    .loader svg {
-      width: 1.75rem;
+    // Larger than the line it stands in, without making the button any taller.
+    .drift {
+      --size: 2.75rem;
+      margin-block: -0.75rem;
     }
 
     color: #fefefe;

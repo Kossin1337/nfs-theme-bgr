@@ -70,6 +70,13 @@ export const ChevronIcon = ({ flip }: { flip?: boolean }) => (
   </Icon>
 );
 
+/** Points down; turned over by whatever it opens. */
+export const CaretIcon = () => (
+  <Icon>
+    <path d="M6 9.5l6 6 6-6" />
+  </Icon>
+);
+
 export const CloseIcon = () => (
   <Icon>
     <path d="M6 6l12 12M18 6L6 18" />

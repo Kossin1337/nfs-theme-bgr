@@ -6,6 +6,7 @@ import type { Car } from "../../../data/fleet";
 import { modelUrl } from "../../../data/models";
 import type { CarLook } from "./look";
 import { applyLook, dress } from "./materials";
+import { fitWheels } from "./wheels";
 
 /** Seconds a new paint, rim or caliper colour takes to spread over the car. */
 const BLEND_SECONDS = 0.35;
@@ -36,6 +37,7 @@ export const CarModel = ({ car, look, still = false }: CarModelProps) => {
       if (!materials.has(source.uuid)) materials.set(source.uuid, dress(source));
       o.material = materials.get(source.uuid);
     });
+    fitWheels(scene, root);
     return { root, materials: [...materials.values()] };
   }, [scene]);
 

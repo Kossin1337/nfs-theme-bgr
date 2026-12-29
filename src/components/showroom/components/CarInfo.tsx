@@ -1,52 +1,19 @@
-import { AnimatePresence, motion, useInView } from "motion/react";
-import { useRef } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useId, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { brandName } from "../../../data/brands";
 import type { Car } from "../../../data/fleet";
-import { useCountUp } from "../../../hooks/useCountUp";
 import { displayText } from "../../../utils/displayText";
 import { priceLabel } from "../../../utils/price";
+import DriveIcon from "./DriveIcon";
+import { CaretIcon } from "./icons";
 import { levelOf, type Metric, placeInBrand } from "./performance";
+import Specs from "./Specs";
+import Stat from "./Stat";
+import { useScrollEdges } from "./useScrollEdges";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-interface StatProps {
-  label: string;
-  value: number;
-  unit: string;
-  decimals?: number;
-  /** How the figure compares with the rest of the fleet, 0 to 1: the length of the bar. */
-  level: number;
-  /** False until the panel has been seen: figure and bar wait at nought, then run up. */
-  awake: boolean;
-}
-
-/**
- * A figure that counts to its new value over a bar that slides to its new length.
- * Screen readers get the finished number only; the bar says nothing the number doesn't.
- */
-const Stat = ({ label, value, unit, decimals = 0, level, awake }: StatProps) => {
-  const ref = useCountUp<HTMLSpanElement>(awake ? value : 0, decimals);
-  const reach = awake ? level : 0;
-  return (
-    <div className="stat">
-      <dt>{label}</dt>
-      <dd>
-        <span className="figure" aria-hidden="true">
-          <span ref={ref} /> <small>{unit}</small>
-        </span>
-        <span className="visually-hidden">
-          {value.toFixed(decimals)} {unit}
-        </span>
-        <span className="bar" aria-hidden="true">
-          {/* Slides rather than stretches, so the bright tip keeps its shape. */}
-          <motion.i initial={false} animate={{ x: `${((reach - 1) * 100).toFixed(2)}%` }} transition={{ duration: 0.9, ease: EASE }} />
-        </span>
-      </dd>
-    </div>
-  );
-};
 
 const STATS: { metric: Metric; label: string; unit: string; decimals?: number; value: (car: Car) => number }[] = [
   { metric: "power", label: "Power", unit: "hp", value: (car) => car.power },
@@ -118,24 +85,78 @@ interface CarInfoProps {
   hidden: boolean;
 }
 
-/** Name, figures, price and the way to book. */
+/** Seconds the spec sheet takes to open or close. Keep in step with $sheet-time in Specs.scss. */
+const OPENING = 0.45;
+
+/** Name, figures, price and the way to book. The rest of the spec sheet opens under the three headline figures. */
 const CarInfo = ({ car, direction, hidden }: CarInfoProps) => {
   const panel = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   // The one entrance of the panel: its figures run up when it is first scrolled into view.
   const seen = useInView(panel, { once: true, amount: 0.35 });
+  // Stays open from car to car: whoever compares cars keeps looking at the same rows.
+  const [open, setOpen] = useState(false);
+  /** The sheet is on its way out: the panel keeps its open layout until it is gone. */
+  const [closing, setClosing] = useState(false);
+  const sheetId = useId();
+  const reducedMotion = useReducedMotion();
+  // Beside the stage the panel cannot grow past the car picker: there the sheet scrolls inside it.
+  const more = useScrollEdges(sheet, `${open}${car.id}`);
+  const scrolls = more.up || more.down;
+
+  const flip = () => {
+    setClosing(open);
+    setOpen(!open);
+  };
+
+  const classes = ["car-info", (open || closing) && "specs-open", closing && "specs-closing", more.up && "more-up", more.down && "more-down"]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <div className="car-info" ref={panel} data-covers={hidden ? undefined : "left"} inert={hidden}>
+    <div className={classes} ref={panel} data-covers={hidden ? undefined : "left"} inert={hidden}>
       <CarHeading car={car} direction={direction} className="car-title" />
       <motion.ul key={car.id} className="car-meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.08 }}>
         <li>{car.category}</li>
         <li>{car.seats === 1 ? "1 seat" : `${car.seats} seats`}</li>
-        <li>{car.drive}</li>
+        <li>
+          <DriveIcon drive={car.drive} />
+          {car.drive}
+        </li>
       </motion.ul>
-      <dl className="car-stats">
-        {STATS.map(({ metric, label, unit, decimals, value }) => (
-          <Stat key={metric} label={label} value={value(car)} unit={unit} decimals={decimals} level={levelOf(car, metric)} awake={seen} />
-        ))}
-      </dl>
+      <div className="car-figures">
+        {/* Where the open sheet has to scroll, these three close up into one row to make room for it. */}
+        <div className="car-headline">
+          <dl className="car-stats">
+            {STATS.map(({ metric, label, unit, decimals, value }) => (
+              <Stat key={metric} label={label} value={value(car)} unit={unit} decimals={decimals} level={levelOf(car, metric)} awake={seen} />
+            ))}
+          </dl>
+        </div>
+        <button type="button" className="specs-toggle" aria-expanded={open} aria-controls={open ? sheetId : undefined} onClick={flip}>
+          All specs
+          <CaretIcon />
+        </button>
+        <AnimatePresence initial={false} onExitComplete={() => setClosing(false)}>
+          {open && (
+            <motion.div
+              className="car-specs"
+              id={sheetId}
+              ref={sheet}
+              role="group"
+              aria-label="All specs"
+              // A focus stop only while there is something to scroll, so the keyboard can reach the rows below.
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={scrolls ? 0 : undefined}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : OPENING, ease: EASE }}
+            >
+              <Specs car={car} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
       <div className="car-order">
         <motion.p key={car.id} className="price" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.12 }}>
           {priceLabel(car)}

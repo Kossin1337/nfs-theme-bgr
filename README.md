@@ -22,7 +22,7 @@ Needs Node 22.22 or newer.
 
 ## Adding a car
 
-Add an entry to `src/data/fleet.ts`. Without a 3D model it shows in the fleet list with its brand and "Photo coming soon"; save a 640x320 picture as `src/assets/thumbs/<id>.webp` to replace that.
+Add an entry to `src/data/fleet.ts` and its further figures (engine, torque, weight, ...) to `src/data/specs.ts`; they appear under "All specs". Without a 3D model it shows in the fleet list with its brand and "Photo coming soon"; save a 640x320 picture as `src/assets/thumbs/<id>.webp` to replace that.
 
 To put it in the 3D showroom:
 
@@ -36,6 +36,10 @@ To put it in the 3D showroom:
 ## The showroom
 
 `src/components/showroom` holds the page section, `three/` the 3D scene: `Studio` (lighting), `materials.ts` (how paint, glass, tyres and lamps look), `Stage` (floor, turntable, and a backdrop with a horizon glow and the brand name in large letters), `Rig` (camera), `Transition` (how cars arrive and leave) and `Interactive` (clicks on the car). Phones and tablets skip the mirror floor and the glow. Each hero photo exists as `.webp` and `.avif`; `index.html` preloads the first slide by file name.
+
+Wheels roll as a car drives in and out: `three/wheels.ts` cuts them out of the model when it loads. It needs a material named `tire` and four round tyres on the floor; a car without them simply keeps its wheels still.
+
+The loading screen (a drifting car, `src/components/loader`) is built into `index.html` by `vite.config.ts`, so it shows before any script has arrived.
 
 ## Fonts
 

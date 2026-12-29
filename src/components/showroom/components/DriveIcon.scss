@@ -1,0 +1,23 @@
+@use "../../../styles/tokens" as *;
+
+// Sized by the text it stands beside.
+.drive-icon {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: -0.38em;
+
+  // Driven wheels are lit in the site's neon, like everything that is "on".
+  .driven {
+    color: $cyan;
+
+    &.lock,
+    .wheel {
+      fill: currentColor;
+    }
+  }
+
+  .idle {
+    opacity: 0.45;
+  }
+}
