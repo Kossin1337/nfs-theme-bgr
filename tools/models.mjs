@@ -301,6 +301,7 @@ for (const [id, cfg] of Object.entries(MODELS)) {
   await doc.transform(dequantize());
   const materials = root.listMaterials();
   const kept = new Map();
+  const lamps = [];
   const roleMaterial = (role) => {
     // "paint", or "paint:#rrggbb" for a fixed colour of its own.
     if (!kept.has(role)) {
@@ -322,6 +323,8 @@ for (const [id, cfg] of Object.entries(MODELS)) {
       const i = materials.indexOf(prim.getMaterial());
       const role = i < 0 ? undefined : cfg.roles.find(([key, , node]) => matches(key, materials[i].getName(), i) && (!node || node.test(where.join("/"))))?.[1];
       if (role === "drop" || (prim.getMode() !== 4)) { mesh.removePrimitive(prim); continue; }
+      // "lamps": a lamp unit the artist painted as one picture. It keeps its look; the site lights it with that picture.
+      if (role === "lamps") { if (!lamps.includes(materials[i])) lamps.push(materials[i]); continue; }
       if (role && role !== "keep") {
         const m = roleMaterial(role);
         if (materials[i].getDoubleSided()) m.setDoubleSided(true); // some parts are modelled inside out
@@ -329,6 +332,7 @@ for (const [id, cfg] of Object.entries(MODELS)) {
       }
     }
   }
+  for (const [n, m] of lamps.entries()) m.setName(n ? `lamps-${n + 1}` : "lamps");
   for (const e of root.listExtensionsUsed()) e.dispose();
   for (const m of root.listMaterials()) {
     if (!m.getName()) m.setName("part");

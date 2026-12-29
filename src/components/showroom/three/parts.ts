@@ -7,7 +7,7 @@ import type { CarPart } from "./link";
 // names, in several languages. These patterns read both.
 const TIRE = /(^|[^a-z])(tires?|tyres?|wheels?|pneu)([^a-z]|$)/i;
 const WHEEL = /(^|[^a-z])(rims?|calipers?|brakes?|breaks?|dis[ck]s?|freio)([^a-z]|$)/i;
-const LAMP = /(head|tail|front|back|brake|main)_?light|(^|[^a-z])lights?([^a-z]|$)|^lens$|indicator|turn(ing)?_?signal|lanterna|^lamp$/i;
+const LAMP = /(head|tail|front|back|brake|main)_?light|(^|[^a-z])lights?([^a-z]|$)|^lens$|indicator|turn(ing)?_?signal|lanterna|^lamps?$/i;
 const BODY = /^(paint|body|car_body|main_body)$/i;
 
 /** "leather-8a7356" is the leather part in a colour of its own. */
@@ -47,7 +47,7 @@ export const anatomyOf = (root: Object3D, car: Car): Anatomy => {
   const inverse = root.matrixWorld.clone().invert();
   root.traverse((object) => {
     const role = roleOf(materialName(object));
-    if (role === "headlight" || role === "taillight") lights = true;
+    if (role === "headlight" || role === "taillight" || role === "lamps") lights = true;
     // Tyres alone mark the wheels well: they are the outermost and lowest part of each.
     if (!(object instanceof Mesh) || !TIRE.test(role)) return;
     object.geometry.computeBoundingBox();

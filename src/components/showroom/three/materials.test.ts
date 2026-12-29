@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Color, MeshPhysicalMaterial, MeshStandardMaterial } from "three";
+import { Color, MeshPhysicalMaterial, MeshStandardMaterial, Texture } from "three";
 import { type CarLook, FINISHES } from "./look";
 import { applyLook, dress } from "./materials";
 
@@ -32,6 +32,17 @@ describe("car materials", () => {
     expect(lamps.every((lamp) => lamp.emissiveIntensity > 1)).toBe(true);
     for (const lamp of lamps) applyLook(lamp, { ...look, lights: false });
     expect(lamps.every((lamp) => lamp.emissiveIntensity === 0)).toBe(true);
+  });
+
+  it("lights a painted lamp unit with its own picture", () => {
+    const picture = new Texture();
+    const unit = dress(new MeshStandardMaterial({ name: "lamps-2", map: picture }));
+    expect(unit.emissiveMap).toBe(picture);
+    applyLook(unit, look);
+    expect(unit.emissiveIntensity).toBeGreaterThan(0);
+    expect(unit.allowOverride).toBe(false);
+    applyLook(unit, { ...look, lights: false });
+    expect(unit.emissiveIntensity).toBe(0);
   });
 
   it("lets only lit lamps glow", () => {

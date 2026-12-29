@@ -32,6 +32,9 @@ const PARTS: Record<string, Tweak> = {
 /** The brightest a reflection on glass may get; 1 is white paper. */
 const GLASS_CEILING = "0.07";
 
+/** How strongly a painted lamp unit shines with its own picture. */
+const LAMPS_GLOW = 2.2;
+
 /** "leather-8a7356" is the leather part in a colour of its own. */
 const partOf = (material: Material) => material.name.split("-")[0];
 
@@ -79,6 +82,13 @@ export const dress = (source: MeshStandardMaterial): MeshStandardMaterial => {
   const material = source.clone();
   // See-through parts stay themselves in the picture of the lamps (Effects.tsx), or they would hide the lamps behind them.
   if (material.transparent) material.allowOverride = false;
+  // A lamp unit painted as one picture shines with that picture: lenses in their colours, housings stay dark.
+  if (part === "lamps") {
+    material.emissiveMap = material.map;
+    material.emissive.set(material.map ? "#ffffff" : material.color);
+    material.emissiveIntensity = 0;
+    return material;
+  }
   const tweak = PARTS[part];
   if (!tweak) return material;
   const { color, ...rest } = tweak;
@@ -108,6 +118,10 @@ export const applyLook = (material: MeshStandardMaterial, look: CarLook) => {
     case "headlight":
       material.emissive.set("#dfe9ff");
       material.emissiveIntensity = look.lights ? 4 : 0;
+      material.allowOverride = !look.lights;
+      break;
+    case "lamps":
+      material.emissiveIntensity = look.lights ? LAMPS_GLOW : 0;
       material.allowOverride = !look.lights;
       break;
     case "taillight":

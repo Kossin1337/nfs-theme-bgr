@@ -1,6 +1,7 @@
 // Recipe for each file in public/models. Where the source files come from is listed
 // in src/data/models.ts. Roles map material names (or numbers) to the names the site
-// recolours; "drop" removes a part, anything not listed keeps its own look. A rule may end
+// recolours; "drop" removes a part, "lamps" marks a lamp unit painted as one picture (it keeps
+// its look and shines with that picture), anything not listed keeps its own look. A rule may end
 // with a pattern for the node path ("…/Wheel_0_0") when one material means different things.
 // Besides file, length (mm) and roles a car can set:
 //   flip, yaw            it faces backwards, or sits askew by this many degrees, in its file
@@ -27,10 +28,10 @@ const trim = (share) => [/^(?!paint$|glass$)/, 0.0015, share];
 export const MODELS = {
   "bmw-x5": { file: "bmw_x5_g05.glb", length: 4922, triangles: 160000, roles: [[0, "drop"], [1, "drop"], [/common_Paint/, "paint"], [/Rim_Paint/, "rim"], [/Tire/, "tire"], [/Lens_red|Glass_opaque_re/, "taillight"], [15, "taillight"], [19, "taillight"], [/LightEffect/, "drop"], [33, "drop"], [14, "drop"], [/Lens_clear/, "lens"], [/Glass_1sided/, "glass"], [/Glass/, "gloss"], [/Plastic_gloss/, "gloss"], [/Plastic/, "black"], [/Brake_Discs|Aluminum/, "metal"], [/Chrome/, "chrome"], [/Emission/, "drop"], [/M_I_/, "interior"]] },
   "bmw-m3-e30": { file: "bmw-m3-e30.glb", length: 4346, smooth: 40, straighten: [/TIRE/, /^(rim|caliper|Brake_Disc)$/], roles: [[/PAINT/, "paint"], [/WINDOWS/, "glass"], [/TAILLIGHT/, "taillight"], [/HEADLIGHT/, "headlight"], [/LENS/, "keep"], [/Calipers/, "caliper"], [/PLASTIC/, "black"], [/BLACKOUT/, "gloss"], [/CHROME|MIRROR/, "chrome"], [/RIM/, "rim"], [/Logo_Plane/, "drop"]] },
-  "bmw-m2": { file: "bmw-m2.glb", length: 4468, smooth: 40, relax: 5, texture: 768, straighten: [/MAT_RIM1/], roles: [[2, "drop"], [5, "glass"], [1, "paint"]] },
+  "bmw-m2": { file: "bmw-m2.glb", length: 4468, smooth: 40, relax: 5, texture: 768, straighten: [/MAT_RIM1/], roles: [[/^MAT_(BACK|FRONT)LIGHT$/, "lamps"], [2, "drop"], [5, "glass"], [1, "paint"]] },
   "bmw-x3": { file: "bmw-x3.glb", length: 4716, roles: [[/Pintura/, "paint"], [/Roda/, "rim"], [/^Carro_Freio$/, "caliper"], [/Pneu/, "keep"], [/Vidros_Vermelhos|Metal_Vermelho/, "taillight"], [/Laranja/, "indicator"], [23, "lens"], [22, "glass"], [/Cromado|Espelhos/, "chrome"], [/Metal_Farol|Refletor/, "headlight"], [/Interno/, "interior"], [/Metal_Preto|Plastico/, "black"]] },
   "porsche-911-carrera-4s": { file: "porsche-911-carrera.glb", length: 4491, straighten: [/^tire$/, /^(rim|caliper)$/], roles: [["coat", "drop"], ["license", "drop"], ["paint", "paint"], ["window", "glass"], ["glass", "lens"], ["silver", "rim"], ["Material.001", "caliper"], ["rubber", "tire"], ["plastic", "black"], ["lights", "headlight"], ["Material", "drop"], ["full_black", "gloss"]] },
-  "porsche-911-turbo-930": { file: "porsche-911-930.glb", length: 4291, smooth: 40, dropNodes: /^Object_49$/, dropBoxes: [[[-1, 1.27, -2.5], [1, 2, 2.5]]], straighten: [/930_tire/, /930_rim/], roles: [["paint", "paint"], ["coat", "drop"], ["plate", "drop"], [0, "drop"], ["glass", "glass"], [12, "lens"], [2, "keep"]] },
+  "porsche-911-turbo-930": { file: "porsche-911-930.glb", length: 4291, smooth: 40, dropNodes: /^Object_49$/, dropBoxes: [[[-1, 1.27, -2.5], [1, 2, 2.5]]], straighten: [/930_tire/, /930_rim/], roles: [["930_lights", "lamps"], ["paint", "paint"], ["coat", "drop"], ["plate", "drop"], [0, "drop"], ["glass", "glass"], [12, "lens"], [2, "keep"]] },
   "audi-r8": { file: "audi-r8.glb", length: 4426, smooth: 40, relax: 5, straighten: [/^tire$/, /^(rim|caliper|secondary)$/], roles: [["license_plate", "drop"], ["body", "paint"], ["glass", "glass"], ["calipers", "caliper"], ["white_lights", "headlight"], ["red_lights", "taillight"], ["material", "rim"], ["chrome", "chrome"], [/black/, "gloss"]] },
   "audi-rs5": { file: "audi-rs5.glb", length: 4723, smooth: 40, relax: 5, roles: [["Paint", "paint"], ["Glass", "glass"], ["Painted_Metal", "rim"], ["Bolts_Aloy", "metal"], ["Metal", "metal"]] },
   "audi-q7": { file: "audi_q7_2015.glb", flip: true, length: 5052, roles: OPENX },
@@ -45,7 +46,7 @@ export const MODELS = {
   "koenigsegg-one": { file: "koenigsegg-one.glb", length: 4500, roles: [["glass", "glass"], [17, "paint"]] },
   "land-rover-defender-110": { file: "land-rover-defender-110.glb", length: 4639, dropNodes: /^Object_669$/, triangles: 130000, straighten: [/^tire$/, /^(Material|Material\.001|metal)$/], roles: [["glass", "glass"], [4, "paint"], ["Material.002", "tire"], ["rubber", "black"], ["chrome", "metal"]] },
   "gmc-hummer-ev": { file: "gmc_hummer_2021.glb", flip: true, length: 5507, roles: OPENX },
-  "toyota-supra-mk4": { file: "toyota-supra-mk.glb", length: 4514, smooth: 40, roles: [[/CAR_PAINT/, "paint"], [/WINDOWS/, "glass"], [/RIM/, "rim"], [/SHADOW/, "drop"], [/MIRROR/, "chrome"], [/LIGHT_GLASS/, "keep"]] },
+  "toyota-supra-mk4": { file: "toyota-supra-mk.glb", length: 4514, smooth: 40, roles: [[/^TOYOTA_SUPRA_(BRAKE|MAIN)_LIGHT$/, "lamps"], [/CAR_PAINT/, "paint"], [/WINDOWS/, "glass"], [/RIM/, "rim"], [/SHADOW/, "drop"], [/MIRROR/, "chrome"], [/LIGHT_GLASS/, "keep"]] },
   "nissan-350z": { file: "nissan_350z_2003.glb", flip: true, length: 4310, roles: OPENX },
   "nissan-skyline-r32": { file: "nissan_skyline_gtr_1989.glb", flip: true, length: 4545, smooth: 40, roles: OPENX },
   "mclaren-765lt": { file: "mclaren-765lt.glb", length: 4600, triangles: 240000, detail: [rims(0.02), tyres(0.08), trim(0.15)], look: { carbon_fiber: ["#0d0d0f", 0, 0.32] },
@@ -63,12 +64,12 @@ export const MODELS = {
       ["Tail-light-LIGHT", "taillight"], ["Tail-light-glass", "lens"], ["Tail-light-glass-turning", "indicator"], ["Turning_lights_left", "indicator"], [/^(Silver|Mirror|exhaust)$/, "chrome"], ["Steel", "metal"],
       ["Interior_1", "leather"], [/^Interior_/, "interior"], ["Plastic", "black"]] },
   "ferrari-sf90-stradale": { file: "ferrari-sf90-stradale.glb", length: 4710, yaw: -13.7, triangles: 90000, dropNodes: /^Plane/, straighten: [/^rubber$/, /^(rim|caliper|brake_dics)$/],
-    roles: [["body_paint", "paint"], [/^metal/, "rim"], ["brake_calipers", "caliper"], ["glass", "glass"], ["mirror", "chrome"], ["exhaust", "metal"], [/^silver/, "metal"]] },
+    roles: [["lights", "lamps"], ["body_paint", "paint"], [/^metal/, "rim"], ["brake_calipers", "caliper"], ["glass", "glass"], ["mirror", "chrome"], ["exhaust", "metal"], [/^silver/, "metal"]] },
   "porsche-taycan": { file: "porsche-taycan.glb", length: 4963, triangles: 250000, texture: 512, detail: [tyres(0.02), rims(0.1), trim(0.12), body(0.22)],
     roles: [["corpus1", "paint"], [/^Whel_color_(black|white)$/, "rim"], ["whell_metal", "metal"], ["brake", "caliper"], ["Rubber1", "tire"], ["lambert1", "metal"], ["MIRROR", "chrome"],
       ["headlight_white_color", "headlight"], ["red_headlight", "taillight"], ["Glass_headlight", "lens"], ["glass2", "glass"], [/^(Black_glass1|glass_specular)$/, "gloss"], [/^(Black_plastick1|Black_metal1|Carbon_black1)$/, "black"], [/^(SKIN|Potolok1)$/, "interior"]] },
   "rolls-royce-ghost": { file: "rolls-royce-ghost.glb", length: 5546, triangles: 230000, texture: 512, detail: [asIs(/^(tire|caw_tyre|caliper)$/), trim(0.25)],
-    roles: [["Car_Paint", "paint"], ["Stainless_Steel", "rim", at("polySurface(574|511|521|544|52\\d|53\\d)_")], [/^(Stainless_Steel|outterior_metal|mirror_12)$/, "chrome"], ["brake_small", "caliper"], [/^(car_brakee|srew_brake|car_body333)$/, "metal"],
+    roles: [["light", "lamps"], ["Car_Paint", "paint"], ["Stainless_Steel", "rim", at("polySurface(574|511|521|544|52\\d|53\\d)_")], [/^(Stainless_Steel|outterior_metal|mirror_12)$/, "chrome"], ["brake_small", "caliper"], [/^(car_brakee|srew_brake|car_body333)$/, "metal"],
       ["car_glass", "glass"], [/^(car_side_window_black|interior_back_window_black)$/, "glass"],
       [/^(seat|interior_car_under_white_carpet|interior_under_plus|interior_box_white|inter_seat_under|interior_car_side_wall|interior_white_dash_board|interior_clock|interior_metal_ring|interior_srean_under_platic|interior_scren_stant_metal|interior_mettal_switch|interior_doow_bag|interior_metal1)$/, "leather:#cfc4b0"],
       [/^(interior_|car_stearing)/, "interior"], [/^(weel_r|under_car_wwe|phong82|front_small_blacks|car_front_small_wind_grill|under_the_car_2_box)$/, "black"]] },
