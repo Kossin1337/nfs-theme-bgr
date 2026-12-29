@@ -23,12 +23,25 @@ const Sheet = ({ id, title, side, onClose, onSettled, children }: SheetProps) =>
   const drag = useDragControls();
   const away = side ? { x: "105%" } : { y: "105%" };
 
+  const close = useRef(onClose);
   useEffect(() => {
-    sheet.current?.focus({ preventScroll: true });
-    const key = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    close.current = onClose;
+  });
+
+  // Once, on opening: take the focus, and hand it back to where it came from on closing.
+  useEffect(() => {
+    const node = sheet.current;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    node?.focus({ preventScroll: true });
+    const key = (event: KeyboardEvent) => event.key === "Escape" && close.current();
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener("keydown", key);
+      // Not if the visitor has already moved on to something else.
+      const now = document.activeElement;
+      if (opener?.isConnected && (!now || now === document.body || node?.contains(now))) opener.focus({ preventScroll: true });
+    };
+  }, []);
 
   const dropped = (_: unknown, { offset, velocity }: PanInfo) => {
     const [moved, speed] = side ? [offset.x, velocity.x] : [offset.y, velocity.y];

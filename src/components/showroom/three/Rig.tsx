@@ -172,6 +172,12 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
     go("hero");
   }, [link, go]);
 
+  // The pointer listeners below outlive arrivals and resizes: a drag must not be cut off when `reset` changes.
+  const resetNow = useRef(reset);
+  useEffect(() => {
+    resetNow.current = reset;
+  }, [reset]);
+
   // A new car: glide to the hero angle. New space around the car: keep the angle, refit the distance.
   useEffect(() => {
     const first = arrived.current === null;
@@ -183,10 +189,13 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
       else {
         const { dist, target } = poseOf("hero");
         roam();
-        orbit.flyTo({ dist, target });
+        orbit.flyTo({ dist, target }, reducedMotion ? 0.001 : FOLLOW.fly);
       }
       return;
     }
+    // The turntable starts again from zero under a new car (Transition.tsx); the camera must not aim by the old angle.
+    link.yaw = 0;
+    link.spin = 0;
     go("hero");
     if (arrival.big && !first && !reducedMotion) {
       // A bigger moment: meet the car low and close, then pull back.
@@ -207,6 +216,8 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
     const speed = { theta: 0, phi: 0, at: 0 };
     const tap = { at: 0, x: 0, y: 0 };
     let grabbed = false;
+    /** The camera is in the visitor's hand: set by the first real movement, not by the press. */
+    let held = false;
     let travel = 0;
     let downAt = 0;
     let spread = 0;
@@ -215,19 +226,28 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
       const [a, b] = [...pointers.values()];
       return Math.hypot(a.x - b.x, a.y - b.y);
     };
+    const take = () => {
+      if (held) return;
+      held = true;
+      queued.current = null;
+      orbit.grab();
+    };
     const down = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       el.setPointerCapture(event.pointerId);
       grabbed = true;
-      queued.current = null;
-      orbit.grab();
       link.pause(RESUME.drag);
       if (pointers.size === 1) {
+        // A press may still become a click on the car or a scroll of the page: the camera keeps its course.
+        held = false;
         travel = 0;
         downAt = event.timeStamp;
         speed.theta = speed.phi = 0;
-      } else spread = gap();
+      } else {
+        take();
+        spread = gap();
+      }
     };
     const move = (event: PointerEvent) => {
       const pointer = pointers.get(event.pointerId);
@@ -244,6 +264,8 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
         return;
       }
       travel += Math.abs(dx) + Math.abs(dy);
+      if (travel < 4) return;
+      take();
       // A full turn for a drag as long as the stage is high, as people expect from 3D viewers.
       const theta = (-dx * TURN) / el.clientHeight;
       const phi = (-dy * TURN) / el.clientHeight;
@@ -266,7 +288,7 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
       tap.at = again ? 0 : event.timeStamp;
       tap.x = event.clientX;
       tap.y = event.clientY;
-      if (again) reset();
+      if (again) resetNow.current();
     };
     const leave = (event: PointerEvent) => {
       if (event.pointerType === "mouse") grabbed = false;
@@ -275,9 +297,16 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
     // A pinch on a trackpad arrives as ctrl + wheel and can only mean zoom.
     const wheel = (event: WheelEvent) => {
       if (!grabbed && !event.ctrlKey) return;
-      event.preventDefault();
+      const before = orbit.goal.dist;
       const pixels = event.deltaMode === 1 ? event.deltaY * 32 : event.deltaY;
       orbit.dolly(Math.exp(MathUtils.clamp(pixels, -240, 240) * (event.ctrlKey ? 0.008 : 0.0016)), FOLLOW.glide);
+      // At the end of the zoom the wheel belongs to the page again.
+      if (orbit.goal.dist === before && !event.ctrlKey) {
+        grabbed = false;
+        return;
+      }
+      event.preventDefault();
+      queued.current = null;
       link.pause(RESUME.drag);
     };
 
@@ -286,7 +315,8 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("pointerleave", leave);
-    el.addEventListener("dblclick", reset);
+    const twice = () => resetNow.current();
+    el.addEventListener("dblclick", twice);
     el.addEventListener("wheel", wheel, { passive: false });
     return () => {
       el.removeEventListener("pointerdown", down);
@@ -294,10 +324,10 @@ export const Rig = ({ arrival, frame, link, reducedMotion, handle, onView }: Rig
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
       el.removeEventListener("pointerleave", leave);
-      el.removeEventListener("dblclick", reset);
+      el.removeEventListener("dblclick", twice);
       el.removeEventListener("wheel", wheel);
     };
-  }, [gl, orbit, link, reducedMotion, reset, setView]);
+  }, [gl, orbit, link, reducedMotion, setView]);
 
   useImperativeHandle(
     handle,

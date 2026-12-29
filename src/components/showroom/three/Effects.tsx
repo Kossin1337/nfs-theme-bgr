@@ -90,7 +90,14 @@ const Glow = () => {
     composer.setPixelRatio(dpr);
     composer.setSize(size.width, size.height);
   }, [composer, size, dpr]);
-  useEffect(() => () => composer.dispose(), [composer]);
+  useEffect(
+    () => () => {
+      // The composer frees only its own buffers: the passes hold a dozen more.
+      for (const pass of composer.passes) pass.dispose();
+      composer.dispose();
+    },
+    [composer]
+  );
 
   // Taking a place in the queue after everything else replaces the default draw.
   useFrame((_, delta) => composer.render(delta), 1);

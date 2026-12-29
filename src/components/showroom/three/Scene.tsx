@@ -1,6 +1,6 @@
 import { AdaptiveDpr } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
-import { type RefObject, Suspense, useMemo, useState } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { type RefObject, Suspense, useEffect, useMemo, useState } from "react";
 import type { Car } from "../../../data/fleet";
 import { Effects } from "./Effects";
 import type { PartHandler } from "./Interactive";
@@ -11,7 +11,7 @@ import { Stage } from "./Stage";
 import { Studio } from "./Studio";
 import { Showcase } from "./Transition";
 
-export { preloadCar } from "./cache";
+export { forgetCar, preloadCar } from "./cache";
 export type { Arrival, CarPart, ViewName } from "./link";
 export type { Frame, SceneHandle } from "./Rig";
 
@@ -34,12 +34,25 @@ export interface SceneProps {
   onHover: PartHandler;
   /** A part of the car was clicked or tapped. */
   onPart: PartHandler;
+  /** The graphics card dropped the scene; it has to be built again. */
+  onLost: () => void;
 }
 
 const BACKGROUND = "#050005";
 
+/** The graphics card can take its context back (a phone that put the tab to sleep, a driver reset). */
+const ContextWatch = ({ onLost }: { onLost: () => void }) => {
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.addEventListener("webglcontextlost", onLost);
+    return () => canvas.removeEventListener("webglcontextlost", onLost);
+  }, [gl, onLost]);
+  return null;
+};
+
 /** Puts the pieces together. Camera: Rig. Cars coming and going: Transition. Surroundings: Stage, Studio, Effects. */
-const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, frame, handle, onArrive, onView, onHover, onPart }: SceneProps) => {
+const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, frame, handle, onArrive, onView, onHover, onPart, onLost }: SceneProps) => {
   const link = useMemo(() => new StageLink(), []);
   const [arrival, setArrival] = useState<Arrival>({ car, serial: -1, from: 0, big: true, lights: false });
   // The surroundings follow the car that is on stage, not the one still loading.
@@ -65,6 +78,7 @@ const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, fram
       {/* Cars drive in from and out into the dark; the Rig keeps it just behind the car. */}
       <fog attach="fog" args={[BACKGROUND, 16, 25]} />
       <AdaptiveDpr />
+      <ContextWatch onLost={onLost} />
       <Suspense fallback={null}>
         <Studio />
       </Suspense>

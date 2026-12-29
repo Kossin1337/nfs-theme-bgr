@@ -28,7 +28,8 @@ const CarStrip = ({ cars, active, onSelect, onStep, onPeek }: CarStripProps) => 
   useEffect(() => {
     const scroller = strip.current;
     const chip = scroller?.querySelector<HTMLElement>(".active");
-    if (scroller && chip) scroller.scrollTo({ left: chip.offsetLeft - (scroller.clientWidth - chip.clientWidth) / 2, behavior: "smooth" });
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (scroller && chip) scroller.scrollTo({ left: chip.offsetLeft - (scroller.clientWidth - chip.clientWidth) / 2, behavior });
   }, [active.id]);
 
   return (

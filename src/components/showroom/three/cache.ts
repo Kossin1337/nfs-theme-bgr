@@ -21,3 +21,9 @@ export const trimModels = (onStage: string[]) => {
   recent = [...onStage, ...recent.filter((id) => !onStage.includes(id))];
   for (const id of recent.splice(Math.max(KEEP, onStage.length))) useGLTF.clear(modelUrl(id));
 };
+
+/** Forgets a model whose download failed, so the next try starts afresh. */
+export const forgetCar = (id: string) => {
+  recent = recent.filter((other) => other !== id);
+  useGLTF.clear(modelUrl(id));
+};

@@ -26,10 +26,17 @@ const WARM_UP_MS = 2500;
 /** After a car has arrived, its neighbours in the line-up are fetched so the next step is instant. */
 const NEIGHBOURS_AFTER_MS = 1500;
 const TOAST_MS = 1300;
+/** A held arrow key steps through the line-up at this pace instead of fetching every car it passes. */
+const KEY_STEP_MS = 260;
+/** A graphics card that keeps dropping the scene gets the still picture instead of another try. */
+const MAX_RESTARTS = 3;
 
 const hasWebGL = () => {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    const context = document.createElement("canvas").getContext("webgl2");
+    // Browsers allow only a few contexts per page: hand this one straight back.
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!context;
   } catch {
     return false;
   }
@@ -50,10 +57,24 @@ const savesData = () => {
   return !!connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? "");
 };
 
-/** Falls back to the studio picture when 3D can't run. */
-class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+interface BoundaryProps {
+  /** The car being shown: choosing another one tries 3D again. */
+  car: string;
+  onFail: (car: string) => void;
+  fallback: ReactNode;
+  children: ReactNode;
+}
+
+/** Falls back to the studio picture when 3D can't run, or when one car's model can't be fetched. */
+class SceneBoundary extends Component<BoundaryProps, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError = () => ({ failed: true });
+  componentDidCatch() {
+    this.props.onFail(this.props.car);
+  }
+  componentDidUpdate(previous: BoundaryProps) {
+    if (this.state.failed && previous.car !== this.props.car) this.setState({ failed: false });
+  }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
@@ -71,7 +92,8 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   const hint = useRef<StageHintHandle>(null);
   // Nothing 3D loads until the first scroll towards it; it renders only while visible.
   const near = useInView(section, { margin: "-1px 0px", once: true });
-  const visible = useInView(section, { amount: 0.05 });
+  // The stage, not the section: on phones the section goes on long after the car has left the screen.
+  const visible = useInView(stage, { amount: 0.05 });
   const panels = useMediaQuery("(min-width: 1201px)");
   const sideways = useMediaQuery("(max-height: 520px) and (orientation: landscape)");
   const fine = useMediaQuery("(pointer: fine)");
@@ -95,17 +117,24 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   const [hover, setHover] = useState<CarPart | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [settled, setSettled] = useState(0);
+  /** A car whose model could not be fetched: it shows its picture; the others keep their 3D. */
+  const [broken, setBroken] = useState<string | null>(null);
+  const lastStep = useRef(0);
+  /** Counts fresh starts of the 3D scene after the graphics card dropped it. */
+  const [restarts, setRestarts] = useState(0);
 
   // Every car arrives in its own colour; rims, calipers and finish carry over.
   const [shown, setShown] = useState<{ car: Car; direction: -1 | 0 | 1 }>({ car, direction: 0 });
   if (shown.car.id !== car.id) {
     setShown({ car, direction: directionBetween(shown.car, car) });
     setLook((current) => ({ ...current, paint: car.color }));
+    setBroken(null);
   }
 
   const cars = useMemo(() => SHOWROOM.filter(({ brand }) => brand === car.brand), [car.brand]);
   // A still picture cannot be repainted: no options without 3D.
-  const sections = useMemo(() => (webgl ? sectionsOf(car) : []), [car, webgl]);
+  const live = webgl && broken !== car.id;
+  const sections = useMemo(() => (live ? sectionsOf(car) : []), [car, live]);
   const staged = arrival?.car.id === car.id;
   const hidePanels = panels && immersive;
   const sheetOpen = !panels && tuning.open && sections.length > 0;
@@ -177,9 +206,17 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
     const target = event.target as HTMLElement;
     if (event.altKey || event.ctrlKey || event.metaKey || target.matches("input, textarea, select")) return;
     const onStage = target === stage.current;
+    const step = (by: 1 | -1) => () => {
+      if (event.repeat && event.timeStamp - lastStep.current < KEY_STEP_MS) return;
+      lastStep.current = event.timeStamp;
+      const next = stepFrom(car, by);
+      // The strip is rebuilt for a new brand, which would take the focus, and with it these keys, away.
+      if (next.brand !== car.brand && target.closest(".car-strip")) stage.current?.focus({ preventScroll: true });
+      onSelect(next);
+    };
     const actions: Record<string, (() => void) | undefined> = {
-      ArrowRight: () => onSelect(stepFrom(car, 1)),
-      ArrowLeft: () => onSelect(stepFrom(car, -1)),
+      ArrowRight: step(1),
+      ArrowLeft: step(-1),
       // These would get in the way of typing or scrolling anywhere else.
       "+": onStage ? () => scene.current?.zoom(0.8) : undefined,
       "=": onStage ? () => scene.current?.zoom(0.8) : undefined,
@@ -194,6 +231,18 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   };
 
   const name = `${brandName(car.brand)} ${car.name}`;
+  const failed = (id: string) => {
+    setBroken(id);
+    setArrival(null);
+    // Forget the failed download, so choosing the car again tries afresh.
+    void loadScene().then(({ forgetCar }) => forgetCar(id), () => {});
+  };
+  // What was baked on the graphics card (reflections, shadows) is gone with the context: start the scene afresh.
+  const lost = () => {
+    setArrival(null);
+    if (restarts < MAX_RESTARTS) setRestarts(restarts + 1);
+    else setBroken(car.id);
+  };
   const picture = <img className="stage-fallback" src={thumbOf(car.id)} alt={name} />;
   const hints: Record<CarPart, string> = {
     paint: "Paint options",
@@ -212,16 +261,17 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
           ref={stage}
           // A focus stop of its own, so the keyboard has somewhere to "be" on the car.
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={webgl ? 0 : undefined}
+          tabIndex={live ? 0 : undefined}
           role="group"
           aria-roledescription="3D car viewer"
           aria-label={`${name}. Drag to turn the car, pinch or scroll to zoom, double click to reset. Left and right arrow keys change car.`}
           aria-keyshortcuts="ArrowLeft ArrowRight + - 0"
         >
           {near && webgl ? (
-            <SceneBoundary fallback={picture}>
+            <SceneBoundary car={car.id} onFail={failed} fallback={picture}>
               <Suspense fallback={<Loader label="Loading 3D showroom" />}>
                 <Scene
+                  key={restarts}
                   car={car}
                   look={look}
                   active={visible}
@@ -234,6 +284,7 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
                   onView={setView}
                   onHover={hoverPart}
                   onPart={touchPart}
+                  onLost={lost}
                 />
                 {/* The first car is on its way: the stage must not look broken. */}
                 {!arrival && (
@@ -246,7 +297,7 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
           ) : (
             !webgl && picture
           )}
-          {webgl && (
+          {live && (
             <>
               <StageHint text={toast ?? (hover && hints[hover])} handle={hint} />
               {/* The previous car stays on stage while the next one downloads. */}
@@ -262,12 +313,16 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
 
         <div className="showroom-head" data-covers="top">
           <h2 className="showroom-title">Choose your ride</h2>
-          {webgl && <p className="showroom-tip">Drag to turn · {fine ? "click" : "tap"} lights, wheels or paint</p>}
+          {live && <p className="showroom-tip">Drag to turn · {fine ? "click" : "tap"} lights, wheels or paint</p>}
         </div>
         {/* On small screens and with the panels hidden the name sits on the stage itself. */}
         <CarHeading car={car} direction={shown.direction} className="stage-caption" decorative />
 
         <CarInfo car={car} direction={shown.direction} hidden={hidePanels} />
+        {/* One calm announcement per car instead of every changing figure. Outside the panel, which can be hidden. */}
+        <p className="visually-hidden" aria-live="polite">
+          {name}, {car.power} horsepower
+        </p>
 
         {panels && sections.length > 0 && (
           <div className="tuning" data-covers={hidePanels ? undefined : "right"} inert={hidePanels}>
@@ -301,7 +356,7 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
           )}
         </AnimatePresence>
 
-        {webgl && (
+        {live && (
           <>
             <ViewControls
               rails={sideways && !panels}

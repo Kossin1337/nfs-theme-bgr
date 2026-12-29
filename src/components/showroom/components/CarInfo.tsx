@@ -103,10 +103,6 @@ const CarInfo = ({ car, direction, hidden }: CarInfoProps) => (
     <Link className="cta" to={`/contact?car=${car.id}`}>
       Request this car
     </Link>
-    {/* One calm announcement per car instead of every changing figure. */}
-    <p className="visually-hidden" aria-live="polite">
-      {brandName(car.brand)} {car.name}, {car.power} horsepower
-    </p>
   </div>
 );
 

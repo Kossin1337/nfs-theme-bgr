@@ -51,7 +51,8 @@ const BrandBar = ({ active, onSelect, onPeek }: BrandBarProps) => {
       const delta = Math.min(now - last, 100);
       last = now;
       const loop = bar.scrollWidth / 2;
-      if (hovering || now < pausedUntil.current) {
+      // Stands still under the mouse and under keyboard focus: a moving target cannot be used.
+      if (hovering || now < pausedUntil.current || bar.querySelector(":focus-visible")) {
         position = bar.scrollLeft;
       } else {
         position += (SPEED * delta) / 1000;
