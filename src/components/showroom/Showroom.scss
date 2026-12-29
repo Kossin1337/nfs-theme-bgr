@@ -49,9 +49,12 @@ $control-touch: 44px;
       outline-offset: -4px;
     }
 
+    // Shown where 3D is unavailable: a still picture, kept clear of the panels beside it.
     .stage-fallback {
-      width: 100%;
+      display: block;
+      width: min(100%, 640px);
       height: 100%;
+      margin: 0 auto;
       object-fit: contain;
     }
 

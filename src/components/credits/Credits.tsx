@@ -5,6 +5,9 @@ import { LICENSE_URLS, MODELS } from "../../data/models";
 import "./Credits.scss";
 
 /** Attribution the 3D model licences ask for, next to where the models are used. */
+const CREDITED = SHOWROOM.filter((car) => MODELS[car.id].license !== "Own work");
+const OWN = SHOWROOM.filter((car) => MODELS[car.id].license === "Own work");
+
 const Credits = () => (
   <main className="content">
     <section className="credits">
@@ -15,7 +18,7 @@ const Credits = () => (
         downloaded from the links on each car.
       </p>
       <ul>
-        {SHOWROOM.map((car) => {
+        {CREDITED.map((car) => {
           const { author, title, source, license } = MODELS[car.id];
           return (
             <li key={car.id}>
@@ -44,6 +47,7 @@ const Credits = () => (
           );
         })}
       </ul>
+      {OWN.length > 0 && <p>Our own models: {OWN.map((car) => `${brandName(car.brand)} ${car.name}`).join(", ")}.</p>}
       <p>Brand icon drawings: Simple Icons (CC0). The marks belong to their owners.</p>
     </section>
   </main>

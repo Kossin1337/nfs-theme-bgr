@@ -89,4 +89,6 @@ export const MODELS = {
       ["Custom_Rear_Bumper_Wheel_Arch_Vent_Lines__0", "darkmetal", at("Inner_Spoiler")], [/^(Custom_Rear_Bumper_Wheel_Arch_Vent_Lines__0|Diff_Plastic|Blocker|Rubber_-_Black|Plastic|Material\.005)$/, "black"],
       [/^(Chrome|Mirror|Material\.010)$/, "chrome"], [/^(Blurry_Chrome|X_Blurry_Chrome|Brake_Disc|Brake_Hub|Material\.016)$/, "metal"], ["Tire_No_Sidewall", "tire"],
       [/^(Light_Clear_Glass|Darker_Clear_Glass|Material\.004|Material\.007)$/, "lens"], ["Front_Bumper_DRLs", "headlight"], [/^(TailLights|Red_Taillights_Bump_Glass|Mat\.4)$/, "taillight"], [/^(Front_Sig_Ligh|TailLight_LEDs)$/, "indicator"]] },
+  // Our own model, built by tools/landcruiser.py: it already uses the role names.
+  "toyota-land-cruiser-300": { file: "toyota-land-cruiser-300.glb", length: 4985, triangles: 220000, roles: [] },
 };

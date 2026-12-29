@@ -52,8 +52,10 @@ describe("3D models", () => {
     expect(existsSync(file)).toBe(true);
     expect(statSync(file).size).toBeLessThan(3_000_000);
     expect(credit.author && credit.title).toBeTruthy();
-    expect(credit.source).toMatch(/^https:\/\//);
-    for (const name of credit.license.split(", ")) expect(LICENSE_URLS[name]).toBeDefined();
+    if (credit.license !== "Own work") {
+      expect(credit.source).toMatch(/^https:\/\//);
+      for (const name of credit.license.split(", ")) expect(LICENSE_URLS[name]).toBeDefined();
+    }
     const names = materialNames(file);
     for (const [option, material] of [["paint", "paint"], ["rims", "rim"], ["calipers", "caliper"]] as const)
       expect(names.includes(material)).toBe(!credit.fixed?.includes(option));

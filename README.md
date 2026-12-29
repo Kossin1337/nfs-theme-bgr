@@ -31,7 +31,11 @@ To put it in the 3D showroom:
 3. Add its credit to `src/data/models.ts`. This also puts it on the credits page.
 4. Render its picture: `npm run thumbs -- <id>` (first time only: `npx playwright install chromium`).
 
-`tools/bmw-x5.py` is the Blender script that assembled the X5 from BMW's published parts.
+`tools/bmw-x5.py` is the Blender script that assembled the X5 from BMW's published parts. `tools/landcruiser.py` builds our own Land Cruiser 300 model from nothing, also with Blender.
+
+## The showroom
+
+`src/components/showroom` holds the page section, `three/` the 3D scene: `Studio` (lighting), `materials.ts` (how paint, glass, tyres and lamps look), `Stage` (floor, turntable, haze), `Rig` (camera), `Transition` (how cars arrive and leave) and `Interactive` (clicks on the car). Phones and tablets skip the mirror floor and the glow. Each hero photo exists as `.webp` and `.avif`; `index.html` preloads the first slide by file name.
 
 ## Fonts
 
@@ -45,7 +49,7 @@ Car makers' names and emblems are registered trademarks. Naming the car you rent
 
 ## Credits
 
-- 3D cars: every author, source and licence is in `src/data/models.ts` and shown on the `/credits` page. Most are CC BY 4.0: keep the credit visible and commercial use is allowed. The 911 Carrera 4S (991) is CC BY-SA 4.0, so changed versions of that file must stay under the same licence. The seven cars from openx-assets are also under MPL 2.0. The files in `public/models` are the changed versions.
+- 3D cars: every author, source and licence is in `src/data/models.ts` and shown on the `/credits` page. Most are CC BY 4.0: keep the credit visible and commercial use is allowed. The 911 Carrera 4S (991) and the Range Rover Sport are CC BY-SA 4.0, so changed versions of those files must stay under the same licence. The six cars from openx-assets are also under MPL 2.0. The Land Cruiser 300 is our own model and needs no credit. The files in `public/models` are the changed versions.
 - Brand icon paths: [Simple Icons](https://simpleicons.org) (CC0; the marks belong to their owners).
 
 `design-assets/` keeps the original photos and font files. It is not part of the build.

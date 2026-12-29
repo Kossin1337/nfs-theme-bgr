@@ -104,7 +104,8 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   }
 
   const cars = useMemo(() => SHOWROOM.filter(({ brand }) => brand === car.brand), [car.brand]);
-  const sections = useMemo(() => sectionsOf(car), [car]);
+  // A still picture cannot be repainted: no options without 3D.
+  const sections = useMemo(() => (webgl ? sectionsOf(car) : []), [car, webgl]);
   const staged = arrival?.car.id === car.id;
   const hidePanels = panels && immersive;
   const sheetOpen = !panels && tuning.open && sections.length > 0;
