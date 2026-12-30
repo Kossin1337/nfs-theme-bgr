@@ -1,6 +1,3 @@
-/** The page background; everything on the stage has to end in exactly this colour. */
-export const PAGE = "#050005";
-
 /** Smooth 2D noise, 0 to 1. */
 export const NOISE = `
   float hash(vec2 v){ return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }

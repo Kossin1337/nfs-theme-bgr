@@ -1,11 +1,16 @@
 // The drifting car. Also compiled into index.html (vite.config.ts), so it uses nothing but its own rules.
 // One em is a hundredth of the loader's width: change --size and everything follows.
+// It is measured against the nearest container (the whole window for the loading screen).
 // --t moves all clocks together, so a loader that takes over from another one continues its lap.
 
 $lap: 1.5s;
 $launch: 0.62s;
 
 .loader {
+  --size: min(23rem, 74cqw, 68cqh);
+  --away: 130vmax;
+
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -13,20 +18,16 @@ $launch: 0.62s;
 
   &.compact {
     display: inline-grid;
+    --size: 3.5rem;
+    // Leaves through whatever it sits in without crossing the whole page.
+    --away: 16rem;
+
     width: auto;
     height: auto;
-
-    .drift {
-      --size: 3.5rem;
-      // Leaves through whatever it sits in without crossing the whole page.
-      --away: 16rem;
-    }
   }
 }
 
 .drift {
-  --size: min(18rem, 60vw);
-  --away: 130vmax;
   --t: 0s;
 
   position: relative;
@@ -49,6 +50,36 @@ $launch: 0.62s;
   inset: 0;
 }
 
+// A pool of light under the car and a neon ring around it: the loader stands out on any page shade.
+.drift::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background-image: radial-gradient(closest-side, rgba(16, 194, 238, 0.26), rgba(8, 147, 228, 0.12) 62%, rgba(8, 147, 228, 0));
+}
+
+.compact .drift::before {
+  content: none;
+}
+
+.loader-caption {
+  position: absolute;
+  top: calc(50% + var(--size) * 0.58);
+  left: 0;
+  width: 100%;
+  padding: 0 1rem;
+  box-sizing: border-box;
+  margin: 0;
+  font: 600 clamp(0.95rem, 0.8rem + 0.6vw, 1.25rem) / 1.3 "Orbitron", sans-serif;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(16, 194, 238, 0.8);
+  animation: drift-breathe 1.5s ease-in-out infinite alternate;
+}
+
 // Smoke hangs where the rear wheels left it, and rolls outwards as it thins.
 .drift-smoke i {
   top: 50%;
@@ -57,7 +88,7 @@ $launch: 0.62s;
   height: 22em;
   margin: -11em;
   border-radius: 50%;
-  background-image: radial-gradient(closest-side, rgba(220, 236, 244, 0.34), rgba(150, 196, 220, 0.16) 50%, rgba(60, 150, 200, 0));
+  background-image: radial-gradient(closest-side, rgba(236, 244, 250, 0.55), rgba(178, 208, 226, 0.27) 50%, rgba(60, 150, 200, 0));
   opacity: 0;
   animation: drift-puff $lap linear infinite;
   animation-delay: calc(var(--t) + (var(--at) - 1) * #{$lap});
@@ -71,7 +102,7 @@ $launch: 0.62s;
 // Two tyre marks that fade behind the car. The lap turns them with it.
 .drift-marks {
   border-radius: 50%;
-  background-image: conic-gradient(from -14deg, rgba(16, 194, 238, 0) 35%, rgba(150, 215, 240, 0.5));
+  background-image: conic-gradient(from -14deg, rgba(16, 194, 238, 0) 20%, rgba(190, 235, 252, 0.95));
   mask-image: radial-gradient(
     closest-side,
     transparent 67%,
@@ -95,9 +126,9 @@ $launch: 0.62s;
 
 // Tail out, nose in, and never quite still: the driver keeps catching it.
 .drift-body {
-  width: 34em;
-  height: 17.6em;
-  margin: -8.8em -17em;
+  width: 42em;
+  height: 21.8em;
+  margin: -10.9em -21em;
   transform-origin: 62% 50%;
   animation: drift-slip ($lap * 0.62) ease-in-out infinite alternate;
   animation-delay: var(--t);
@@ -119,7 +150,7 @@ $launch: 0.62s;
 .drift-glow {
   inset: -5em -4em;
   border-radius: 50%;
-  background-image: radial-gradient(closest-side, rgba(16, 194, 238, 0.55), rgba(8, 147, 228, 0.18) 60%, rgba(8, 147, 228, 0));
+  background-image: radial-gradient(closest-side, rgba(16, 194, 238, 0.95), rgba(8, 147, 228, 0.35) 60%, rgba(8, 147, 228, 0));
 }
 
 .drift-beams {
@@ -128,7 +159,7 @@ $launch: 0.62s;
   width: 26em;
   height: 170%;
   clip-path: polygon(0 32%, 100% 0, 100% 100%, 0 68%);
-  background-image: linear-gradient(to right, rgba(214, 240, 255, 0.4), rgba(214, 240, 255, 0));
+  background-image: linear-gradient(to right, rgba(224, 244, 255, 0.75), rgba(224, 244, 255, 0));
 }
 
 // The cloud the wheels leave behind when the car goes; only while leaving.
@@ -177,6 +208,8 @@ $launch: 0.62s;
     animation: drift-burst $launch ease-out forwards;
   }
 
+  .drift::before,
+  .loader-caption,
   .drift-marks,
   .drift-smoke {
     animation: drift-clear $launch ease-out forwards;
@@ -267,6 +300,15 @@ $launch: 0.62s;
   }
 }
 
+@keyframes drift-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
 @keyframes drift-clear {
   to {
     opacity: 0;
@@ -276,6 +318,7 @@ $launch: 0.62s;
 // A parked car instead of a spinning one, and no dramatic exit.
 @media (prefers-reduced-motion: reduce) {
   .drift *,
+  .loader-caption,
   .leaving .drift * {
     animation: none !important;
   }

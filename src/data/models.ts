@@ -56,7 +56,7 @@ export const MODELS: Record<string, ModelCredit> = {
   "lamborghini-countach-lpi800": { author: "Lexyc16", title: "2021 Lamborghini Countach LPI 800-4", source: "https://sketchfab.com/3d-models/2021-lamborghini-countach-lpi-800-4-d76b94884432422b966d1a7f8815afb5", license: "CC BY 4.0" },
   "mercedes-amg-glc63": { author: "wks", title: "Mercedes- Benz GLC63 S AMG E Performance 2023", source: "https://sketchfab.com/3d-models/mercedes-benz-glc63-s-amg-e-performance-2023-fa61dba175cf467c8df8a4b400648076", license: "CC BY 4.0" },
   "range-rover-sport-l494": { author: "Ken Davie", title: "2016 Custom Land Rover Range Rover Sport", source: "https://sketchfab.com/3d-models/2016-custom-land-rover-range-rover-sport-54b717eea6ab44f9820736cbbc4dd566", license: "CC BY-SA 4.0", fixed: ["calipers"] },
-  "toyota-land-cruiser-300": { author: "BGR Garage", title: "Land Cruiser 300, built by tools/landcruiser.py", source: "", license: "Own work" },
+  "toyota-land-cruiser-300": { author: "OG Garage", title: "Land Cruiser 300, built by tools/landcruiser.py", source: "", license: "Own work" },
 };
 
 export const hasModel = (id: string) => id in MODELS;

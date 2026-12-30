@@ -1,4 +1,7 @@
-$bg: rgba(5, 0, 5, 1);
+// The page wears a dark shade of the showroom car's paint (utils/pageColor.ts).
+$bg: var(--page);
+$glow: var(--glow);
+$rule: color-mix(in srgb, var(--glow) 60%, transparent);
 $text: #fefefe;
 $text-soft: #ddd;
 $blue: #0893e4;
@@ -50,6 +53,12 @@ $italic-overhang: 0.15em;
   -webkit-background-clip: text;
   background-clip: text;
   background-image: linear-gradient(to right, $blue, $cyan);
+}
+
+// Light in the middle of a section; its edges stay the plain page colour, so sections run into each other.
+@mixin section-glow {
+  background-color: $bg;
+  background-image: radial-gradient(ellipse 75% 50% at 50% 50%, color-mix(in srgb, #{$glow} 75%, transparent), transparent);
 }
 
 @mixin focus-ring {

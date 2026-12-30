@@ -7,8 +7,8 @@
   align-items: center;
   gap: 2.5rem;
   color: $text;
-  background-color: $bg;
-  border-top: 2px solid rgba(20, 7, 20, 1);
+  @include section-glow;
+  border-top: 2px solid $rule;
 
   .fleet-title {
     padding: 0 $italic-overhang;

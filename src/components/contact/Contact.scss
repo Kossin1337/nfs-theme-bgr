@@ -8,7 +8,7 @@
   min-height: 100svh;
   padding: calc(#{$nav-height} + 1rem) 1.25rem 3rem;
   color: #fefefe;
-  background-color: rgba(5, 0, 5, 1);
+  @include section-glow;
 
   // Part of the flow: however it wraps, it can't end up underneath the heading.
   .bg-text {

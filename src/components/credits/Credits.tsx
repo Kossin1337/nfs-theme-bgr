@@ -14,7 +14,7 @@ const Credits = () => (
       <h1>Credits</h1>
       <p>
         The 3D cars were made by the artists below and shared under open licences. We resized, simplified and recoloured them and removed
-        number plates and props. The artists do not endorse BGR Garage. The changed files are covered by the same licences and can be
+        number plates and props. The artists do not endorse OG Garage. The changed files are covered by the same licences and can be
         downloaded from the links on each car.
       </p>
       <ul>

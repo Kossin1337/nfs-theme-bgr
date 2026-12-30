@@ -3,9 +3,10 @@ import { useEffect, useMemo } from "react";
 import { CircleGeometry, Color, LinearMipmapLinearFilter, Matrix4, ShaderMaterial, Vector2 } from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import type { Car } from "../../../data/fleet";
-import { EDGE, NOISE, OUTPUT, PAGE } from "./glsl";
+import { EDGE, NOISE, OUTPUT } from "./glsl";
 import { lampPass } from "./lampPass";
 import type { StageLink } from "./link";
+import { readPage } from "./page";
 
 const RADIUS = 24;
 /** The brightest the image of the car in the floor may get; 1 is white paper. */
@@ -25,7 +26,7 @@ const floorShader = (mirror: boolean) => ({
   uniforms: {
     color: { value: new Color(LIT) },
     uPool: { value: new Color(POOL) },
-    uPage: { value: new Color(PAGE) },
+    uPage: { value: new Color() },
     tDiffuse: { value: null },
     textureMatrix: { value: new Matrix4() },
     // Half the width and half the length of the car on stage, metres.
@@ -52,7 +53,8 @@ const floorShader = (mirror: boolean) => ({
       // The spill of the whole studio, and inside it the pool of the lamps over the turntable.
       float spill = 1.0 - smoothstep(0.5, 7.0, r);
       float pool = exp(-r * r / 7.0) * uLight;
-      vec3 c = (color * (0.2 + 0.55 * spill * spill) + uPool * pool) * (0.9 + 0.2 * grain);
+      // All of it on top of the page colour, so the floor never ends in a dark rim.
+      vec3 c = uPage * (0.75 + 0.25 * (1.0 - spill)) + (color * (0.2 + 0.55 * spill * spill) * spill + uPool * pool) * (0.9 + 0.2 * grain);
       #ifdef MIRROR
         // Nine looks at a shrunken copy of the mirror picture: a soft, even blur that widens away from the car.
         float spread = (0.003 + 0.006 * smoothstep(1.0, 3.6, r)) * vMirror.w;
@@ -82,10 +84,11 @@ interface FloorProps {
   link: StageLink;
 }
 
-/** The pool of light follows the stage lighting. */
+/** The pool of light follows the stage lighting, the far floor the page. */
 const useStageLight = (material: ShaderMaterial, link: StageLink) =>
   useFrame(() => {
     material.uniforms.uLight.value = Math.min(link.light, 1);
+    readPage(material.uniforms.uPage.value);
   });
 
 /** Floor with the car mirrored in it: the scene is drawn a second time, so desktops only. */

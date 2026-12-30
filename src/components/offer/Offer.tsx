@@ -10,7 +10,7 @@ const Offer = () => {
         textTwo={"WE GOT WHAT YOU NEED"}
       />
       <div className="offer">
-        <h2 className="special-text">BGR GARAGE</h2>
+        <h2 className="special-text">OG GARAGE</h2>
         <div className="offer-box">
           <p className="offer-text">
             <span className="sub-text">

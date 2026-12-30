@@ -89,8 +89,6 @@ export const LampPools = ({ car, lit, still }: LampPoolsProps) => {
     const plane = mesh.current;
     if (!plane) return;
     plane.visible = power.x + power.y > 0.002;
-    // The car dips its nose when it brakes; the floor does not.
-    if (plane.parent) plane.rotation.x = -Math.PI / 2 - plane.parent.rotation.x;
   });
 
   return (

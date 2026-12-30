@@ -3,7 +3,7 @@
 .footer-wrapper {
   margin-top: auto;
   overflow: hidden;
-  background-color: rgba(8, 0, 8, 1);
+  background-color: color-mix(in srgb, #{$bg} 80%, #000);
 
   .legal {
     padding: 0 10% 1.25rem;
@@ -28,7 +28,7 @@
   align-items: center;
 
   color: #fefefe;
-  background-color: rgba(8, 0, 8, 1);
+  background-color: color-mix(in srgb, #{$bg} 80%, #000);
 
   .title {
     cursor: pointer;

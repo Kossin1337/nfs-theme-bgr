@@ -27,7 +27,7 @@ const Footer = () => {
     >
       <motion.div className="footer" variants={footerVariants}>
         <Link className="title" to="/">
-          BGR GARAGE
+          OG GARAGE
         </Link>
         <div className="icons">
           {SOCIALS.map(({ id, label, icon }) =>
@@ -45,7 +45,7 @@ const Footer = () => {
         </div>
       </motion.div>
       <p className="legal">
-        BGR Garage is an independent rental company, not affiliated with or endorsed by any car manufacturer. Brand
+        OG Garage is an independent rental company, not affiliated with or endorsed by any car manufacturer. Brand
         names and marks belong to their owners and only identify the vehicles. 3D models by
         independent artists, used under open licences: <Link to="/credits">credits</Link>.
       </p>

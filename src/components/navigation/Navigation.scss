@@ -12,7 +12,7 @@
   justify-content: space-between;
   align-items: center;
 
-  background-color: rgba(5, 0, 5, 0.5);
+  background-color: color-mix(in srgb, #{$bg} 55%, transparent);
 
   a {
     @include focus-ring;
@@ -157,7 +157,7 @@
       grid-auto-rows: 1fr;
 
       z-index: 1001;
-      background-color: rgba(5, 0, 5, 1);
+      background-color: $bg;
       gap: 0;
 
       .menu-item {

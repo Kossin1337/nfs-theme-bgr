@@ -64,7 +64,7 @@ const Navigation = () => {
       <div className="mobile-wrapper">
         <div className="logo">
           <Link to="/" onClick={close}>
-            <span className="logo-text">BGR GARAGE</span>
+            <span className="logo-text">OG GARAGE</span>
           </Link>
         </div>
         <MobileBurger menuActive={menuOpen} handleClick={() => setOpen((value) => !value)} />

@@ -4,6 +4,11 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 import { DRIFT_HTML } from "./src/components/loader/markup.ts";
+import { SHOWROOM } from "./src/data/fleet.ts";
+import { shadesOf, toHex } from "./src/utils/pageColor.ts";
+
+/** The page starts in the shade of the first car in the showroom. */
+const { page, glow } = shadesOf(SHOWROOM[0].color);
 
 /** Puts the loader into index.html itself, so it is on screen before any script or stylesheet has arrived. */
 const loadingScreen = (): Plugin => ({
@@ -13,6 +18,8 @@ const loadingScreen = (): Plugin => ({
     order: "pre",
     handler: (html) =>
       html
+        .replace("%PAGE_COLOR%", toHex(page))
+        .replace("/*PAGE_COLORS*/", `:root{--page:${toHex(page)};--glow:${toHex(glow)}}`)
         .replace("/*LOADER_CSS*/", () => compile("src/components/loader/Loader.scss", { style: "compressed" }).css)
         .replace("<!--LOADER_HTML-->", () => DRIFT_HTML.replaceAll("\n", "")),
   },

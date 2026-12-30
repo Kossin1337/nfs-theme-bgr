@@ -37,6 +37,10 @@ export class StageLink {
   closeUp = false;
   /** Strength of the light pulse the next arrival sends across the floor, 0 for none. */
   pulse = 0;
+  /** Seconds until the car that is leaving has cleared the middle of the stage. */
+  clear = 0;
+  /** Tyre smoke left on the floor since the last frame (Smoke.tsx). */
+  puffs: { x: number; z: number; power: number }[] = [];
   /** How brightly the stage is lit: 1 with a car standing on it, lower while cars change places, a little above 1 for the flash of an arrival. */
   light = 1;
   /** When the view was last reset by a double click or tap, so that tap doesn't also count as a click on the car. */

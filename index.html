@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050005" />
+    <meta name="theme-color" content="%PAGE_COLOR%" />
     <meta
       name="description"
-      content="BGR Garage: rent supercars, sports cars, luxury sedans, SUVs and off-roaders. Explore the fleet in 3D and send a request online."
+      content="OG Garage: rent supercars, sports cars, luxury sedans, SUVs and off-roaders. Explore the fleet in 3D and send a request online."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="BGR Garage | Sports, luxury and off-road car rental" />
+    <meta property="og:title" content="OG Garage | Sports, luxury and off-road car rental" />
     <meta property="og:description" content="Explore the fleet in 3D, pick your colours and send a request online." />
     <!-- Both fonts are needed for the first screen; fetch them alongside the scripts instead of after the styles. -->
     <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/NFS-webfont.woff2" crossorigin />
@@ -58,6 +58,7 @@
       arrived. vite.config.ts fills in its styles and drawing; src/utils/splash.ts sends the car off.
     -->
     <style>
+      /*PAGE_COLORS*/
       #splash {
         position: fixed;
         inset: 0;
@@ -69,7 +70,8 @@
         content: "";
         position: absolute;
         inset: 0;
-        background-color: #050005;
+        background-color: var(--page);
+        background-image: radial-gradient(closest-side, var(--glow), transparent);
         transition: opacity 0.38s ease 0.2s;
       }
       #splash.leaving {
@@ -87,11 +89,12 @@
         }
       </style>
     </noscript>
-    <title>BGR Garage | Sports, luxury and off-road car rental</title>
+    <title>OG Garage | Sports, luxury and off-road car rental</title>
   </head>
   <body>
-    <div id="splash" class="loader" role="status" aria-label="Loading BGR Garage">
+    <div id="splash" class="loader" role="status" aria-label="Loading OG Garage">
       <div class="drift"><!--LOADER_HTML--></div>
+      <p class="loader-caption" aria-hidden="true">OG Garage</p>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

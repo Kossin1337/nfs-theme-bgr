@@ -12,8 +12,8 @@
   color: #fefefe;
 
   // border-top: 2px solid #fefefe;
-  border-top: 2px solid rgba(20, 7, 20, 1);
-  background-color: rgba(5, 0, 5, 1);
+  border-top: 2px solid $rule;
+  @include section-glow;
 
   .special-text {
     font-weight: normal;

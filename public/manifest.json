@@ -1,6 +1,6 @@
 {
-  "short_name": "BGR Garage",
-  "name": "BGR Garage - car rental",
+  "short_name": "OG Garage",
+  "name": "OG Garage - car rental",
   "icons": [
     { "src": "favicon.ico", "sizes": "64x64 32x32 24x24 16x16", "type": "image/x-icon" },
     { "src": "logo192.png", "type": "image/png", "sizes": "192x192" },
@@ -8,6 +8,6 @@
   ],
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#050005",
-  "background_color": "#050005"
+  "theme_color": "#241406",
+  "background_color": "#241406"
 }

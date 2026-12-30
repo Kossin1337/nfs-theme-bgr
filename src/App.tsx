@@ -28,7 +28,7 @@ const Home = () => {
 
   return (
     <main className="content">
-      <h1 className="visually-hidden">BGR Garage - sports, luxury and off-road car rental</h1>
+      <h1 className="visually-hidden">OG Garage - sports, luxury and off-road car rental</h1>
       <Main />
       <Showroom car={car} onSelect={setCar} />
       <Fleet onView={viewIn3D} />

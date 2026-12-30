@@ -3,6 +3,7 @@ import { Backdrop } from "./Backdrop";
 import { Floor } from "./Floor";
 import type { StageLink } from "./link";
 import type { Frame } from "./Rig";
+import { Smoke } from "./Smoke";
 import { Turntable } from "./Turntable";
 
 export { CarShadow } from "./CarShadow";
@@ -23,5 +24,6 @@ export const Stage = ({ car, reflections, frame, link, reducedMotion }: StagePro
     <Backdrop car={car} frame={frame} link={link} still={reducedMotion} sharp={reflections} />
     <Floor mirror={reflections} car={car} link={link} />
     <Turntable link={link} still={reducedMotion} />
+    <Smoke link={link} />
   </>
 );

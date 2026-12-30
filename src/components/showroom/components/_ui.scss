@@ -12,8 +12,8 @@ $ink-soft: rgba(255, 255, 255, 0.78);
 $ink-quiet: rgba(255, 255, 255, 0.62);
 
 // Controls that float over the car.
-$glass: rgba(8, 8, 20, 0.58);
-$glass-solid: rgba(9, 7, 20, 0.96);
+$glass: color-mix(in srgb, color-mix(in srgb, var(--page) 60%, #000) 60%, transparent);
+$glass-solid: color-mix(in srgb, color-mix(in srgb, var(--page) 65%, #000) 96%, transparent);
 // A control that is on.
 $on: rgba(16, 194, 238, 0.16);
 $on-line: rgba(16, 194, 238, 0.75);

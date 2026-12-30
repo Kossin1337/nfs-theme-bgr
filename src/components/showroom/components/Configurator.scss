@@ -126,7 +126,7 @@
       .dot .dot {
         width: 62%;
         height: 62%;
-        box-shadow: 0 0 0 1.5px rgba(5, 0, 8, 0.9);
+        box-shadow: 0 0 0 1.5px $bg;
       }
 
       &:focus-within {

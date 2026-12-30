@@ -4,7 +4,7 @@
   min-height: 70vh;
   padding: 9rem 10% 4rem;
   color: $text;
-  background-color: $bg;
+  @include section-glow;
   font-family: $font-body;
   font-size: 0.85rem;
   line-height: 1.7;

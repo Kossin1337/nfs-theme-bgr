@@ -11,13 +11,19 @@ const shadowMaterial = () =>
     transparent: true,
     depthWrite: false,
     uniforms: { uContact: { value: null }, uBody: { value: null } },
-    vertexShader: "varying vec2 vUv; void main(){ vUv = vec2(uv.x, 1.0 - uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D uContact; uniform sampler2D uBody; varying vec2 vUv;
+    vertexShader: `varying vec2 vUv; varying float vAway;
+      void main(){
+        vUv = vec2(uv.x, 1.0 - uv.y);
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vAway = length(world.xz);
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: `uniform sampler2D uContact; uniform sampler2D uBody; varying vec2 vUv; varying float vAway;
       void main(){
         float contact = texture2D(uContact, vUv).r;
         float body = texture2D(uBody, vUv).g;
         float shade = 1.0 - (1.0 - 0.9 * smoothstep(0.0, 0.85, body)) * (1.0 - 0.97 * contact);
-        gl_FragColor = vec4(0.0, 0.0, 0.0, shade);
+        gl_FragColor = vec4(0.0, 0.0, 0.0, shade * (1.0 - smoothstep(5.0, 11.0, vAway))); // no light out there, no shadow
       }`,
   });
 

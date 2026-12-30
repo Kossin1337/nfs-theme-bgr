@@ -1,5 +1,5 @@
 import type { BrandId } from "./brands";
-import { hasModel } from "./models";
+import { hasModel } from "./models.ts";
 
 export type Category = "Supercar" | "Sports & GT" | "Luxury sedan" | "SUV" | "Off-road" | "Classic";
 

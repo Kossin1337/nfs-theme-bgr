@@ -15,7 +15,7 @@
   // "Offer" in the menu lands with both headlines equally far from the bar and the bottom edge.
   scroll-margin-top: calc(#{$nav-height} / 2);
   color: #fefefe;
-  background-color: rgba(5, 0, 5, 1);
+  @include section-glow;
 
   box-sizing: border-box;
 

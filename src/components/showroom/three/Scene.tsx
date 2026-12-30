@@ -1,11 +1,13 @@
 import { AdaptiveDpr } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, Suspense, useEffect, useMemo, useState } from "react";
+import { Color, Fog } from "three";
 import type { Car } from "../../../data/fleet";
 import { Effects } from "./Effects";
 import type { PartHandler } from "./Interactive";
 import { type Arrival, StageLink, type ViewName } from "./link";
 import type { CarLook } from "./look";
+import { readPage, readRawPage } from "./page";
 import { type Frame, Rig, type SceneHandle } from "./Rig";
 import { Stage } from "./Stage";
 import { Studio } from "./Studio";
@@ -28,6 +30,8 @@ export interface SceneProps {
   /** Parts of the canvas hidden behind panels and buttons. */
   frame: Frame;
   handle: RefObject<SceneHandle | null>;
+  /** The stage is empty: the next car is still downloading. */
+  onWait: () => void;
   onArrive: (arrival: Arrival) => void;
   onView: (view: ViewName | null) => void;
   /** The mouse rests on a part that does something, or no longer does. */
@@ -37,8 +41,6 @@ export interface SceneProps {
   /** The graphics card dropped the scene; it has to be built again. */
   onLost: () => void;
 }
-
-const BACKGROUND = "#050005";
 
 /** The graphics card can take its context back (a phone that put the tab to sleep, a driver reset). */
 const ContextWatch = ({ onLost }: { onLost: () => void }) => {
@@ -51,8 +53,31 @@ const ContextWatch = ({ onLost }: { onLost: () => void }) => {
   return null;
 };
 
+/**
+ * The dark around the stage is the page itself: the canvas ends in the page colour on every side, and
+ * cars drive in from and out into it. The Rig keeps the fog just behind the car.
+ */
+const PageColor = ({ filmed }: { filmed: boolean }) => {
+  const scene = useThree((state) => state.scene);
+  const { background, fog } = useMemo(() => ({ background: new Color(), fog: new Fog(0, 16, 25) }), []);
+  useEffect(() => {
+    scene.background = background;
+    scene.fog = fog;
+    return () => {
+      scene.background = null;
+      scene.fog = null;
+    };
+  }, [scene, background, fog]);
+  useFrame(() => {
+    // Post-processing puts the whole picture through the film curve; without it these two skip the curve.
+    (filmed ? readPage : readRawPage)(background);
+    fog.color.copy(background);
+  });
+  return null;
+};
+
 /** Puts the pieces together. Camera: Rig. Cars coming and going: Transition. Surroundings: Stage, Studio, Effects. */
-const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, frame, handle, onArrive, onView, onHover, onPart, onLost }: SceneProps) => {
+const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, frame, handle, onWait, onArrive, onView, onHover, onPart, onLost }: SceneProps) => {
   const link = useMemo(() => new StageLink(), []);
   const [arrival, setArrival] = useState<Arrival>({ car, serial: -1, from: 0, big: true, lights: false });
 
@@ -71,9 +96,7 @@ const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, fram
       // ticker never stops scrolling, so the canvas would never get a size.
       resize={{ scroll: false, debounce: 0 }}
     >
-      <color attach="background" args={[BACKGROUND]} />
-      {/* Cars drive in from and out into the dark; the Rig keeps it just behind the car. */}
-      <fog attach="fog" args={[BACKGROUND, 16, 25]} />
+      <PageColor filmed={reflections} />
       <AdaptiveDpr />
       <ContextWatch onLost={onLost} />
       <Suspense fallback={null}>
@@ -88,6 +111,7 @@ const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, fram
         rig={handle}
         onHover={onHover}
         onPart={onPart}
+        onWait={onWait}
         onArrive={arrive}
       />
       <Stage car={arrival.car} reflections={reflections} frame={frame} link={link} reducedMotion={reducedMotion} />

@@ -6,6 +6,7 @@ import { type Car, SHOWROOM } from "../../data/fleet";
 import { thumbOf } from "../../data/thumbs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useStageFrame } from "../../hooks/useStageFrame";
+import { paintPage } from "../../utils/pageColor";
 import Loader from "../loader/Loader";
 import { useDeparture } from "../loader/useDeparture";
 import CarInfo, { CarHeading } from "./components/CarInfo";
@@ -139,7 +140,10 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
   const staged = arrival?.car.id === car.id;
   // Both loaders stay a moment longer than the loading: their car drives off as the real one arrives.
   const firstLoad = useDeparture(!arrival);
-  const nextLoad = useDeparture(!!arrival && !staged);
+  // Most cars are there before the old one has gone. For the others a loader takes the empty stage.
+  const [empty, setEmpty] = useState(false);
+  if (staged && empty) setEmpty(false);
+  const nextLoad = useDeparture(!!arrival && !staged && empty);
   const hidePanels = panels && immersive;
   const sheetOpen = !panels && tuning.open && sections.length > 0;
   const frame = useStageFrame(section, stage, `${panels}${hidePanels}${sheetOpen}${sideways}${settled}${!!arrival}`);
@@ -161,6 +165,9 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
     const timer = setTimeout(() => [1, -1].forEach((step) => preload(stepFrom(arrival.car, step))), NEIGHBOURS_AFTER_MS);
     return () => clearTimeout(timer);
   }, [arrival]);
+
+  // The whole page wears the colour of the car.
+  useEffect(() => paintPage(look.paint, reducedMotion), [look.paint, reducedMotion]);
 
   useEffect(() => {
     if (!toast) return;
@@ -273,7 +280,13 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
         >
           {near && webgl ? (
             <SceneBoundary car={car.id} onFail={failed} fallback={picture}>
-              <Suspense fallback={<Loader label="Loading 3D showroom" />}>
+              <Suspense
+                fallback={
+                  <div className="stage-wait">
+                    <Loader label="Loading 3D showroom" caption="Loading showroom" />
+                  </div>
+                }
+              >
                 <Scene
                   key={restarts}
                   car={car}
@@ -284,6 +297,7 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
                   reflections={reflections}
                   frame={frame}
                   handle={scene}
+                  onWait={() => setEmpty(true)}
                   onArrive={setArrival}
                   onView={setView}
                   onHover={hoverPart}
@@ -293,7 +307,7 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
                 {/* The first car is on its way: the stage must not look broken. */}
                 {firstLoad !== "gone" && (
                   <div className="stage-wait">
-                    <Loader label={`Loading ${name}`} leaving={firstLoad === "leaving"} />
+                    <Loader label={`Loading ${name}`} caption={`Loading ${car.name}`} leaving={firstLoad === "leaving"} />
                   </div>
                 )}
               </Suspense>
@@ -304,14 +318,9 @@ const Showroom = ({ car, onSelect }: ShowroomProps) => {
           {live && (
             <>
               <StageHint text={toast ?? (hover && hints[hover])} handle={hint} />
-              {/* The previous car stays on stage while the next one downloads. */}
               {nextLoad !== "gone" && (
-                <div className={`stage-loading ${nextLoad}`} role="status">
-                  {/* The site's own loader, small. It announces itself, so here it is hidden: the words below are what is read out. */}
-                  <span className="stage-loading-car" aria-hidden="true">
-                    <Loader compact leaving={nextLoad === "leaving"} />
-                  </span>
-                  <span>Loading {car.name}</span>
+                <div className="stage-wait next">
+                  <Loader label={`Loading ${name}`} caption={`Loading ${car.name}`} leaving={nextLoad === "leaving"} />
                 </div>
               )}
             </>

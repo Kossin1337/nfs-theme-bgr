@@ -7,6 +7,7 @@ import { type Eye, heroEye, raiseWord, sizeWord, type Viewport, WALL, type WallW
 import { EDGE, OUTPUT } from "./glsl";
 import { createLettering, type Written } from "./lettering";
 import type { StageLink } from "./link";
+import { readGlow } from "./page";
 import type { Frame } from "./Rig";
 
 /** Seconds: the old word fades out, the new one fades in. */
@@ -34,8 +35,8 @@ const wallMaterial = () =>
     uniforms: {
       uBlue: { value: new Color("#0893e4") },
       uOrange: { value: new Color("#ffa600") },
-      uViolet: { value: new Color("#3a1c7a") },
-      uInk: { value: new Color("#5a6cff") },
+      uGlow: { value: new Color() },
+      uInk: { value: new Color() },
       uLight: { value: 1 },
       // The way from the car to the middle of the wall as the camera sees it, on the floor plan.
       uBehind: { value: new Vector2(0, -1) },
@@ -50,7 +51,7 @@ const wallMaterial = () =>
         gl_Position = vClip = projectionMatrix * viewMatrix * world;
       }`,
     fragmentShader: `varying vec3 vWorld; varying vec4 vClip;
-      uniform vec3 uBlue; uniform vec3 uOrange; uniform vec3 uViolet; uniform vec3 uInk;
+      uniform vec3 uBlue; uniform vec3 uOrange; uniform vec3 uGlow; uniform vec3 uInk;
       uniform float uLight; uniform vec2 uBehind; uniform sampler2D tLetters; uniform vec4 uWord;
       const float WALL = ${WALL.toFixed(2)};
       ${EDGE}
@@ -63,8 +64,8 @@ const wallMaterial = () =>
         // Up the wall the glow thins out; on the floor in front of it lies a short sheen of the same light.
         float rise = wall ? (0.55 * exp(-y / 0.32) + 0.45 * exp(-y / 1.7)) * (1.0 - smoothstep(4.0, ${HEIGHT.toFixed(1)}, y)) : 0.5 * exp(-(WALL - reach) / 0.55);
         float spot = mix(0.22, 1.0, smoothstep(0.4, 0.96, facing));
-        // A touch of blue on the side of the blue tube, orange on the other, like the reflections on the car.
-        vec3 c = (uViolet * 0.2 + uBlue * 0.03 * smoothstep(-0.2, 1.0, -dir.x) + uOrange * 0.016 * smoothstep(-0.2, 1.0, dir.x)) * rise * spot;
+        // The shade of the page, with a touch of blue on the side of the blue tube, orange on the other, like the reflections on the car.
+        vec3 c = (uGlow * 0.55 + uBlue * 0.03 * smoothstep(-0.2, 1.0, -dir.x) + uOrange * 0.016 * smoothstep(-0.2, 1.0, dir.x)) * rise * spot;
 
         float along = WALL * atan(uBehind.x * dir.y - uBehind.y * dir.x, facing);
         vec2 at = vec2(along * uWord.y, (y - uWord.x) * uWord.z) + 0.5;
@@ -137,13 +138,16 @@ export const Backdrop = ({ car, frame, link, still, sharp }: BackdropProps) => {
 
   useFrame((_, delta) => {
     const now = state.current;
-    const { uBehind, uLight, uWord } = material.uniforms;
+    const { uBehind, uGlow, uInk, uLight, uWord } = material.uniforms;
     const step = Math.min(delta, 0.05);
     eye.toCar = Math.hypot(camera.position.x, camera.position.z);
     eye.height = camera.position.y;
     eye.tilt = Math.asin(MathUtils.clamp(-camera.getWorldDirection(ahead).y, -1, 1));
     if (eye.toCar > 0.001) uBehind.value.set(-camera.position.x / eye.toCar, -camera.position.z / eye.toCar);
     uLight.value = Math.min(link.light, 1);
+    readGlow(uGlow.value);
+    // The letters are the same shade, lit: bright enough to read on it.
+    uInk.value.copy(uGlow.value).multiplyScalar(5).addScalar(0.22);
 
     // Another word: the old one fades out, the picture is rewritten unseen, the new one fades in.
     if (now.shown !== word) {
