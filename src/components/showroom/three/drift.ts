@@ -7,18 +7,25 @@ export interface DriftPose {
   heading: number;
   /** Metres its wheels have rolled. */
   rolled: number;
+  /** Angle of the front wheels to the car, positive to the left: opposite lock. */
+  steer: number;
   /** How hard the tyres smoke, 0 to 1. */
   smoke: number;
 }
 
 /** Sideways angle of a car in full slide, radians. */
 export const SLIP = { in: 0.62, out: 0.5 };
+/** As far as front wheels turn. */
+const LOCK = 0.4;
 /** Metres the leaving car covers: far enough to be gone in the dark. */
 const AWAY = 17;
 const STEPS = 90;
 
 /** Shortest turn from one heading to another. */
 export const turnTo = (from: number, to: number) => MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI;
+
+/** Where the driver points the front wheels while the car hangs sideways by `slip`: along the way it travels. */
+export const oppositeLock = (slip: number) => MathUtils.clamp(-slip, -LOCK, LOCK);
 
 /**
  * The way off the stage, starting at the origin with heading `yaw`: the driver lights up the rear
@@ -40,20 +47,20 @@ export const driftOut = (yaw: number, out: number) => {
     // Held a little longer than needed, then caught.
     const over = Math.sin(Math.PI * MathUtils.clamp((t - 0.22) / 0.78, 0, 1)) ** 2;
     const heading = yaw + turn * body + side * SLIP.out * over * (0.35 + 0.65 * Math.min(1, Math.abs(turn)));
+    const travel = yaw + turn * course;
     if (i) {
       const metres = (AWAY * 2.7 * ((i - 0.5) / STEPS) ** 1.7) / STEPS;
-      const travel = yaw + turn * course;
       x += Math.sin(travel) * metres;
       z += Math.cos(travel) * metres;
       // Wheelspin at first, grip later.
       rolled += metres + (6 * (1 - t) ** 2) / STEPS;
     }
-    poses.push({ x, z, heading, rolled, smoke: MathUtils.smoothstep(t, 0.02, 0.16) * (1 - MathUtils.smoothstep(t, 0.6, 0.95)) });
+    poses.push({ x, z, heading, rolled, steer: oppositeLock(heading - travel), smoke: MathUtils.smoothstep(t, 0.02, 0.16) * (1 - MathUtils.smoothstep(t, 0.6, 0.95)) });
   }
   return (share: number, into: DriftPose) => {
     const at = MathUtils.clamp(share, 0, 1) * STEPS;
     const i = Math.min(STEPS - 1, Math.floor(at));
-    for (const key of ["x", "z", "heading", "rolled", "smoke"] as const) into[key] = MathUtils.lerp(poses[i][key], poses[i + 1][key], at - i);
+    for (const key of ["x", "z", "heading", "rolled", "steer", "smoke"] as const) into[key] = MathUtils.lerp(poses[i][key], poses[i + 1][key], at - i);
     return into;
   };
 };

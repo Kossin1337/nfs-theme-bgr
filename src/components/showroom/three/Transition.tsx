@@ -5,7 +5,7 @@ import type { Car } from "../../../data/fleet";
 import { directionBetween } from "../order";
 import { trimModels } from "./cache";
 import { CarModel } from "./CarModel";
-import { type DriftPose, driftOut, SLIP, slideIn } from "./drift";
+import { type DriftPose, driftOut, oppositeLock, SLIP, slideIn } from "./drift";
 import { EDGE } from "./glsl";
 import { Interactive, type PartHandler } from "./Interactive";
 import { LampPools } from "./LampPools";
@@ -140,7 +140,7 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
     /** Seconds it waits for the previous car to clear the way. */
     wait: 0,
     exit: null as ReturnType<typeof driftOut> | null,
-    pose: { x: 0, z: 0, heading: 0, rolled: 0, smoke: 0 } as DriftPose,
+    pose: { x: 0, z: 0, heading: 0, rolled: 0, steer: 0, smoke: 0 } as DriftPose,
     from: new Vector3(),
     /** Metres the wheels had rolled when it set off. */
     rolled: 0,
@@ -204,7 +204,7 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
       const slide = slideIn(progress);
       car.rotation.y = pose.heading + arc.bend * SLIP.in * slide + link.yaw;
       now.rolled = -arc.radius * arc.sweep * rest;
-      rollWheels(now.wheels, now.rolled);
+      rollWheels(now.wheels, now.rolled, oppositeLock(arc.bend * SLIP.in * slide));
       // Braking: the nose dips while the car slows down and comes back up as it stops. The body leans out of the bend.
       body.rotation.x = 0.02 * Math.sin(Math.PI * progress) * progress;
       body.rotation.z = arc.bend * 0.022 * slide;
@@ -235,7 +235,7 @@ const SlotBody = ({ slot, chosen, look, link, reducedMotion, rig, onHover, onPar
     const pose = now.exit(progress, now.pose);
     car.position.set(now.from.x + pose.x, 0, now.from.z + pose.z);
     car.rotation.y = pose.heading;
-    rollWheels(now.wheels, now.rolled + pose.rolled);
+    rollWheels(now.wheels, now.rolled + pose.rolled, pose.steer);
     // Pulling away: the car squats on its rear wheels and leans out of the slide.
     body.rotation.x = -0.03 * Math.sin(Math.PI * Math.min(1, progress * 1.6));
     body.rotation.z = MathUtils.damp(body.rotation.z, 0.025 * pose.smoke * Math.sign(pose.heading - now.heading), 10, step);

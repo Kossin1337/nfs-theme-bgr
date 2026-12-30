@@ -1,6 +1,6 @@
 /**
- * The page wears the colour of the car in the showroom: a very dark shade of its paint as the
- * background, and a somewhat lighter one for soft glows. The styles read it from the CSS variables
+ * The page is black with a hint of the car in the showroom: the background leans a touch towards the
+ * colour of its paint, and a slightly lighter shade makes soft glows. The styles read it from the CSS variables
  * --page and --glow, the 3D stage (which melts into the page) from `pageNow`. Both are written in the
  * same frame, so the edge between them never shows.
  */
@@ -32,10 +32,10 @@ export const shadesOf = (paint: string): { page: Rgb; glow: Rgb } => {
   const tinted = colour > 0.16;
   const sector = max === r ? ((g - b) / span + 6) % 6 : max === g ? (b - r) / span + 2 : (r - g) / span + 4;
   const hue = tinted ? dimmed(sector * 60) : NEUTRAL_HUE;
-  const saturation = tinted ? 0.34 + 0.36 * colour : 0.16;
+  const saturation = tinted ? 0.3 + 0.2 * colour : 0.2;
   // Blue looks darker than the same lightness of any other hue.
   const lift = 1 + 0.25 * Math.max(0, Math.cos(((hue - 240) * Math.PI) / 180));
-  return { page: fromHsl(hue, saturation, 0.082 * lift), glow: fromHsl(hue, saturation, 0.2 * lift) };
+  return { page: fromHsl(hue, saturation, 0.02 * lift), glow: fromHsl(hue, saturation, 0.062 * lift) };
 };
 
 /** What is on screen this very moment, 0 to 1 per channel as in CSS. */

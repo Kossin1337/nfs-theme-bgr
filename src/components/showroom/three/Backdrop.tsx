@@ -65,7 +65,7 @@ const wallMaterial = () =>
         float rise = wall ? (0.55 * exp(-y / 0.32) + 0.45 * exp(-y / 1.7)) * (1.0 - smoothstep(4.0, ${HEIGHT.toFixed(1)}, y)) : 0.5 * exp(-(WALL - reach) / 0.55);
         float spot = mix(0.22, 1.0, smoothstep(0.4, 0.96, facing));
         // The shade of the page, with a touch of blue on the side of the blue tube, orange on the other, like the reflections on the car.
-        vec3 c = (uGlow * 0.55 + uBlue * 0.03 * smoothstep(-0.2, 1.0, -dir.x) + uOrange * 0.016 * smoothstep(-0.2, 1.0, dir.x)) * rise * spot;
+        vec3 c = (uGlow * 2.0 + uBlue * 0.03 * smoothstep(-0.2, 1.0, -dir.x) + uOrange * 0.016 * smoothstep(-0.2, 1.0, dir.x)) * rise * spot;
 
         float along = WALL * atan(uBehind.x * dir.y - uBehind.y * dir.x, facing);
         vec2 at = vec2(along * uWord.y, (y - uWord.x) * uWord.z) + 0.5;
@@ -147,7 +147,7 @@ export const Backdrop = ({ car, frame, link, still, sharp }: BackdropProps) => {
     uLight.value = Math.min(link.light, 1);
     readGlow(uGlow.value);
     // The letters are the same shade, lit: bright enough to read on it.
-    uInk.value.copy(uGlow.value).multiplyScalar(5).addScalar(0.22);
+    uInk.value.copy(uGlow.value).multiplyScalar(14).addScalar(0.24);
 
     // Another word: the old one fades out, the picture is rewritten unseen, the new one fades in.
     if (now.shown !== word) {

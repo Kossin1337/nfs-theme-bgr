@@ -1,4 +1,4 @@
-import { Box3, BufferAttribute, BufferGeometry, Group, InterleavedBufferAttribute, type Material, Matrix4, Mesh, type Object3D, type TypedArray, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Group, InterleavedBufferAttribute, type Material, Matrix4, Mesh, type Object3D, Quaternion, type TypedArray, Vector3 } from "three";
 
 // The files hold all four tyres in one mesh, all four rims in another, and so on: tools/models.mjs
 // merges by material. To let the wheels roll, each of those meshes is cut back into its loose pieces
@@ -662,6 +662,8 @@ export const planWheels = (scene: Object3D): WheelPlan => {
   return { hubs, seats: seats.map(({ hub, centre }) => ({ hub, centre })), shares, why };
 };
 
+const steering = new Quaternion();
+
 /** Parts of a wheel of a car on stage that turn about one point of its axle. A wheel has one or a few of these. */
 export class Wheel extends Group {
   readonly hub: Hub;
@@ -674,10 +676,11 @@ export class Wheel extends Group {
     this.position.copy(centre);
   }
 
-  /** Turns the wheel to an angle; forwards is positive. */
-  roll(angle: number) {
+  /** Turns the wheel to an angle, forwards is positive, and steers it: positive is to the left. */
+  roll(angle: number, steer = 0) {
     this.turned = angle;
     this.quaternion.setFromAxisAngle(this.hub.axis, angle);
+    if (steer) this.quaternion.premultiply(steering.setFromAxisAngle(this.up, steer));
   }
 }
 
@@ -722,7 +725,7 @@ export const wheelsOf = (car: Object3D) => {
   return wheels;
 };
 
-/** Rolls the wheels of a car on stage to where they stand after `metres` driven forwards from its place on the turntable. */
-export const rollWheels = (wheels: Wheel[], metres: number) => {
-  for (const wheel of wheels) wheel.roll(metres / wheel.hub.radius);
+/** Rolls the wheels of a car on stage to where they stand after `metres` driven forwards from its place on the turntable. The front ones also steer. */
+export const rollWheels = (wheels: Wheel[], metres: number, steer = 0) => {
+  for (const wheel of wheels) wheel.roll(metres / wheel.hub.radius, wheel.hub.centre.z > 0 ? steer : 0);
 };

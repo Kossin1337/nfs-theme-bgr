@@ -52,7 +52,7 @@ export const Smoke = ({ link }: { link: StageLink }) => {
           // Thins out towards the floor instead of being cut off by it.
           float floorward = smoothstep(0.0, 0.35, vHeight - q.y * vWide);
           float alpha = body * floorward * vPower * smoothstep(0.0, 0.06, vAge) * pow(1.0 - vAge, 1.6) * (1.0 - edge());
-          vec3 c = (vec3(0.3, 0.34, 0.4) + uGlow * 1.5) * (0.5 + 0.5 * uLight) * (0.8 + 0.4 * (0.5 - q.y));
+          vec3 c = (vec3(0.3, 0.34, 0.4) + uGlow * 5.0) * (0.5 + 0.5 * uLight) * (0.8 + 0.4 * (0.5 - q.y));
           gl_FragColor = vec4(c, alpha * 0.5);
           ${OUTPUT}
         }`,

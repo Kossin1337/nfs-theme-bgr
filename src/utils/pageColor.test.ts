@@ -7,12 +7,12 @@ const luminance = (rgb: number[]) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-test("every car's page is dark enough for the text on it, and not black", () => {
+test("every car's page is as good as black, with small print easy to read on it", () => {
   for (const { id, color } of FLEET) {
     const { page, glow } = shadesOf(color);
     // White text on the glow, the lightest the background gets: well beyond the 4.5 that small print needs.
-    expect(1.05 / (luminance(glow) + 0.05), id).toBeGreaterThan(7);
-    expect(luminance(page), id).toBeGreaterThan(0.002);
+    expect(1.05 / (luminance(glow) + 0.05), id).toBeGreaterThan(15);
+    expect(Math.max(...page), id).toBeLessThan(0.05);
     // The stage undoes the film curve for the page colour, which works up to here (three/page.ts).
     expect(Math.min(...page), id).toBeLessThan(0.2);
   }
@@ -20,10 +20,10 @@ test("every car's page is dark enough for the text on it, and not black", () => 
 
 test("the shade keeps the hue of the paint", () => {
   const [r, g, b] = shadesOf("#c40a12").page;
-  expect(r).toBeGreaterThan(g * 2);
-  expect(r).toBeGreaterThan(b * 2);
+  expect(r).toBeGreaterThan(g * 1.5);
+  expect(r).toBeGreaterThan(b * 1.5);
   const blue = shadesOf("#1f6fd6").page;
-  expect(blue[2]).toBeGreaterThan(blue[0] * 2);
+  expect(blue[2]).toBeGreaterThan(blue[0] * 1.5);
 });
 
 test("white, black and grey cars share the neutral shade", () => {

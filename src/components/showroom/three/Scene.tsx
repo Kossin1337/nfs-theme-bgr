@@ -1,4 +1,4 @@
-import { AdaptiveDpr } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, Suspense, useEffect, useMemo, useState } from "react";
 import { Color, Fog } from "three";
@@ -42,6 +42,11 @@ export interface SceneProps {
   onLost: () => void;
 }
 
+/** Most pixels per CSS pixel, step by step: a device that can't keep up gives up sharpness before smoothness. */
+const SHARPNESS = [1.75, 1.4, 1.1];
+/** Below this many frames a second for a few seconds it steps down. Phones that save power run at 30, which is fine. */
+const SMOOTH: [number, number] = [27, Infinity];
+
 /** The graphics card can take its context back (a phone that put the tab to sleep, a driver reset). */
 const ContextWatch = ({ onLost }: { onLost: () => void }) => {
   const gl = useThree((state) => state.gl);
@@ -81,6 +86,8 @@ const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, fram
   const link = useMemo(() => new StageLink(), []);
   const [arrival, setArrival] = useState<Arrival>({ car, serial: -1, from: 0, big: true, lights: false });
 
+  const [sharpness, setSharpness] = useState(0);
+
   const arrive = (next: Arrival) => {
     setArrival(next);
     onArrive(next);
@@ -89,7 +96,7 @@ const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, fram
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
-      dpr={[1, 1.75]}
+      dpr={[1, SHARPNESS[sharpness]]}
       camera={{ fov: 28, position: [5.4, 1.9, 7.6], near: 0.1, far: 60 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       // By default sizing waits for a pause in scrolling anywhere on the page. The brand
@@ -97,7 +104,7 @@ const Scene = ({ car, look, active, autoRotate, reducedMotion, reflections, fram
       resize={{ scroll: false, debounce: 0 }}
     >
       <PageColor filmed={reflections} />
-      <AdaptiveDpr />
+      <PerformanceMonitor bounds={() => SMOOTH} onDecline={() => setSharpness((step) => Math.min(step + 1, SHARPNESS.length - 1))} />
       <ContextWatch onLost={onLost} />
       <Suspense fallback={null}>
         <Studio />

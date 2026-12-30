@@ -41,7 +41,10 @@ const poolMaterial = () =>
         float behind = -p.y - uCar.y;
         float beside = max(abs(p.x) - uCar.x * 0.7, 0.0);
         float rear = smoothstep(-0.05, 0.3, behind) * exp(-behind / 0.75) * exp(-beside * beside / 0.2);
-        gl_FragColor = vec4((uWhite * front * uPower.x * 0.16 + uRed * rear * uPower.y * 0.05) * (1.0 - edge()), 1.0);
+        // Light has no straight end: gone before the plane is.
+        vec2 left = uCar + vec2(${BEYOND.side.toFixed(1)}, ${BEYOND.end.toFixed(1)}) - abs(p);
+        float fade = smoothstep(0.0, 1.6, left.x) * smoothstep(0.0, 3.2, left.y);
+        gl_FragColor = vec4((uWhite * front * uPower.x * 0.16 + uRed * rear * uPower.y * 0.05) * fade * (1.0 - edge()), 1.0);
         ${OUTPUT}
       }`,
   });

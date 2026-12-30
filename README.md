@@ -41,7 +41,7 @@ Wheels roll as a car drives in and out: `three/wheels.ts` cuts them out of the m
 
 Choosing a car sends the current one drifting off at once (`three/drift.ts`, with `three/Smoke.tsx` for the tyre smoke); the new one slides in when its model has loaded. If that takes longer than the exit, the loader fills the empty stage.
 
-The page background is a dark shade of the car's paint: `src/utils/pageColor.ts` turns a paint into `--page` and `--glow`, and both the styles and the 3D stage read them.
+The page background is black with a hint of the car's paint: `src/utils/pageColor.ts` turns a paint into `--page` and `--glow`, and both the styles and the 3D stage read them.
 
 The loading screen (a drifting car, `src/components/loader`) is built into `index.html` by `vite.config.ts`, so it shows before any script has arrived.
 
