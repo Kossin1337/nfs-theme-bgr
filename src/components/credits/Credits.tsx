@@ -1,6 +1,6 @@
 import { brandName } from "../../data/brands";
 import { SHOWROOM } from "../../data/fleet";
-import { LICENSE_URLS, MODELS } from "../../data/models";
+import { LICENSE_URLS, MODELS, modelUrl } from "../../data/models";
 
 import "./Credits.scss";
 
@@ -39,7 +39,7 @@ const Credits = () => (
                   </span>
                 ))}
                 .{" "}
-                <a href={`/models/${car.id}.glb`} download>
+                <a href={modelUrl(car.id)} download>
                   Changed file
                 </a>
               </p>

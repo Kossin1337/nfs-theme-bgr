@@ -60,4 +60,4 @@ export const MODELS: Record<string, ModelCredit> = {
 };
 
 export const hasModel = (id: string) => id in MODELS;
-export const modelUrl = (id: string) => `/models/${id}.glb`;
+export const modelUrl = (id: string) => `${import.meta.env.BASE_URL}models/${id}.glb`;
