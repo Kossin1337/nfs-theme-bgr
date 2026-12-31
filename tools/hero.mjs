@@ -23,7 +23,7 @@ const PHOTOS = [
     phone: [2250, -60, 3107, 3224],
     pool: [3750, 1900, 2100, 1500],
     night: 0.75, gain: 1.22, gamma: 1.08, cold: 0.2,
-    lamps: [[2560, 1780, 1500, "#cfe0ff"], [4180, 1870, 1700, "#cfe0ff"]],
+    lamps: [[2470, 1770, 1500, "#cfe0ff"], [4360, 1900, 1700, "#cfe0ff"]],
   },
   {
     file: "design-assets/hero/mustBe1.jpeg",
