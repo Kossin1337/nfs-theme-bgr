@@ -45,6 +45,6 @@ export type Slide = ReturnType<typeof slide>;
 export const SLIDES = [
   slide(1, "White Chevrolet Camaro with its headlights on in a dark garage", "Boys never grow up, their toys just get", ["bigger and", "more expensive"], 0.3),
   slide(2, "Blue Porsche Taycan seen from the front in a dark hall", "Die with", ["memories", "not dreams"]),
-  slide(3, "Rear wheel of an orange Lamborghini Huracán at night", "If everything seems under control", ["you're not going", "fast enough"], 0.3),
+  slide(3, "Rear wheel of an orange Lamborghini Huracán at night", "If everything seems under control", ["you’re not going", "fast enough"], 0.3),
   slide(4, "White Porsche 911 GT3 in a dark hangar", "I spent a lot of money on fast cars", ["the rest I just", "squandered"]),
 ];

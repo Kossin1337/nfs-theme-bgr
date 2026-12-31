@@ -118,25 +118,12 @@
 
     .punch {
       white-space: nowrap;
-      // Around the whole line; a text-shadow would fall on the letters next to the apostrophe.
+      // Around the whole line; a text-shadow would fall on the letters next to it.
       filter: drop-shadow(0 0 0.2em rgba(0, 0, 0, 0.75));
       // The wipe must not cut off the letters' lean or tails.
       padding: 0.04em $italic-overhang 0.04em 0.05em;
       margin: -0.04em 0 -0.04em -0.05em;
       animation: punch-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
-
-      // The display face has no apostrophe, so this one is cut to match its letters.
-      .apostrophe {
-        display: inline-block;
-        overflow: hidden;
-        width: 0.1em;
-        height: 0.24em;
-        margin: 0 -0.12em 0 0.29em;
-        vertical-align: 0.42em;
-        transform: skewX(-28deg);
-        text-indent: 1em;
-        background-color: currentColor;
-      }
 
       + .punch {
         animation-delay: 0.62s;

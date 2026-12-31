@@ -51,7 +51,9 @@ The loading screen (a drifting car, `src/components/loader`) is built into `inde
 
 ## Fonts
 
-`NFS-webfont` has no licence for commercial use: its own metadata says "by DaXaka (exclusive for nfs-game.com)". Replace it, or get written permission, before the site goes public. To swap it, change `$font-display` in `src/styles/_tokens.scss`. It also has no accented letters.
+Headings, the menu and the names of the cars are set in OG Display, our own cut of [Audiowide](https://fonts.google.com/specimen/Audiowide) by Astigmatic: heavier, slanted, with pointed tips. `tools/display-font.py` makes it. Audiowide is under the SIL Open Font License, which allows commercial use and changes; the changed font keeps that licence (`src/assets/fonts/og-display.LICENSE.txt`) and must not be called Audiowide. It covers Western European letters. To use another face, change `$font-display` in `src/styles/_tokens.scss`.
+
+The NFS font the site used before is not part of it any more: it was not licensed for commercial use. Its original files are still in `design-assets/fonts`; do not put them on a website.
 
 Orbitron is under the SIL Open Font License and is self-hosted.
 

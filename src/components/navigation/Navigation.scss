@@ -170,8 +170,13 @@ $compact-height: 62px;
     .active {
       color: $orange;
 
-      &::before {
-        background-color: rgba($orange, 0.16);
+      &,
+      &:hover,
+      &:active {
+        &::before {
+          background-color: rgba($orange, 0.16);
+          box-shadow: none;
+        }
       }
     }
   }

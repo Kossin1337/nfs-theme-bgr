@@ -1,7 +1,7 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter } from "three";
 
 /** The display face of the site (styles/_tokens.scss), with the faces the page falls back on. */
-const FACE = '"need_for_speed", "Orbitron", sans-serif';
+const FACE = '"OG Display", "Orbitron", sans-serif';
 /** Space between letters, as a share of their size: big type wants air. */
 const TRACKING = 0.05;
 /** Share of the picture the word may fill: across, and the height of a capital. */

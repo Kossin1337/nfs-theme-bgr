@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, type PanInfo, useReducedMotion } from "motion/react";
-import { type CSSProperties, type FocusEvent, Fragment, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type FocusEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -109,12 +109,7 @@ const Main = () => {
               <span className="setup">{slide.setup} </span>
               {slide.punch.map((line) => (
                 <span className="punch" key={line}>
-                  {line.split("'").map((part, i) => (
-                    <Fragment key={part}>
-                      {i > 0 && <span className="apostrophe">&apos;</span>}
-                      {part}
-                    </Fragment>
-                  ))}{" "}
+                  {line}{" "}
                 </span>
               ))}
             </motion.p>
