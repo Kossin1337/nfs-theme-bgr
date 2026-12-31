@@ -11,22 +11,22 @@
 
   // Wide faint lines instead of a blur filter: the flicker then costs next to nothing.
   .halo {
-    stroke: rgba(255, 140, 0, 0.07);
+    stroke: rgba(255, 110, 0, 0.07);
     stroke-width: 34;
 
     &.near {
-      stroke: rgba(255, 140, 0, 0.16);
+      stroke: rgba(255, 110, 0, 0.16);
       stroke-width: 18;
     }
   }
 
   .gas {
-    stroke: #ffa600;
+    stroke: #ff8400;
     stroke-width: 7;
   }
 
   .core {
-    stroke: #fff0d0;
+    stroke: #ffe6c8;
     stroke-width: 2.5;
   }
 

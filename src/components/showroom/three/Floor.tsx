@@ -12,9 +12,9 @@ const RADIUS = 24;
 /** The brightest the image of the car in the floor may get; 1 is white paper. */
 const SHEEN = "0.035";
 /** The floor at its brightest, right under the lamps. */
-const LIT = "#1d1c26";
+const LIT = "#211d1c";
 /** The pool of light the lamps over the turntable lay on it. */
-const POOL = "#42466a";
+const POOL = "#574a44";
 
 /**
  * Polished dark concrete. A pool of light lies under the car and falls off into darkness;

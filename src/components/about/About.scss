@@ -19,7 +19,7 @@
     font-weight: normal;
     text-align: center;
     font-size: $heading-fluid;
-    background-image: linear-gradient(to right, #0893e4, #10c2ee);
+    background-image: linear-gradient(to right, $ember, $amber);
     -webkit-text-fill-color: transparent;
     -webkit-background-clip: text;
     background-clip: text;

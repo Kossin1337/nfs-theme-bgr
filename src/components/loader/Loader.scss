@@ -56,7 +56,7 @@ $launch: 0.62s;
   position: absolute;
   inset: -14%;
   border-radius: 50%;
-  background-image: radial-gradient(closest-side, rgba(16, 194, 238, 0.26), rgba(8, 147, 228, 0.12) 62%, rgba(8, 147, 228, 0));
+  background-image: radial-gradient(closest-side, rgba(255, 132, 0, 0.2), rgba(255, 90, 0, 0.09) 62%, rgba(255, 90, 0, 0));
 }
 
 .compact .drift::before {
@@ -76,7 +76,7 @@ $launch: 0.62s;
   text-align: center;
   text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 0 18px rgba(16, 194, 238, 0.8);
+  text-shadow: 0 0 18px rgba(255, 132, 0, 0.8);
   animation: drift-breathe 1.5s ease-in-out infinite alternate;
 }
 
@@ -88,7 +88,7 @@ $launch: 0.62s;
   height: 22em;
   margin: -11em;
   border-radius: 50%;
-  background-image: radial-gradient(closest-side, rgba(236, 244, 250, 0.55), rgba(178, 208, 226, 0.27) 50%, rgba(60, 150, 200, 0));
+  background-image: radial-gradient(closest-side, rgba(248, 242, 236, 0.5), rgba(214, 200, 188, 0.25) 50%, rgba(180, 120, 70, 0));
   opacity: 0;
   animation: drift-puff $lap linear infinite;
   animation-delay: calc(var(--t) + (var(--at) - 1) * #{$lap});
@@ -102,7 +102,7 @@ $launch: 0.62s;
 // Two tyre marks that fade behind the car. The lap turns them with it.
 .drift-marks {
   border-radius: 50%;
-  background-image: conic-gradient(from -14deg, rgba(16, 194, 238, 0) 20%, rgba(190, 235, 252, 0.95));
+  background-image: conic-gradient(from -14deg, rgba(255, 90, 0, 0) 20%, rgba(255, 170, 80, 0.95));
   mask-image: radial-gradient(
     closest-side,
     transparent 67%,
@@ -150,7 +150,7 @@ $launch: 0.62s;
 .drift-glow {
   inset: -5em -4em;
   border-radius: 50%;
-  background-image: radial-gradient(closest-side, rgba(16, 194, 238, 0.95), rgba(8, 147, 228, 0.35) 60%, rgba(8, 147, 228, 0));
+  background-image: radial-gradient(closest-side, rgba(255, 132, 0, 0.8), rgba(255, 90, 0, 0.3) 60%, rgba(255, 90, 0, 0));
 }
 
 .drift-beams {
@@ -169,8 +169,8 @@ $launch: 0.62s;
   width: 40em;
   height: 40em;
   opacity: 0;
-  background-image: radial-gradient(closest-side at 42% 46%, rgba(226, 240, 248, 0.6), rgba(150, 196, 220, 0) 95%),
-    radial-gradient(closest-side at 62% 60%, rgba(200, 224, 238, 0.45), rgba(60, 150, 200, 0) 90%), radial-gradient(closest-side at 34% 66%, rgba(190, 220, 236, 0.4), rgba(60, 150, 200, 0) 90%);
+  background-image: radial-gradient(closest-side at 42% 46%, rgba(246, 238, 230, 0.6), rgba(210, 180, 150, 0) 95%),
+    radial-gradient(closest-side at 62% 60%, rgba(232, 216, 202, 0.45), rgba(180, 120, 70, 0) 90%), radial-gradient(closest-side at 34% 66%, rgba(228, 210, 194, 0.4), rgba(180, 120, 70, 0) 90%);
 }
 
 // Tail lamps drawn out by speed; only while leaving.

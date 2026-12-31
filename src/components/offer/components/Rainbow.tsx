@@ -2,7 +2,7 @@ import { Seen } from "../../reveal/Reveal";
 
 import "./Rainbow.scss";
 
-const LAYERS = ["white", "orange", "red", "violet", "blue", "green", "yellow"];
+const LAYERS = [1, 2, 3, 4, 5, 6, 7];
 
 const Line = ({ text, from }: { text: string; from: "left" | "right" }) => (
   <Seen as="ul" className={`c-rainbow from-${from}`} amount={0.25}>

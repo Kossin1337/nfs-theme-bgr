@@ -5,7 +5,7 @@
   overflow: visible;
 }
 
-.emblem-tyre,
+.emblem-wheel,
 .emblem-needle {
   transform-box: view-box;
   transform-origin: 50% 50%;
@@ -16,7 +16,7 @@
 }
 
 // The loading screen: the car drifts around the emblem while its engine is being revved. Once loaded,
-// utils/splash.ts sends the emblem to its place in the menu bar; the tyre arrives there standing straight.
+// utils/splash.ts sends the emblem to its place in the menu bar; the wheel arrives there standing straight.
 #splash {
   .emblem {
     position: absolute;
@@ -27,8 +27,8 @@
     margin: calc(var(--size) * -0.155);
   }
 
-  .emblem-tyre {
-    animation: emblem-roll 6s linear infinite;
+  .emblem-wheel {
+    animation: emblem-spin 6s linear infinite;
   }
 
   .emblem-needle {
@@ -40,8 +40,8 @@
     margin: 0 auto;
   }
 
-  &.leaving .emblem-tyre {
-    animation: emblem-roll 0.62s cubic-bezier(0.3, 0.5, 0.4, 1) both;
+  &.leaving .emblem-wheel {
+    animation: emblem-spin 0.62s cubic-bezier(0.3, 0.5, 0.4, 1) both;
   }
 
   &.leaving .emblem-needle {
@@ -49,7 +49,7 @@
   }
 }
 
-@keyframes emblem-roll {
+@keyframes emblem-spin {
   to {
     transform: rotate(360deg);
   }

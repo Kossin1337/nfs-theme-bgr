@@ -22,12 +22,12 @@ const turntableMaterial = () =>
     uniforms: {
       uTurn: { value: 0 },
       uLight: { value: 1 },
-      uBlue: { value: new Color("#0893e4") },
-      uCyan: { value: new Color("#10c2ee") },
-      uAmber: { value: new Color("#ffa600") },
+      uEmber: { value: new Color("#ff5a00") },
+      uOrange: { value: new Color("#ff8400") },
+      uWhite: { value: new Color("#ffe6c8") },
     },
     vertexShader: VERTEX,
-    fragmentShader: `varying vec2 p; varying vec4 vClip; uniform float uTurn; uniform float uLight; uniform vec3 uBlue; uniform vec3 uCyan; uniform vec3 uAmber;
+    fragmentShader: `varying vec2 p; varying vec4 vClip; uniform float uTurn; uniform float uLight; uniform vec3 uEmber; uniform vec3 uOrange; uniform vec3 uWhite;
       const float RING = ${RING.toFixed(2)};
       const float TURN = 6.28318530718;
       ${EDGE}
@@ -53,9 +53,9 @@ const turntableMaterial = () =>
         float perPixel = max((abs(p.x * across.y - p.y * across.x) + abs(p.x * down.y - p.y * down.x)) / (TURN * r * r), 1e-6);
 
         // The tube: a hairline hot enough to bloom, and the little light it throws on the floor.
-        vec3 c = mix(uCyan, vec3(1.0), 0.3) * line(d, 0.0065) * 2.5 * uLight;
-        c += uBlue * (exp(-d * d / 0.0035) * 0.3 + exp(-d * d / 0.22) * 0.055) * uLight;
-        c += uBlue * 0.018 * (1.0 - smoothstep(0.0, RING, r)) * uLight;
+        vec3 c = mix(uOrange, vec3(1.0), 0.3) * line(d, 0.0065) * 2.5 * uLight;
+        c += uEmber * (exp(-d * d / 0.0035) * 0.3 + exp(-d * d / 0.22) * 0.055) * uLight;
+        c += uEmber * 0.018 * (1.0 - smoothstep(0.0, RING, r)) * uLight;
 
         // The platter inside it carries a scale like a gauge, turning with the car:
         // a mark every 3 degrees, a longer one every 15, the longest every 45.
@@ -63,13 +63,13 @@ const turntableMaterial = () =>
         float fine = marks(scale, 120.0, 0.004, r, perPixel) * band(-d, 0.075, 0.12, soft);
         float mid = marks(scale, 24.0, 0.005, r, perPixel) * band(-d, 0.075, 0.165, soft);
         float major = marks(scale, 8.0, 0.007, r, perPixel) * band(-d, 0.075, 0.24, soft);
-        c += uCyan * (fine * 0.3 + mid * 0.5 + major * 0.75) * (0.55 + 0.45 * uLight);
-        c += uBlue * line(d + 0.3, 0.003) * 0.16;
+        c += uOrange * (fine * 0.3 + mid * 0.5 + major * 0.75) * (0.55 + 0.45 * uLight);
+        c += uEmber * line(d + 0.3, 0.003) * 0.16;
 
-        // Outside, standing still: four small amber index marks and a faint outer line.
+        // Outside, standing still: four small white-hot index marks and a faint outer line.
         float index = band(abs(fract(turns * 4.0 + 0.5) - 0.5) * TURN * r / 4.0, -1.0, 0.11, 0.004) * line(d - 0.13, 0.011);
-        c += uAmber * index * 1.25;
-        c += uBlue * line(d - 0.13, 0.0025) * 0.1 * (1.0 - index);
+        c += uWhite * index * 1.1;
+        c += uEmber * line(d - 0.13, 0.0025) * 0.1 * (1.0 - index);
 
         gl_FragColor = vec4(c * (1.0 - edge()), 1.0);
         ${OUTPUT}

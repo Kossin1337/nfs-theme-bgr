@@ -37,15 +37,16 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: $text;
-      background-color: rgba(0, 119, 255, 0.25);
+      background-color: rgba(255, 255, 255, 0.08);
       transition: all 0.15s ease;
 
       @include hover {
-        background-color: rgba(20, 100, 220, 0.6);
+        background-color: rgba(255, 255, 255, 0.16);
       }
 
       &.active {
-        background-color: rgba(20, 100, 200, 0.9);
+        color: $on-orange;
+        background-color: $orange;
       }
 
       @include touch {
@@ -68,7 +69,7 @@
     flex-direction: column;
     padding: 1rem 1.5rem 1.5rem;
     border-radius: 10px;
-    background: linear-gradient(to bottom, rgba(16, 194, 238, 0.09), rgba(20, 20, 20, 0.55) 60%);
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(20, 20, 20, 0.55) 60%);
     transition: background-color 0.2s ease;
     // The box is the car's bay: it is hidden until it drives in.
     overflow: hidden;
@@ -89,7 +90,7 @@
     }
 
     @include hover {
-      background-color: rgba(16, 194, 238, 0.06);
+      background-color: rgba($orange, 0.06);
 
       img {
         transform: translate(-3%, 1%) scale(1.06);
@@ -155,17 +156,17 @@
         transition: all 0.15s ease;
 
         @include hover {
-          color: #00ccff;
+          color: $amber;
         }
       }
 
       a {
-        color: #0b0500;
+        color: $on-orange;
         background-color: $orange;
 
         @include hover {
-          color: #0b0500;
-          background-color: #ffc04d;
+          color: $on-orange;
+          background-color: #ff9d33;
         }
       }
     }
@@ -175,7 +176,7 @@
     cursor: pointer;
     min-height: 44px;
     padding: 0.9rem 2rem;
-    border: 1px solid rgba(16, 194, 238, 0.35);
+    border: 1px solid rgba($orange, 0.35);
     border-radius: 10px;
     font-family: $font-body;
     font-size: 0.85rem;
@@ -185,7 +186,7 @@
     background: none;
 
     @include hover {
-      color: #00ccff;
+      color: $amber;
     }
   }
 }

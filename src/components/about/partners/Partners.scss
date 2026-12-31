@@ -29,7 +29,7 @@
     -webkit-text-fill-color: transparent;
     -webkit-background-clip: text;
     background-clip: text;
-    background-image: linear-gradient(to right, #0893e4, #10c2ee);
+    background-image: linear-gradient(to right, $ember, $amber);
     padding: 0 1rem;
   }
 }

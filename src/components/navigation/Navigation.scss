@@ -1,26 +1,70 @@
 @use "../../styles/tokens" as *;
 
+// The bar closes up once the page moves.
+$compact-height: 62px;
+
 .navigation {
+  --bar: #{$nav-height};
+
   position: fixed;
   top: 0;
   z-index: 999;
   width: 100%;
   box-sizing: border-box;
-  height: $nav-height;
+  height: var(--bar);
   padding: 0 10%;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  // No edge: what scrolls underneath sinks into the dark before it reaches the words.
-  background-image: linear-gradient(to bottom, $bg 40%, color-mix(in srgb, #{$bg} 82%, transparent) 70%, transparent);
+  // At the top of the page it has no edge: the photo sinks into the dark before it reaches the words.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transition: opacity 0.35s ease;
+  }
+
+  &::before {
+    background-image: linear-gradient(to bottom, $bg 40%, color-mix(in srgb, #{$bg} 82%, transparent) 70%, transparent);
+  }
+
+  // Over the rest of the page it is a pane of dark glass, so nothing shows between its words.
+  &::after {
+    opacity: 0;
+    background-color: color-mix(in srgb, #{$bg} 86%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  &.compact {
+    --bar: #{$compact-height};
+
+    &::before {
+      opacity: 0;
+    }
+
+    &::after {
+      opacity: 1;
+    }
+
+    .logo {
+      font-size: 2.6rem;
+    }
+  }
 
   a {
     @include focus-ring;
   }
 
   .logo {
+    // Without the room a line of text would leave under it.
+    display: flex;
     font-size: 3.1rem;
+    transition: font-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 
     .wordmark {
       // The emblem lands first, then the name is uncovered next to it.
@@ -32,15 +76,46 @@
     display: none;
   }
 
+  // How far down the page is.
+  .nav-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background-image: linear-gradient(to right, $ember, $amber);
+    transform-origin: 0 50%;
+  }
+
   .menu {
+    --on: 0;
+    --x: 0px;
+    --w: 0;
+
+    position: relative;
     list-style: none;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.9rem;
+
+    // One bar for all entries; it slides from word to word. Leaning like the ones that count the slides.
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0.3rem;
+      width: 1px;
+      height: 3px;
+      background-color: $orange;
+      opacity: var(--on);
+      transform-origin: 0 50%;
+      transform: translateX(var(--x)) scaleX(var(--w));
+      transition:
+        transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.25s ease;
+    }
   }
 
   .menu-item {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
 
     a {
       display: block;
@@ -51,38 +126,52 @@
       transition: color 0.2s ease;
     }
 
-    span {
-      position: relative;
-      display: inline-block;
+    .active {
+      color: $orange;
+    }
+  }
 
-      // The same leaning bar that counts the slides on the first screen.
-      &::after {
+  // The one entry that is a step to take, not a place on the page.
+  .contact-item {
+    margin-left: 0.6rem;
+
+    a {
+      position: relative;
+      z-index: 0;
+      padding: 0.7rem 1.35rem;
+      color: $on-orange;
+
+      &::before {
         content: "";
         position: absolute;
-        inset: auto 0.1em -0.45em 0;
-        height: 3px;
-        background-color: $cyan;
-        transform: skewX(-24deg) scaleX(0);
-        transform-origin: 100% 50%;
-        transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+        inset: 0;
+        z-index: -1;
+        border-radius: 4px;
+        background-color: $orange;
+        transform: skewX(-20deg);
+        transition:
+          background-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      @include hover {
+        &::before {
+          background-color: #ff9d33;
+          box-shadow: 0 8px 26px -8px rgba($orange, 0.8);
+        }
+      }
+
+      &:active::before {
+        background-color: $ember;
       }
     }
 
+    // Already there.
     .active {
-      color: $cyan;
-    }
+      color: $orange;
 
-    .active span::after {
-      transform: skewX(-24deg);
-      transform-origin: 0 50%;
-    }
-
-    a {
-      @include hover {
-        span::after {
-          transform: skewX(-24deg);
-          transform-origin: 0 50%;
-        }
+      &::before {
+        background-color: rgba($orange, 0.16);
       }
     }
   }
@@ -115,30 +204,28 @@
 
 @include down($nav-break) {
   .navigation {
-    .mobile-wrapper {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .burger-menu {
+      display: block;
     }
 
-    .burger-menu {
-      display: inline-block;
+    // The bar is part of the open menu: nothing of the page shows behind it.
+    &.menu-shown {
+      background-color: $bg;
     }
 
     // Rolls down and up like the garage's door.
     .menu {
       position: absolute;
-      top: $nav-height;
+      top: 100%;
       left: 0;
-      z-index: 1001;
       width: 100%;
-      height: calc(100vh - #{$nav-height});
-      height: calc(100dvh - #{$nav-height});
-      padding: 0 6% 20px;
+      height: calc(100vh - var(--bar));
+      height: calc(100dvh - var(--bar));
+      padding: 0 6% max(1.5rem, env(safe-area-inset-bottom));
       box-sizing: border-box;
       display: grid;
-      grid-auto-rows: 1fr;
+      grid-template-rows: repeat(4, 1fr) auto;
+      align-items: stretch;
       gap: 0;
       background-color: $bg;
       visibility: hidden;
@@ -152,23 +239,21 @@
         clip-path: inset(0);
         transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
       }
-    }
 
-    // The bar is part of the open menu: nothing of the page shows behind it.
-    &:has(.open) {
-      background-color: $bg;
+      &::after {
+        content: none;
+      }
     }
 
     .menu-item {
       display: grid;
-      font-size: 3rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 2.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       opacity: 0;
       transform: translateX(-2.5rem);
 
       // The whole row is the link, not just the word in it.
       a {
-        box-sizing: border-box;
         display: grid;
         align-content: center;
         justify-items: start;
@@ -179,9 +264,50 @@
         }
       }
 
-      span::after {
-        bottom: -0.2em;
-        height: 4px;
+      // The bar stands in front of the current word here.
+      span {
+        position: relative;
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+        &::before {
+          content: "";
+          position: absolute;
+          top: 0.12em;
+          bottom: 0.12em;
+          left: -0.6em;
+          width: 0.16em;
+          background-color: $orange;
+          transform: skewX(-24deg) scaleY(0);
+        }
+      }
+
+      .active span {
+        transform: translateX(0.75em);
+
+        &::before {
+          transform: skewX(-24deg);
+        }
+      }
+    }
+
+    .contact-item {
+      margin: 1.25rem 0 0;
+      border-bottom: none;
+      font-size: 1.75rem;
+
+      a {
+        min-height: 60px;
+        margin-inline: 0.6rem;
+        justify-items: center;
+      }
+
+      span,
+      .active span {
+        transform: none;
+
+        &::before {
+          content: none;
+        }
       }
     }
 
@@ -202,13 +328,27 @@
 }
 
 @include down($phone-sm) {
-  .navigation .logo {
-    font-size: 2.45rem;
+  .navigation,
+  .navigation.compact {
+    .logo {
+      font-size: 2.45rem;
+    }
   }
 }
 
 @include short-landscape {
-  .navigation .menu-item {
-    font-size: 1.5rem;
+  .navigation {
+    .menu-item {
+      font-size: 1.4rem;
+    }
+
+    .contact-item {
+      margin-top: 0.5rem;
+      font-size: 1.2rem;
+
+      a {
+        min-height: 44px;
+      }
+    }
   }
 }

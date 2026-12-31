@@ -271,7 +271,7 @@ const Pulse = ({ link }: { link: StageLink }) => {
         transparent: true,
         depthWrite: false,
         blending: AdditiveBlending,
-        uniforms: { uRadius: { value: 0 }, uPower: { value: 0 }, uColor: { value: new Color("#10a8f0") } },
+        uniforms: { uRadius: { value: 0 }, uPower: { value: 0 }, uColor: { value: new Color("#ff7a10") } },
         vertexShader: "varying vec2 p; varying vec4 vClip; void main(){ p = position.xy; gl_Position = vClip = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
         fragmentShader: `varying vec2 p; varying vec4 vClip; uniform float uRadius; uniform float uPower; uniform vec3 uColor;
           ${EDGE}

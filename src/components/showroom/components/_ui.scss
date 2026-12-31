@@ -3,10 +3,10 @@
 @use "../../../styles/tokens" as *;
 
 // The single line weight: separators, outlines of quiet controls, tracks of the bars.
-$hair: rgba(190, 220, 255, 0.14);
-$hair-strong: rgba(190, 220, 255, 0.3);
+$hair: rgba(255, 226, 202, 0.14);
+$hair-strong: rgba(255, 226, 202, 0.3);
 
-// Text over the stage: bright, quiet and quieter. All three keep 4.5:1 over the darkest and the bluest floor.
+// Text over the stage: bright, quiet and quieter. All three keep 4.5:1 over the darkest and the brightest floor.
 $ink: $text;
 $ink-soft: rgba(255, 255, 255, 0.78);
 $ink-quiet: rgba(255, 255, 255, 0.62);
@@ -15,9 +15,8 @@ $ink-quiet: rgba(255, 255, 255, 0.62);
 $glass: color-mix(in srgb, color-mix(in srgb, var(--page) 60%, #000) 60%, transparent);
 $glass-solid: color-mix(in srgb, color-mix(in srgb, var(--page) 65%, #000) 96%, transparent);
 // A control that is on.
-$on: rgba(16, 194, 238, 0.16);
-$on-line: rgba(16, 194, 238, 0.75);
-$amber-dark: #0b0500;
+$on: rgba($orange, 0.16);
+$on-line: rgba($orange, 0.75);
 
 $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 

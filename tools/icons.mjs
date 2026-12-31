@@ -2,13 +2,13 @@
 import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
-import { emblemHtml, GAUGE, NEEDLE, NEEDLE_COLOR, TYRE_COLORS } from "../src/components/logo/shapes.ts";
+import { emblemHtml, GAUGE, NEEDLE, NEEDLE_COLOR, WHEEL_COLORS } from "../src/components/logo/shapes.ts";
 
 const xmlns = 'xmlns="http://www.w3.org/2000/svg"';
-const emblem = emblemHtml("tyre").replace("<svg", `<svg ${xmlns}`).replaceAll("\n", "");
+const emblem = emblemHtml("wheel").replace("<svg", `<svg ${xmlns}`).replaceAll("\n", "");
 
-/** The tread turns to mush at the size of a browser tab: a plain tyre and a bolder G there. */
-const small = `<svg ${xmlns} viewBox="0 0 100 100"><linearGradient id="t" x2="1" y2=".6"><stop stop-color="${TYRE_COLORS[0]}"/><stop offset="1" stop-color="${TYRE_COLORS[1]}"/></linearGradient><circle cx="50" cy="50" r="50" fill="#050303"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="url(#t)" stroke-width="13"/><path fill="none" stroke="#fff" stroke-width="13" d="${GAUGE}"/><path fill="${NEEDLE_COLOR}" transform="translate(50 50) scale(1.03 1.25) translate(-50 -50)" d="${NEEDLE}"/></svg>`;
+/** The blades turn to mush at the size of a browser tab: a plain ring and a bolder G there. */
+const small = `<svg ${xmlns} viewBox="0 0 100 100"><linearGradient id="t" x2="1" y2="1"><stop stop-color="${WHEEL_COLORS[0]}"/><stop offset="1" stop-color="${WHEEL_COLORS[1]}"/></linearGradient><circle cx="50" cy="50" r="50" fill="#050303"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="url(#t)" stroke-width="13"/><path fill="none" stroke="#fff" stroke-width="13" d="${GAUGE}"/><path fill="${NEEDLE_COLOR}" transform="translate(50 50) scale(1.03 1.25) translate(-50 -50)" d="${NEEDLE}"/></svg>`;
 
 const png = (svg, size) => sharp(Buffer.from(svg), { density: (72 * size) / 100 + 72 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 

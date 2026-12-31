@@ -1,32 +1,31 @@
 /**
  * The OG Garage logo, drawn for this site: it uses no font.
  *
- * The emblem spells OG: a tyre is the O, a rev counter inside of it the G, with the needle as its bar.
+ * The emblem spells OG: a turbo's wheel is the O, a rev counter inside of it the G, with the needle as its bar.
  * Plain strings, because the page's own HTML (vite.config.ts) and the icons (tools/icons.mjs) need them too.
  */
 
-const BLOCKS = 12;
-/** The tyre looks the same after every turn by this many degrees. */
-export const TYRE_STEP = 360 / BLOCKS;
+const BLADES = 9;
 
 const at = (radius: number, angle: number) => `${(50 + radius * Math.sin(angle)).toFixed(2)} ${(50 - radius * Math.cos(angle)).toFixed(2)}`;
 
-/** Tread blocks between two radii, their cuts leaning like the grooves of a tyre. */
-const tread = (outer: number, inner: number, gap: number, lean: number) =>
-  Array.from({ length: BLOCKS }, (_, i) => {
-    const [from, to] = [i, i + 1].map((n) => (2 * Math.PI * n) / BLOCKS);
-    const [o, n] = [gap / 2 / outer, gap / 2 / inner];
-    return `M${at(outer, from + o)}A${outer} ${outer} 0 0 1 ${at(outer, to - o)}L${at(inner, to - n - lean)}A${inner} ${inner} 0 0 0 ${at(inner, from + n - lean)}Z`;
+/** Swept blades between two radii: wide at the rim, trailing off towards the hub. `cover` is their share of the rim. */
+const blades = (outer: number, inner: number, cover: number, sweep: number) =>
+  Array.from({ length: BLADES }, (_, i) => {
+    const from = (2 * Math.PI * i) / BLADES;
+    const to = from + (2 * Math.PI * cover) / BLADES;
+    const middle = (outer + inner) / 2;
+    return `M${at(outer, from)}A${outer} ${outer} 0 0 1 ${at(outer, to)}Q${at(middle, to - sweep * 0.35)} ${at(inner, to - sweep)}A${inner} ${inner} 0 0 0 ${at(inner, from - sweep * 0.75)}Q${at(middle, from - sweep * 0.25)} ${at(outer, from)}Z`;
   }).join("");
 
-export const TYRE = tread(49, 37.5, 2.6, 0.18);
+export const WHEEL = blades(49, 34.5, 0.84, 0.42);
 /** Drawn as a line, GAUGE_WIDTH wide. */
-export const GAUGE = "M65.43 31.62A24 24 0 1 0 74 50";
-export const GAUGE_WIDTH = 10.5;
-export const NEEDLE = "M79.25 45.6V54.4L50 56.4A6.4 6.4 0 1 1 50 43.6Z";
+export const GAUGE = "M64.14 33.15A22 22 0 1 0 72 50";
+export const GAUGE_WIDTH = 10;
+export const NEEDLE = "M77 45.6V54.4L50 56.2A6.2 6.2 0 1 1 50 43.8Z";
 
-export const TYRE_COLORS = ["#0a8fe6", "#19d3ff"];
-export const NEEDLE_COLOR = "#ffa600";
+export const WHEEL_COLORS = ["#ffa51f", "#ff5200"];
+export const NEEDLE_COLOR = "#ff8400";
 
 /** Each letter is one line, 100 high with a 22 wide stroke; its width is the first number. */
 const LETTERS: Record<string, [number, string]> = {
@@ -40,8 +39,8 @@ const LETTERS: Record<string, [number, string]> = {
 const SPACE = 40;
 const TRACKING = 13;
 
-/** The letters of the name with their places on the line. */
-export const WORD: { x: number; d: string }[] = [];
+/** The letters of the name with their places on the line. OG is in the colour of the emblem. */
+export const WORD: { x: number; d: string; color: string }[] = [];
 let x = 0;
 for (const letter of "OG GARAGE") {
   if (letter === " ") {
@@ -49,7 +48,7 @@ for (const letter of "OG GARAGE") {
     continue;
   }
   const [width, d] = LETTERS[letter];
-  WORD.push({ x, d });
+  WORD.push({ x, d, color: WORD.length < 2 ? NEEDLE_COLOR : "currentColor" });
   x += width + TRACKING;
 }
 
@@ -60,12 +59,12 @@ export const LETTER_STROKE = 22;
 
 /** The emblem as HTML. `id` names its colour gradient and must be unique on the page. */
 export const emblemHtml = (id: string) => `<svg class="emblem" viewBox="0 0 100 100" aria-hidden="true">
-<linearGradient id="${id}" x2="1" y2=".6"><stop stop-color="${TYRE_COLORS[0]}"/><stop offset="1" stop-color="${TYRE_COLORS[1]}"/></linearGradient>
-<path class="emblem-tyre" fill="url(#${id})" d="${TYRE}"/>
+<linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${WHEEL_COLORS[0]}"/><stop offset="1" stop-color="${WHEEL_COLORS[1]}"/></linearGradient>
+<path class="emblem-wheel" fill="url(#${id})" d="${WHEEL}"/>
 <path fill="none" stroke="#fff" stroke-width="${GAUGE_WIDTH}" d="${GAUGE}"/>
 <path class="emblem-needle" fill="${NEEDLE_COLOR}" d="${NEEDLE}"/></svg>`;
 
 /** The name as HTML. */
-export const WORDMARK_HTML = `<svg class="wordmark" viewBox="0 0 ${WORD_WIDTH} 100" aria-hidden="true"><g transform="${WORD_SLANT}" fill="none" stroke="currentColor" stroke-width="${LETTER_STROKE}" stroke-miterlimit="8">${WORD.map(
-  (letter) => `<path transform="translate(${letter.x} 0)" d="${letter.d}"/>`
+export const WORDMARK_HTML = `<svg class="wordmark" viewBox="0 0 ${WORD_WIDTH} 100" aria-hidden="true"><g transform="${WORD_SLANT}" fill="none" stroke-width="${LETTER_STROKE}" stroke-miterlimit="8">${WORD.map(
+  (letter) => `<path stroke="${letter.color}" transform="translate(${letter.x} 0)" d="${letter.d}"/>`
 ).join("")}</g></svg>`;

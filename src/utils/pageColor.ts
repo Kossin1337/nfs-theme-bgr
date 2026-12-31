@@ -16,8 +16,8 @@ const fromHsl = (hue: number, saturation: number, lightness: number) =>
     return lightness - saturation * Math.min(lightness, 1 - lightness) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
   }) as Rgb;
 
-/** Hue of the shade behind white, silver, grey and black cars: a cool night blue. */
-const NEUTRAL_HUE = 225;
+/** Hue of the shade behind white, silver, grey and black cars: the last warmth of a dead fire. */
+const NEUTRAL_HUE = 20;
 
 /** Dark yellow and orange look like mud: they lean towards ember instead, the way a yellow lamp dims. */
 const dimmed = (hue: number) => (hue < 18 || hue > 100 ? hue : hue < 70 ? 18 + (hue - 18) * 0.35 : 36.2 + (hue - 70) * 2.127);

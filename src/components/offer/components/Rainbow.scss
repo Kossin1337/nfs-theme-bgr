@@ -6,22 +6,14 @@
   --delay: 7.5;
 
   --color-black: #000;
-  --color-white: #ffa200;
-  --color-orange: #e9a023;
-  --color-red: #f79f09;
-  --color-violet: #10c2ee;
-  --color-blue: rgba(4, 234, 250, 0.75);
-  --color-green: rgba(26, 158, 235, 0.87);
-  --color-yellow: rgba(62, 122, 253, 0.9);
-
-  /* default rainbow */
-  // --color-white: #ffa600;
-  // --color-orange: #d49c3d;
-  // --color-red: #d14b3d;
-  // --color-violet: #cf52eb;
-  // --color-blue: #44a3f7;
-  // --color-green: #5acb3c;
-  // --color-yellow: #debf40;
+  // From hot to cold, front to back.
+  --heat-1: #ff8400;
+  --heat-2: #f26a00;
+  --heat-3: #d95200;
+  --heat-4: #b33c00;
+  --heat-5: #862a00;
+  --heat-6: #5a1a00;
+  --heat-7: #340e00;
 }
 
 .wrapper {
@@ -102,26 +94,26 @@
       top: 0;
     }
 
-    &--white {
-      --text-color: var(--color-white);
+    &--1 {
+      --text-color: var(--heat-1);
     }
-    &--orange {
-      --text-color: var(--color-orange);
+    &--2 {
+      --text-color: var(--heat-2);
     }
-    &--red {
-      --text-color: var(--color-red);
+    &--3 {
+      --text-color: var(--heat-3);
     }
-    &--violet {
-      --text-color: var(--color-violet);
+    &--4 {
+      --text-color: var(--heat-4);
     }
-    &--blue {
-      --text-color: var(--color-blue);
+    &--5 {
+      --text-color: var(--heat-5);
     }
-    &--green {
-      --text-color: var(--color-green);
+    &--6 {
+      --text-color: var(--heat-6);
     }
-    &--yellow {
-      --text-color: var(--color-yellow);
+    &--7 {
+      --text-color: var(--heat-7);
     }
   }
 

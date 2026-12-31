@@ -294,7 +294,7 @@ $control-touch: 44px;
         position: relative;
         display: block;
         height: 100%;
-        background-image: linear-gradient(to right, rgba($blue, 0.55), $cyan);
+        background-image: linear-gradient(to right, rgba($ember, 0.55), $orange);
 
         &::after {
           content: "";
@@ -304,7 +304,7 @@ $control-touch: 44px;
           width: 2px;
           height: 9px;
           background-color: #e4f8ff;
-          box-shadow: 0 0 8px 1px $cyan;
+          box-shadow: 0 0 8px 1px $orange;
         }
       }
     }
@@ -340,7 +340,7 @@ $control-touch: 44px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       text-decoration: none;
-      color: $amber-dark;
+      color: $on-orange;
       background-color: $orange;
       transition:
         background-color 0.2s ease,
@@ -349,8 +349,8 @@ $control-touch: 44px;
       @include focus-ring;
 
       @include hover {
-        background-color: #ffbd42;
-        box-shadow: 0 10px 30px -10px rgba(255, 166, 0, 0.75);
+        background-color: #ff9d33;
+        box-shadow: 0 10px 30px -10px rgba($orange, 0.75);
       }
 
       &:active {
@@ -491,12 +491,12 @@ $control-touch: 44px;
       justify-content: center;
       gap: 0.45rem;
       padding: 0 1rem 0 0.8rem;
-      color: $amber-dark;
+      color: $on-orange;
       background-color: $orange;
       box-shadow: none;
 
       @include hover {
-        color: $amber-dark;
+        color: $on-orange;
         background-color: color-mix(in srgb, #{$orange} 86%, white);
       }
 

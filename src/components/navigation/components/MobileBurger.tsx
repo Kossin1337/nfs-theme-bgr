@@ -9,7 +9,7 @@ const MobileBurger = ({ menuActive, handleClick }: MobileBurgerProps) => {
   return (
     <button
       type="button"
-      className={`icon burger-menu ${menuActive ? "open" : "disabled"}`}
+      className={menuActive ? "burger-menu open" : "burger-menu"}
       onClick={handleClick}
       aria-expanded={menuActive}
       aria-controls="site-menu"

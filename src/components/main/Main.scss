@@ -187,12 +187,12 @@
     }
 
     .primary {
-      color: #0b0500;
+      color: $on-orange;
       background-color: $orange;
 
       @include hover {
-        background-color: #ffbd42;
-        box-shadow: 0 10px 30px -10px rgba(255, 166, 0, 0.75);
+        background-color: #ff9d33;
+        box-shadow: 0 10px 30px -10px rgba($orange, 0.75);
       }
     }
 

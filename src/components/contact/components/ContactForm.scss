@@ -23,7 +23,7 @@
     font-weight: 700;
 
     border-bottom: 2px solid rgba(20, 20, 20, 1);
-    color: rgba(0, 204, 255, 0.75);
+    color: rgba($amber, 0.85);
     background-color: color-mix(in srgb, #{$bg}, #fff 6%);
 
     font-family: $font-body;
@@ -35,8 +35,8 @@
 
   input:focus,
   textarea:focus {
-    color: rgba(0, 204, 255, 1);
-    border-bottom: 2px solid #10c2ee !important;
+    color: $amber;
+    border-bottom: 2px solid $orange !important;
   }
 
   textarea {
@@ -85,7 +85,7 @@
 
     @include hover {
       background-color: color-mix(in srgb, #{$bg}, #fff 13%);
-      color: #00ccff;
+      color: $amber;
     }
   }
 }
@@ -147,7 +147,7 @@
 }
 
 .form-error {
-  color: #ff8a7a;
+  color: #ff6464;
 }
 
 .form-success {

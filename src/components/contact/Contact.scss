@@ -16,7 +16,7 @@
     // One line from tablets up (6rem as designed from 1400px), two balanced lines on phones.
     font-size: clamp(2.6rem, 6.8vw, 6rem);
     line-height: 1.1;
-    color: #00ccff;
+    color: $amber;
     text-align: center;
     text-wrap: balance;
     pointer-events: none;
@@ -37,7 +37,7 @@
     font-weight: normal;
     text-align: center;
     font-size: 3rem;
-    background-image: linear-gradient(to right, #0893e4, #10c2ee);
+    background-image: linear-gradient(to right, $ember, $amber);
     -webkit-text-fill-color: transparent;
     -webkit-background-clip: text;
     background-clip: text;

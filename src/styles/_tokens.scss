@@ -4,9 +4,12 @@ $glow: var(--glow);
 $rule: color-mix(in srgb, var(--glow) 60%, transparent);
 $text: #fefefe;
 $text-soft: #ddd;
-$blue: #0893e4;
-$cyan: #10c2ee;
-$orange: #ffa600;
+// One colour in three heats. Orange marks what can be pressed and what is on; the other two make it glow.
+$ember: #ff5a00;
+$orange: #ff8400;
+$amber: #ffb03b;
+// Words on an orange button.
+$on-orange: #0b0400;
 $nav-height: 80px;
 
 // Swap this one line to change the display face site-wide. See README, "Fonts".
@@ -52,7 +55,7 @@ $italic-overhang: 0.15em;
   -webkit-text-fill-color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
-  background-image: linear-gradient(to right, $blue, $cyan);
+  background-image: linear-gradient(to right, $ember, $amber);
 }
 
 // Light in the middle of a section; its edges stay the plain page colour, so sections run into each other.

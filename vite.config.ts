@@ -23,7 +23,7 @@ const loadingScreen = (): Plugin => ({
         .replace("/*PAGE_COLORS*/", `:root{--page:${toHex(page)};--glow:${toHex(glow)}}`)
         .replace("/*LOADER_CSS*/", () => ["loader/Loader", "logo/Emblem"].map((file) => compile(`src/components/${file}.scss`, { style: "compressed" }).css).join(""))
         .replace("<!--LOADER_HTML-->", () => DRIFT_HTML.replaceAll("\n", ""))
-        .replace("<!--LOGO_EMBLEM-->", () => emblemHtml("splash-tyre").replaceAll("\n", ""))
+        .replace("<!--LOGO_EMBLEM-->", () => emblemHtml("splash-wheel").replaceAll("\n", ""))
         .replace("<!--LOGO_NAME-->", () => WORDMARK_HTML),
   },
 });

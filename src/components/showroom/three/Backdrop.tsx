@@ -33,8 +33,7 @@ const wallMaterial = () =>
     allowOverride: false,
     blending: AdditiveBlending,
     uniforms: {
-      uBlue: { value: new Color("#0893e4") },
-      uOrange: { value: new Color("#ffa600") },
+      uEmber: { value: new Color("#ff5a00") },
       uGlow: { value: new Color() },
       uInk: { value: new Color() },
       uLight: { value: 1 },
@@ -51,7 +50,7 @@ const wallMaterial = () =>
         gl_Position = vClip = projectionMatrix * viewMatrix * world;
       }`,
     fragmentShader: `varying vec3 vWorld; varying vec4 vClip;
-      uniform vec3 uBlue; uniform vec3 uOrange; uniform vec3 uGlow; uniform vec3 uInk;
+      uniform vec3 uEmber; uniform vec3 uGlow; uniform vec3 uInk;
       uniform float uLight; uniform vec2 uBehind; uniform sampler2D tLetters; uniform vec4 uWord;
       const float WALL = ${WALL.toFixed(2)};
       ${EDGE}
@@ -64,8 +63,8 @@ const wallMaterial = () =>
         // Up the wall the glow thins out; on the floor in front of it lies a short sheen of the same light.
         float rise = wall ? (0.55 * exp(-y / 0.32) + 0.45 * exp(-y / 1.7)) * (1.0 - smoothstep(4.0, ${HEIGHT.toFixed(1)}, y)) : 0.5 * exp(-(WALL - reach) / 0.55);
         float spot = mix(0.22, 1.0, smoothstep(0.4, 0.96, facing));
-        // The shade of the page, with a touch of blue on the side of the blue tube, orange on the other, like the reflections on the car.
-        vec3 c = (uGlow * 2.0 + uBlue * 0.03 * smoothstep(-0.2, 1.0, -dir.x) + uOrange * 0.016 * smoothstep(-0.2, 1.0, dir.x)) * rise * spot;
+        // The shade of the page, warmed by the neon ring, more so on the side of the orange tube.
+        vec3 c = (uGlow * 2.0 + uEmber * (0.008 + 0.014 * smoothstep(-0.2, 1.0, dir.x))) * rise * spot;
 
         float along = WALL * atan(uBehind.x * dir.y - uBehind.y * dir.x, facing);
         vec2 at = vec2(along * uWord.y, (y - uWord.x) * uWord.z) + 0.5;

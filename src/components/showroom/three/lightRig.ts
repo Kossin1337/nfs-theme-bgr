@@ -1,8 +1,9 @@
 import { BackSide, Color, DoubleSide, Mesh, PlaneGeometry, RingGeometry, Scene, ShaderMaterial, SphereGeometry } from "three";
 
 /** Site neon, as light. */
-const BLUE = "#0a8cf0";
-const ORANGE = "#ff8a00";
+const ORANGE = "#ff7a00";
+/** Its counterpart: without one cool edge, an orange car would drown in orange light. */
+const ICE = "#bcd2ff";
 
 const VERTEX = "varying vec2 vUv; varying vec3 vDir; void main(){ vUv = uv * 2.0 - 1.0; vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 
@@ -29,8 +30,8 @@ export const EYE: [number, number, number] = [0, 0.85, 0];
 const SOFTBOXES: Softbox[] = [
   // The big overhead bank: bonnet, roof and screen gradients.
   { at: [0, 7, 0.4], size: [8, 16], color: "#f3f7ff", power: 4.4, feather: [0.7, 0.45] },
-  // Neon tubes in the rear corners: thin coloured rim lights, blue on one flank, orange on the other.
-  { at: [-7.5, 2.6, -8], size: [0.5, 4.4], aim: [0, 2.6, 0], color: BLUE, power: 9, feather: [0.9, 0.3] },
+  // Neon tubes in the rear corners: thin coloured rim lights, ice white on one flank, orange on the other.
+  { at: [-7.5, 2.6, -8], size: [0.5, 4.4], aim: [0, 2.6, 0], color: ICE, power: 5, feather: [0.9, 0.3] },
   { at: [7.5, 2.6, -8], size: [0.5, 4.4], aim: [0, 2.6, 0], color: ORANGE, power: 8, feather: [0.9, 0.3] },
 ];
 
@@ -99,8 +100,8 @@ export const buildLightRig = () => {
     scene.add(mesh);
   }
 
-  // The turntable's neon ring, so sills and bumpers pick up its blue line.
-  const ring = new Mesh(new RingGeometry(3.3, 3.6, 96), softboxMaterial({ at: [0, 0, 0], size: [1, 1], color: BLUE, power: 2.5, feather: [0, 0] }));
+  // The turntable's neon ring, so sills and bumpers pick up its line.
+  const ring = new Mesh(new RingGeometry(3.3, 3.6, 96), softboxMaterial({ at: [0, 0, 0], size: [1, 1], color: ORANGE, power: 2.5, feather: [0, 0] }));
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.01;
   scene.add(ring);
