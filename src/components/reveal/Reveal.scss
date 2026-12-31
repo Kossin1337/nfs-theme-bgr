@@ -1,0 +1,34 @@
+@use "../../styles/tokens" as *;
+
+// The heading itself stays put, so it can be seen to come into view while its words are still covered.
+.title-line {
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: center;
+  text-wrap: balance;
+
+  > span {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    // The gradient that fills the letters ends with this box, and they lean well past their own.
+    padding-inline: 0.3em;
+    box-sizing: border-box;
+    clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%);
+  }
+
+  &.seen > span {
+    clip-path: none;
+    animation: title-wipe 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s backwards;
+  }
+}
+
+@keyframes title-wipe {
+  from {
+    clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 112% 0, 100% 100%, -12% 100%);
+  }
+}

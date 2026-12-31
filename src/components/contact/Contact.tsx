@@ -1,3 +1,4 @@
+import { Title } from "../reveal/Reveal";
 import ContactForm from "./components/ContactForm";
 
 import "./Contact.scss";
@@ -9,7 +10,9 @@ const Contact = () => {
         Accelerate your life
       </span>
       <div className="contact-body">
-        <h1 className="title">Contact Us</h1>
+        <Title as="h1" className="title">
+          Contact Us
+        </Title>
         <ContactForm />
       </div>
     </section>

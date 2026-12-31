@@ -1,25 +1,17 @@
-import { motion } from "motion/react";
-
-import { fadeIn } from "../../../utils/motion";
+import { Seen } from "../../reveal/Reveal";
 
 import "./Rainbow.scss";
 
 const LAYERS = ["white", "orange", "red", "violet", "blue", "green", "yellow"];
 
 const Line = ({ text, from }: { text: string; from: "left" | "right" }) => (
-  <motion.ul
-    className="c-rainbow"
-    initial="hidden"
-    whileInView="visible"
-    variants={fadeIn(from, "tween", 0.2, 1)}
-    viewport={{ once: true, amount: 0.25 }}
-  >
+  <Seen as="ul" className={`c-rainbow from-${from}`} amount={0.25}>
     {LAYERS.map((layer, index) => (
       <li className={`c-rainbow__layer c-rainbow__layer--${layer}`} aria-hidden={index > 0} key={layer}>
         {text}
       </li>
     ))}
-  </motion.ul>
+  </Seen>
 );
 
 const Rainbow = ({ textOne, textTwo }: { textOne: string; textTwo: string }) => {

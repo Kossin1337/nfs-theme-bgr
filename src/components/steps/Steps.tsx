@@ -1,6 +1,6 @@
-import { motion } from "motion/react";
+import type { CSSProperties } from "react";
 
-import { fadeIn } from "../../utils/motion";
+import { Seen, Title } from "../reveal/Reveal";
 
 import "./Steps.scss";
 
@@ -14,22 +14,16 @@ const STEPS = [
 const Steps = () => {
   return (
     <section className="steps" id="how-it-works">
-      <h2 className="steps-title">Ready, set, go</h2>
+      <Title className="steps-title">Ready, set, go</Title>
       <ol>
         {STEPS.map(({ title, text }, index) => (
-          <motion.li
-            key={title}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.4 }}
-            variants={fadeIn("up", "tween", index * 0.12, 0.5)}
-          >
+          <Seen as="li" key={title} style={{ "--i": index } as CSSProperties}>
             <span className="number" aria-hidden="true">
               {index + 1}
             </span>
             <h3>{title}</h3>
             <p>{text}</p>
-          </motion.li>
+          </Seen>
         ))}
       </ol>
     </section>

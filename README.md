@@ -45,6 +45,8 @@ The page background is black with a hint of the car's paint: `src/utils/pageColo
 
 The first screen (`src/components/main`) lights one car after the other. `npm run hero` makes its photos from the originals in `design-assets`: it keeps the light on the car, sinks the rest into black, and notes where the lamps are (`photos.json`). Quotes and photos are paired in `slides.ts`; `index.html` preloads the first photo by file name.
 
+The logo (`src/components/logo/shapes.ts`) is drawn for this site and uses no font: a tyre is the O, a rev counter in it the G. The menu, the loading screen, the neon sign and the icons all come from that one file; `npm run icons` redraws the icons after a change. Sections come to life through `src/components/reveal`: it only adds the class `seen`, each section's own styles do the rest.
+
 The loading screen (a drifting car, `src/components/loader`) is built into `index.html` by `vite.config.ts`, so it shows before any script has arrived.
 
 ## Fonts

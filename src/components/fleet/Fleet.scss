@@ -11,7 +11,6 @@
   border-top: 2px solid $rule;
 
   .fleet-title {
-    padding: 0 $italic-overhang;
     font-size: $heading-fluid;
     font-weight: normal;
     text-align: center;
@@ -71,18 +70,29 @@
     border-radius: 10px;
     background: linear-gradient(to bottom, rgba(16, 194, 238, 0.09), rgba(20, 20, 20, 0.55) 60%);
     transition: background-color 0.2s ease;
+    // The box is the car's bay: it is hidden until it drives in.
+    overflow: hidden;
 
     img {
       width: 100%;
       height: auto;
-      transition: transform 0.35s ease;
+      transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .car-picture {
+      opacity: 0;
+    }
+
+    &.seen .car-picture {
+      opacity: 1;
+      animation: park 0.85s cubic-bezier(0.12, 0.75, 0.25, 1) calc(var(--bay, 0) * 0.1s) backwards;
     }
 
     @include hover {
       background-color: rgba(16, 194, 238, 0.06);
 
       img {
-        transform: scale(1.05);
+        transform: translate(-3%, 1%) scale(1.06);
       }
     }
 
@@ -180,10 +190,45 @@
   }
 }
 
+// Around the corner and onto its spot; the nose dips as it brakes.
+@keyframes park {
+  from {
+    opacity: 0;
+    translate: 75% -6%;
+    scale: 0.86;
+  }
+  30% {
+    opacity: 1;
+  }
+  82% {
+    translate: -1.5% 0;
+    rotate: -0.7deg;
+  }
+}
+
+// Neighbours arrive one after the other.
+@include up($desktop-sm + 1) {
+  .fleet .card {
+    @for $i from 2 through 3 {
+      &:nth-child(3n + #{$i}) {
+        --bay: #{$i - 1};
+      }
+    }
+  }
+}
+
 // Column counts below are mirrored by usePageSize in Fleet.tsx.
 @include up($desktop-lg) {
   .fleet .cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fleet .card {
+    @for $i from 1 through 4 {
+      &:nth-child(4n + #{$i}) {
+        --bay: #{$i - 1};
+      }
+    }
   }
 }
 
@@ -193,6 +238,10 @@
 
     .cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card:nth-child(even) {
+      --bay: 1;
     }
   }
 }
@@ -205,6 +254,10 @@
     .cards {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
+    }
+
+    .card:nth-child(even) {
+      --bay: 0;
     }
   }
 }

@@ -23,13 +23,19 @@
     -webkit-text-fill-color: transparent;
     -webkit-background-clip: text;
     background-clip: text;
-    padding: 0 2rem;
+    margin-bottom: 0.2em;
   }
 
   .secondary-text {
     // 26px on phones, 36px on tablets, 48px from 1230px up.
     font-size: clamp(1.6rem, 1rem + 2.6vw, 3rem);
     text-align: center;
+    opacity: 0.15;
+    transition: opacity 0.7s ease 0.2s;
+
+    &.seen {
+      opacity: 1;
+    }
 
     // Two separate statements, not one paragraph.
     & + .secondary-text {
@@ -49,9 +55,5 @@
   .about {
     min-height: 0;
     padding-top: 6rem;
-
-    .special-text {
-      padding: 0 0.5rem;
-    }
   }
 }

@@ -1,3 +1,5 @@
+import NeonSign from "../logo/NeonSign";
+import { Seen } from "../reveal/Reveal";
 import Rainbow from "./components/Rainbow";
 
 import "./Offer.scss";
@@ -10,42 +12,45 @@ const Offer = () => {
         textTwo={"WE GOT WHAT YOU NEED"}
       />
       <div className="offer">
-        <h2 className="special-text">OG GARAGE</h2>
+        <h2>
+          <span className="visually-hidden">What OG Garage offers</span>
+          <NeonSign />
+        </h2>
         <div className="offer-box">
-          <p className="offer-text">
+          <Seen as="p" className="offer-text" amount={0.9}>
             <span className="sub-text">
               We acquire masterpieces from all kinds of cars,
             </span>{" "}
             from
             <span className="sub-text"> classics</span> to the latest
             <span className="sub-text"> hypercars</span>
-          </p>
+          </Seen>
         </div>
 
-        <p className="offer-text">
+        <Seen as="p" className="offer-text" amount={0.9}>
           <span className="sub-text">For you,</span> we will find a car that is{" "}
           <span className="sub-text">not available in Automotive Services</span>
-        </p>
-        <p className="offer-text">
+        </Seen>
+        <Seen as="p" className="offer-text" amount={0.9}>
           We offer{" "}
           <span className="sub-text">
             vehicles fully ready for registration
           </span>
           , after all required fees
-        </p>
-        <p className="offer-text">
+        </Seen>
+        <Seen as="p" className="offer-text" amount={0.9}>
           In addition, we are able to{" "}
           <span className="sub-text">
             {" "}
             deliver the car to the door of your home
           </span>
-        </p>
+        </Seen>
 
-        <p className="offer-text">
+        <Seen as="p" className="offer-text" amount={0.9}>
           <span className="sub-text">
             Leave the price negotiation and leasing terms to us
           </span>
-        </p>
+        </Seen>
       </div>
     </section>
   );

@@ -33,14 +33,11 @@
     align-items: center;
     gap: 2rem;
 
-    .special-text {
-      top: 0;
-      font-weight: normal;
-      text-align: center;
-      // 52px on phones, 80px on tablets, 120px from 1200px up.
-      font-size: clamp(3.25rem, 0.5rem + 9.4vw, 7.5rem);
-      opacity: 0.25;
-      color: #ffa600;
+    h2 {
+      width: 100%;
+      display: grid;
+      justify-items: center;
+      margin-bottom: 0.5rem;
     }
 
     .sub-text {
@@ -52,6 +49,13 @@
       font-size: 1.5rem;
       color: #ddd;
       font-family: $font-body;
+      // Each line lights up as it is read.
+      opacity: 0.22;
+      transition: opacity 0.6s ease 0.1s;
+
+      &.seen {
+        opacity: 1;
+      }
     }
   }
 }
@@ -80,13 +84,14 @@
 @include down($phone) {
   .offer-wrapper {
     min-height: 0;
+    padding-top: calc(11.5rem + 6vw);
 
     .offer .offer-text {
       font-size: 1rem;
     }
 
     .c-rainbow__layer {
-      font-size: 6.2vw;
+      font-size: 5.8vw;
       white-space: nowrap;
     }
   }

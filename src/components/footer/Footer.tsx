@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -6,7 +5,8 @@ import Facebook from "../../assets/icons/Facebook";
 import Instagram from "../../assets/icons/Instagram";
 import TikTok from "../../assets/icons/TikTok";
 import { SOCIAL_LINKS } from "../../data/site";
-import { footerVariants } from "../../utils/motion";
+import Logo from "../logo/Logo";
+import { Seen } from "../reveal/Reveal";
 
 import "./Footer.scss";
 
@@ -18,16 +18,10 @@ const SOCIALS: { id: keyof typeof SOCIAL_LINKS; label: string; icon: ReactNode }
 
 const Footer = () => {
   return (
-    // The wrapper stays put so the in-view check doesn't chase the animated element.
-    <motion.footer
-      className="footer-wrapper"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-    >
-      <motion.div className="footer" variants={footerVariants}>
-        <Link className="title" to="/">
-          OG GARAGE
+    <Seen as="footer" className="footer-wrapper" amount={0.2}>
+      <div className="footer">
+        <Link className="title" to="/" aria-label="OG Garage, back to the start">
+          <Logo />
         </Link>
         <div className="icons">
           {SOCIALS.map(({ id, label, icon }) =>
@@ -43,13 +37,13 @@ const Footer = () => {
             )
           )}
         </div>
-      </motion.div>
+      </div>
       <p className="legal">
         OG Garage is an independent rental company, not affiliated with or endorsed by any car manufacturer. Brand
         names and marks belong to their owners and only identify the vehicles. 3D models by
         independent artists, used under open licences: <Link to="/credits">credits</Link>.
       </p>
-    </motion.footer>
+    </Seen>
   );
 };
 

@@ -2,7 +2,7 @@
 
 .navigation {
   position: fixed;
-  top: 0%;
+  top: 0;
   z-index: 999;
   width: 100%;
   box-sizing: border-box;
@@ -20,38 +20,16 @@
   }
 
   .logo {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    -webkit-text-fill-color: transparent;
-    -webkit-background-clip: text;
-    background-clip: text;
-    background-image: linear-gradient(to right, #0893e4, #10c2ee);
-    transition: all 0.1s ease;
+    font-size: 3.1rem;
 
-    @include hover {
-      background-image: linear-gradient(to right, #06a2fc, #07cdff);
-    }
-
-    a {
-      // Tall enough for a finger; the bar's height hides the extra room.
-      padding: 0.4rem 0;
-      font-size: 2rem;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    span {
-      font-weight: 500;
-      font-size: 2rem;
-      padding-right: 0.5rem;
+    .wordmark {
+      // The emblem lands first, then the name is uncovered next to it.
+      animation: nav-name 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s backwards;
     }
   }
 
-  .mobile-wrapper {
-    .icon {
-      display: none;
-    }
+  .burger-menu {
+    display: none;
   }
 
   .menu {
@@ -59,61 +37,72 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
+  }
 
-    .special {
-      .active {
-        .contact-button {
-          background: linear-gradient(
-            to right,
-            rgba(255, 162, 0, 0.1),
-            rgba(16, 194, 238, 0.1)
-          );
-          animation: animate 10s linear reverse infinite;
-          transition: all 0.25s ease;
+  .menu-item {
+    font-size: 1.25rem;
 
-          border-left: 2px solid rgb(80, 40, 0);
-        }
-      }
+    a {
+      display: block;
+      padding: 0.8rem 0.35rem;
+      text-decoration: none;
+      white-space: nowrap;
+      color: $text;
+      transition: color 0.2s ease;
     }
 
-    .menu-item {
-      cursor: pointer;
-      font-size: 1.25rem;
+    span {
+      position: relative;
+      display: inline-block;
 
-      @include hover {
-        a {
-          -webkit-text-fill-color: transparent;
-          -webkit-background-clip: text;
-          background-clip: text;
-          background-image: linear-gradient(to right, #0893e4, #10c2ee);
-        }
-      }
-
-      a {
-        display: block;
-        padding: 0.8rem 0.35rem;
-        text-decoration: none;
-        white-space: nowrap;
-        color: #fefefe;
-      }
-
-      .active {
-        color: #1698e4;
+      // The same leaning bar that counts the slides on the first screen.
+      &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0.1em -0.45em 0;
+        height: 3px;
+        background-color: $cyan;
+        transform: skewX(-24deg) scaleX(0);
+        transform-origin: 100% 50%;
+        transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
       }
     }
 
     .active {
-      color: #1698e4;
+      color: $cyan;
+    }
+
+    .active span::after {
+      transform: skewX(-24deg);
+      transform-origin: 0 50%;
+    }
+
+    a {
+      @include hover {
+        span::after {
+          transform: skewX(-24deg);
+          transform-origin: 0 50%;
+        }
+      }
     }
   }
 }
 
-@keyframes animate {
-  0% {
-    background-position-x: 0;
+// The emblem in the bar is the one from the loading screen: it shows up when that one has landed on it.
+#splash ~ #root .navigation .emblem {
+  opacity: 0;
+}
+
+#splash:not(.leaving) ~ #root .navigation .wordmark {
+  animation-play-state: paused;
+}
+
+@keyframes nav-name {
+  from {
+    clip-path: polygon(0 0, 0 0, -8% 100%, -8% 100%);
   }
-  100% {
-    background-position-x: 1500px;
+  to {
+    clip-path: polygon(0 0, 108% 0, 100% 100%, -8% 100%);
   }
 }
 
@@ -125,88 +114,101 @@
 }
 
 @include down($nav-break) {
-  .mobile-wrapper {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: none;
-
-    .logo-text {
-      font-size: 2rem !important;
+  .navigation {
+    .mobile-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .burger-menu {
-      display: inline-block !important;
+      display: inline-block;
     }
-  }
 
-  .navigation {
-    flex-direction: column;
-    justify-content: center;
-
+    // Rolls down and up like the garage's door.
     .menu {
       position: absolute;
-      top: 60px;
-      height: calc(100vh - 60px);
-      height: calc(100dvh - 60px);
-      padding-bottom: 20px;
-      box-sizing: border-box;
-      width: 100%;
-
-      display: grid !important;
-      grid-auto-rows: 1fr;
-
+      top: $nav-height;
+      left: 0;
       z-index: 1001;
-      background-color: $bg;
+      width: 100%;
+      height: calc(100vh - #{$nav-height});
+      height: calc(100dvh - #{$nav-height});
+      padding: 0 6% 20px;
+      box-sizing: border-box;
+      display: grid;
+      grid-auto-rows: 1fr;
       gap: 0;
+      background-color: $bg;
+      visibility: hidden;
+      clip-path: inset(0 0 100%);
+      transition:
+        clip-path 0.35s cubic-bezier(0.5, 0, 0.8, 0.4),
+        visibility 0s 0.35s;
 
-      .menu-item {
+      &.open {
+        visibility: visible;
+        clip-path: inset(0);
+        transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+    }
+
+    // The bar is part of the open menu: nothing of the page shows behind it.
+    &:has(.open) {
+      background-color: $bg;
+    }
+
+    .menu-item {
+      display: grid;
+      font-size: 3rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      transform: translateX(-2.5rem);
+
+      // The whole row is the link, not just the word in it.
+      a {
         box-sizing: border-box;
-        font-size: 3rem;
-        width: 100%;
-        height: 100%;
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        padding: 0.5rem 0;
 
-        // The whole row is the link, not just the word in its middle.
-        a {
-          width: 100%;
-          height: 100%;
-          display: grid;
-          place-content: center;
-          padding: 1rem;
-          color: #ccc;
-        }
-
-        @include hover {
-          background-image: linear-gradient(
-            to right,
-            rgba(17, 0, 255, 0.175),
-            rgba(8, 185, 255, 0.175)
-          );
-        }
-
-        a:focus-visible {
+        &:focus-visible {
           outline-offset: -6px;
         }
       }
+
+      span::after {
+        bottom: -0.2em;
+        height: 4px;
+      }
+    }
+
+    .open .menu-item {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.3s ease calc(0.12s + var(--i) * 0.05s),
+        transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.12s + var(--i) * 0.05s);
     }
   }
 }
 
 @include down($phone) {
-  .navigation {
-    .menu .menu-item {
-      font-size: 2.25rem;
-    }
+  .navigation .menu-item {
+    font-size: 2.25rem;
+  }
+}
+
+@include down($phone-sm) {
+  .navigation .logo {
+    font-size: 2.45rem;
   }
 }
 
 @include short-landscape {
-  .navigation .menu .menu-item {
+  .navigation .menu-item {
     font-size: 1.5rem;
-
-    a {
-      padding: 0 1rem;
-    }
   }
 }

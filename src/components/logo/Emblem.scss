@@ -1,0 +1,99 @@
+// How the emblem moves. Also compiled into index.html (vite.config.ts), so it uses nothing but its own rules.
+
+.emblem {
+  display: block;
+  overflow: visible;
+}
+
+.emblem-tyre,
+.emblem-needle {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.wordmark {
+  display: block;
+}
+
+// The loading screen: the car drifts around the emblem while its engine is being revved. Once loaded,
+// utils/splash.ts sends the emblem to its place in the menu bar; the tyre arrives there standing straight.
+#splash {
+  .emblem {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--size) * 0.31);
+    height: calc(var(--size) * 0.31);
+    margin: calc(var(--size) * -0.155);
+  }
+
+  .emblem-tyre {
+    animation: emblem-roll 6s linear infinite;
+  }
+
+  .emblem-needle {
+    animation: emblem-blip 1.5s ease-in-out infinite;
+  }
+
+  .wordmark {
+    width: min(13rem, 60%);
+    margin: 0 auto;
+  }
+
+  &.leaving .emblem-tyre {
+    animation: emblem-roll 0.62s cubic-bezier(0.3, 0.5, 0.4, 1) both;
+  }
+
+  &.leaving .emblem-needle {
+    animation: emblem-rev 0.62s ease-out both;
+  }
+}
+
+@keyframes emblem-roll {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Two quick stabs at the throttle.
+@keyframes emblem-blip {
+  0%,
+  100% {
+    transform: rotate(-205deg);
+  }
+  22% {
+    transform: rotate(-70deg);
+  }
+  42% {
+    transform: rotate(-170deg);
+  }
+  66% {
+    transform: rotate(-20deg);
+  }
+}
+
+// From idle up to the bar of the G, with a gear change on the way.
+@keyframes emblem-rev {
+  0% {
+    transform: rotate(-215deg);
+  }
+  40% {
+    transform: rotate(-40deg);
+  }
+  56% {
+    transform: rotate(-105deg);
+  }
+  84% {
+    transform: rotate(7deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem *,
+  #splash .emblem * {
+    animation: none !important;
+  }
+}

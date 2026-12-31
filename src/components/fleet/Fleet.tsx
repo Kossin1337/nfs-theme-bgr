@@ -7,6 +7,7 @@ import { hasModel } from "../../data/models";
 import { displayText } from "../../utils/displayText";
 import { priceLabel } from "../../utils/price";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { Seen, Title } from "../reveal/Reveal";
 import CarPicture from "../carPicture/CarPicture";
 import DriveIcon from "../showroom/components/DriveIcon";
 
@@ -39,7 +40,7 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
 
   return (
     <section className="fleet" id="fleet">
-      <h2 className="fleet-title">The Fleet</h2>
+      <Title className="fleet-title">The Fleet</Title>
       <div className="filters" role="group" aria-label="Filter by type">
         {[null, ...CATEGORIES].map((option) => (
           <button
@@ -55,7 +56,8 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
       </div>
       <ul className="cards">
         {shown.map((car) => (
-          <li className="card" key={car.id}>
+          // Named after the filter too, so every new selection drives in again.
+          <Seen as="li" className="card" key={`${category}-${car.id}`} amount={0.25}>
             <CarPicture car={car} />
             <span className="card-brand">{brandName(car.brand)}</span>
             <h3>{displayText(car.name)}</h3>
@@ -76,7 +78,7 @@ const Fleet = ({ onView }: { onView: (car: Car) => void }) => {
                 Request
               </Link>
             </div>
-          </li>
+          </Seen>
         ))}
       </ul>
       {shown.length < cars.length && (

@@ -28,7 +28,37 @@
     font-size: 6rem;
     line-height: 1;
     color: $orange;
-    opacity: 0.25;
+    opacity: 0.14;
+  }
+
+  // The lights of the start: one after the other, and the last one is go.
+  li {
+    --at: calc(0.35s + var(--i) * 0.38s);
+
+    h3,
+    p {
+      opacity: 0.3;
+      transition: opacity 0.5s ease var(--at);
+    }
+
+    &:last-child {
+      .number,
+      h3 {
+        color: $cyan;
+      }
+    }
+
+    &.seen {
+      h3,
+      p {
+        opacity: 1;
+      }
+
+      .number {
+        opacity: 0.45;
+        animation: start-light 1.1s ease-out var(--at) backwards;
+      }
+    }
   }
 
   h3 {
@@ -43,6 +73,20 @@
     font-size: 0.95rem;
     line-height: 1.7;
     color: $text-soft;
+  }
+}
+
+@keyframes start-light {
+  0% {
+    opacity: 0.14;
+  }
+  12% {
+    opacity: 1;
+    text-shadow: 0 0 0.35em currentColor;
+  }
+  100% {
+    opacity: 0.45;
+    text-shadow: 0 0 0.35em transparent;
   }
 }
 
@@ -71,6 +115,11 @@
     ol {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
+    }
+
+    // Below each other they come into view one by one anyway.
+    li {
+      --at: 0.1s;
     }
   }
 }

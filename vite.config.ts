@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 import { DRIFT_HTML } from "./src/components/loader/markup.ts";
+import { emblemHtml, WORDMARK_HTML } from "./src/components/logo/shapes.ts";
 import { SHOWROOM } from "./src/data/fleet.ts";
 import { shadesOf, toHex } from "./src/utils/pageColor.ts";
 
@@ -20,8 +21,10 @@ const loadingScreen = (): Plugin => ({
       html
         .replace("%PAGE_COLOR%", toHex(page))
         .replace("/*PAGE_COLORS*/", `:root{--page:${toHex(page)};--glow:${toHex(glow)}}`)
-        .replace("/*LOADER_CSS*/", () => compile("src/components/loader/Loader.scss", { style: "compressed" }).css)
-        .replace("<!--LOADER_HTML-->", () => DRIFT_HTML.replaceAll("\n", "")),
+        .replace("/*LOADER_CSS*/", () => ["loader/Loader", "logo/Emblem"].map((file) => compile(`src/components/${file}.scss`, { style: "compressed" }).css).join(""))
+        .replace("<!--LOADER_HTML-->", () => DRIFT_HTML.replaceAll("\n", ""))
+        .replace("<!--LOGO_EMBLEM-->", () => emblemHtml("splash-tyre").replaceAll("\n", ""))
+        .replace("<!--LOGO_NAME-->", () => WORDMARK_HTML),
   },
 });
 

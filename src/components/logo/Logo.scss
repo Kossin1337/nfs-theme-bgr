@@ -1,0 +1,35 @@
+@use "../../styles/tokens" as *;
+@use "./Emblem";
+
+// Sized by its font-size: the emblem is one em high.
+.og-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24em;
+  line-height: 0;
+  color: $text;
+
+  .emblem {
+    width: 1em;
+    height: 1em;
+  }
+
+  .wordmark {
+    height: 0.47em;
+    width: auto;
+  }
+}
+
+a {
+  @include hover {
+    .og-logo {
+      .emblem-tyre {
+        animation: emblem-roll 0.9s cubic-bezier(0.2, 0.6, 0.2, 1);
+      }
+
+      .emblem-needle {
+        animation: emblem-rev 0.9s ease-out;
+      }
+    }
+  }
+}
