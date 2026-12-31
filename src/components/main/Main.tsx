@@ -1,42 +1,37 @@
-import { AnimatePresence, motion, type PanInfo, useReducedMotion, type Variants } from "motion/react";
-import { type FocusEvent, useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, type PanInfo, useReducedMotion } from "motion/react";
+import { type CSSProperties, type FocusEvent, Fragment, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import ImageScroll from "./components/ImageScroll";
-import ImagesBar from "./components/ImagesBar";
-import { type Slide, SLIDES } from "./slides";
+import HeroControls from "./HeroControls";
+import { type Kind, SIZES, type Slide, SLIDES } from "./slides";
 
 import "./Main.scss";
 
-const AUTOPLAY_MS = 5000;
-const SWIPE_PX = 60;
+const SWIPE_PX = 50;
+/** The next photo is fetched once the first load is out of the way, well before its turn. */
+const WARM_UP_MS = 2500;
 
-const slideVariants: Variants = {
-  enter: (direction: number) => ({ x: direction > 0 ? "100%" : "-100%" }),
-  center: { x: 0 },
-  exit: (direction: number) => ({ x: direction > 0 ? "-100%" : "100%" }),
-};
-
-interface PictureProps {
+interface PhotoProps {
   slide: Slide;
-  portrait: boolean;
-  /** The first slide is the largest thing on screen when the site opens. */
+  kind: Kind;
+  /** The first photo is the largest thing on screen when the site opens. */
   urgent?: boolean;
   /** Fetch only, so the next slide doesn't arrive blank. */
   warmUp?: boolean;
   onLoad?: () => void;
 }
 
-const Picture = ({ slide, portrait, urgent, warmUp, onLoad }: PictureProps) => {
-  const kind = portrait ? "phone" : "desktop";
+const Photo = ({ slide, kind, urgent, warmUp, onLoad }: PhotoProps) => {
+  const { avif, webp, fallback } = slide[kind];
   return (
     <picture hidden={warmUp}>
-      <source type="image/avif" srcSet={slide[kind].avif} sizes="100vw" />
+      <source type="image/avif" srcSet={avif} sizes={SIZES[kind]} />
       <img
-        srcSet={slide[kind].webp}
-        src={slide.fallback}
-        sizes="100vw"
-        alt={warmUp ? "" : slide.alt[kind]}
+        srcSet={webp}
+        src={fallback}
+        sizes={SIZES[kind]}
+        alt={warmUp ? "" : slide.alt}
         fetchPriority={urgent ? "high" : "auto"}
         draggable={false}
         onLoad={onLoad}
@@ -45,22 +40,23 @@ const Picture = ({ slide, portrait, urgent, warmUp, onLoad }: PictureProps) => {
   );
 };
 
+/**
+ * The first screen: a dark garage in which one car after the other is lit. Each comes on the way a car
+ * does when someone turns the key: the lamps flicker, then the light is there (Main.scss, "ignition").
+ */
 const Main = () => {
-  const [[index, direction], setSlide] = useState([0, 1]);
+  const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(-1);
   const [warm, setWarm] = useState(-1);
+  const [playing, setPlaying] = useState(true);
   const [offscreen, setOffscreen] = useState(false);
   const [keyboardInside, setKeyboardInside] = useState(false);
   const section = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
-  // Tall screens get the upright photos, wide ones (landscape phones too) the wide photos.
-  const portrait = useMediaQuery("(orientation: portrait)");
+  // Tall screens get the photo above the words, wide ones (landscape phones too) beside them.
+  const kind: Kind = useMediaQuery("(orientation: portrait)") ? "phone" : "desktop";
 
-  const step = useCallback(
-    (by: number) => setSlide(([current]) => [(current + by + SLIDES.length) % SLIDES.length, by]),
-    []
-  );
-  const goTo = (next: number) => setSlide(([current]) => [next, next >= current ? 1 : -1]);
+  const step = (by: number) => setIndex((current) => (current + by + SLIDES.length) % SLIDES.length);
 
   // Nobody sees the slides once the page is scrolled past them; stop moving and fetching then.
   useEffect(() => {
@@ -69,76 +65,85 @@ const Main = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Restarts whenever the slide changes, so a manual click always gets a full 5 seconds.
-  // Waits while someone is tabbing through the controls, so the slide doesn't change under them.
-  useEffect(() => {
-    if (reducedMotion || offscreen || keyboardInside) return;
-    const timer = setTimeout(() => step(1), AUTOPLAY_MS);
-    return () => clearTimeout(timer);
-  }, [index, reducedMotion, offscreen, keyboardInside, step]);
-
-  // Fetches the next photo halfway through a slide: late enough to stay out of the
-  // way of the first load, early enough to be there when the slide changes.
   useEffect(() => {
     if (loaded !== index || offscreen) return;
-    const timer = setTimeout(() => setWarm(index), AUTOPLAY_MS / 2);
+    const timer = setTimeout(() => setWarm(index), WARM_UP_MS);
     return () => clearTimeout(timer);
   }, [loaded, index, offscreen]);
 
-  const onDragEnd = (_: unknown, { offset }: PanInfo) => {
-    if (offset.x < -SWIPE_PX) step(1);
-    else if (offset.x > SWIPE_PX) step(-1);
+  const onPanEnd = (_: unknown, { offset }: PanInfo) => {
+    if (Math.abs(offset.x) > SWIPE_PX && Math.abs(offset.x) > Math.abs(offset.y)) step(offset.x < 0 ? 1 : -1);
   };
 
-  const onFocus = ({ target }: FocusEvent) => setKeyboardInside(target.matches(":focus-visible"));
-
   const slide = SLIDES[index];
-  const next = SLIDES[(index + 1) % SLIDES.length];
+  const view = slide[kind];
+  const leave = { opacity: 0, transition: { duration: 0.35 } };
 
   return (
-    <section
+    <motion.section
       ref={section}
-      className={`main${offscreen ? " offscreen" : ""}`}
+      className="main"
       id="home"
-      aria-roledescription="carousel"
-      aria-label="Highlights"
-      onFocus={onFocus}
+      aria-label="Welcome"
+      onPanEnd={onPanEnd}
+      // Waits while someone is tabbing through the controls, so the slide doesn't change under them.
+      onFocus={({ target }: FocusEvent) => setKeyboardInside(target.matches(":focus-visible"))}
       onBlur={() => setKeyboardInside(false)}
     >
-      <div className="image-wrapper">
-        <AnimatePresence initial={false} custom={direction}>
-          <motion.div
-            key={slide.id}
-            className="slide"
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${SLIDES.length}`}
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ type: "spring", stiffness: 170, damping: 26 }}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.6}
-            onDragEnd={onDragEnd}
-          >
-            <div className="title-container">
-              {slide.lines.map((line) => (
-                <p className="title message" key={line}>
-                  {line}
-                </p>
+      <div className="hero-carousel" role="group" aria-roledescription="carousel" aria-label="Highlights">
+        <div className="hero-stage">
+          <AnimatePresence>
+            <motion.div key={slide.id} className="photo" style={{ "--ratio": view.ratio, "--glow-rest": slide.glow } as CSSProperties} exit={leave}>
+              <Photo slide={slide} kind={kind} urgent={index === 0} onLoad={() => setLoaded(index)} />
+              {view.lamps.map((lamp) => (
+                <i className="lamp" style={lamp} key={String(Object.values(lamp))} />
               ))}
-            </div>
-            <Picture slide={slide} portrait={portrait} urgent={index === 0} onLoad={() => setLoaded(index)} />
-          </motion.div>
-        </AnimatePresence>
-        {warm === index && <Picture slide={next} portrait={portrait} warmUp />}
+            </motion.div>
+          </AnimatePresence>
+          {warm === index && <Photo slide={SLIDES[(index + 1) % SLIDES.length]} kind={kind} warmUp />}
+        </div>
+
+        <div className="hero-quotes">
+          <AnimatePresence>
+            <motion.p key={slide.id} className="quote" exit={leave}>
+              <span className="setup">{slide.setup} </span>
+              {slide.punch.map((line) => (
+                <span className="punch" key={line}>
+                  {line.split("'").map((part, i) => (
+                    <Fragment key={part}>
+                      {i > 0 && <span className="apostrophe">&apos;</span>}
+                      {part}
+                    </Fragment>
+                  ))}{" "}
+                </span>
+              ))}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+
+        <HeroControls
+          labels={SLIDES.map(({ punch }) => punch.join(" "))}
+          active={index}
+          playing={playing}
+          onPlaying={reducedMotion ? undefined : setPlaying}
+          held={offscreen || keyboardInside}
+          onSelect={setIndex}
+          onStep={step}
+        />
       </div>
-      <ImageScroll prevImage={() => step(-1)} nextImage={() => step(1)} />
-      <ImagesBar count={SLIDES.length} active={index} onSelect={goTo} />
-    </section>
+
+      <div className="hero-copy">
+        <p>Rent supercars, sports cars and off-roaders. See them in 3D, pick your colours and send a request.</p>
+        <div className="hero-actions">
+          <Link className="primary" to="/#showroom">
+            Choose your ride
+          </Link>
+          <Link className="secondary" to="/#fleet">
+            See the fleet
+          </Link>
+        </div>
+      </div>
+    </motion.section>
   );
 };
 

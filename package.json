@@ -15,6 +15,7 @@
     "lint": "oxlint src",
     "test": "vitest run",
     "thumbs": "node tools/thumbs.mjs",
+    "hero": "node tools/hero.mjs",
     "models": "node tools/models.mjs"
   },
   "dependencies": {

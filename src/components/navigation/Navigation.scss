@@ -12,7 +12,8 @@
   justify-content: space-between;
   align-items: center;
 
-  background-color: color-mix(in srgb, #{$bg} 55%, transparent);
+  // No edge: what scrolls underneath sinks into the dark before it reaches the words.
+  background-image: linear-gradient(to bottom, $bg 40%, color-mix(in srgb, #{$bg} 82%, transparent) 70%, transparent);
 
   a {
     @include focus-ring;

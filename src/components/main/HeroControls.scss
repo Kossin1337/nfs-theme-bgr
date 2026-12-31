@@ -1,0 +1,87 @@
+@use "../../styles/tokens" as *;
+
+// How long a slide stays: this bar is the clock, when it is full the next one comes.
+$slide-time: 7s;
+
+.hero-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    @include focus-ring;
+  }
+
+  // Leaning like the letters above them.
+  .hero-bars {
+    display: flex;
+    gap: 0.5rem;
+
+    button {
+      position: relative;
+      width: clamp(2.25rem, 4vw, 3.5rem);
+      height: 5px;
+      transform: skewX(-24deg);
+      background-color: rgba(255, 255, 255, 0.24);
+      transition: background-color 0.15s ease;
+
+      // Tall enough for a finger.
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -20px -0.25rem;
+      }
+
+      @include hover {
+        background-color: rgba(255, 255, 255, 0.5);
+      }
+    }
+
+    span {
+      position: absolute;
+      inset: 0;
+      background-color: $cyan;
+      transform-origin: 0 50%;
+
+      &.running {
+        animation: hero-clock $slide-time linear both;
+      }
+    }
+  }
+
+  .hero-steps {
+    display: flex;
+    gap: 0.25rem;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: rgba(255, 255, 255, 0.72);
+      transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+
+      @include hover {
+        color: #fff;
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+}
+
+@keyframes hero-clock {
+  from {
+    transform: scaleX(0);
+  }
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "desktop": {
+      "ratio": 1.377,
+      "lamps": [
+        {
+          "x": 0.358,
+          "y": 0.563,
+          "size": 0.344,
+          "color": "#cfe0ff"
+        },
+        {
+          "x": 0.73,
+          "y": 0.591,
+          "size": 0.39,
+          "color": "#cfe0ff"
+        }
+      ]
+    },
+    "phone": {
+      "ratio": 0.964,
+      "lamps": [
+        {
+          "x": 0.1,
+          "y": 0.571,
+          "size": 0.483,
+          "color": "#cfe0ff"
+        },
+        {
+          "x": 0.621,
+          "y": 0.599,
+          "size": 0.547,
+          "color": "#cfe0ff"
+        }
+      ]
+    }
+  },
+  {
+    "desktop": {
+      "ratio": 1.526,
+      "lamps": [
+        {
+          "x": 0.336,
+          "y": 0.476,
+          "size": 0.27,
+          "color": "#dcebff"
+        },
+        {
+          "x": 0.905,
+          "y": 0.476,
+          "size": 0.27,
+          "color": "#dcebff"
+        }
+      ]
+    },
+    "phone": {
+      "ratio": 1,
+      "lamps": [
+        {
+          "x": 0.128,
+          "y": 0.473,
+          "size": 0.349,
+          "color": "#dcebff"
+        },
+        {
+          "x": 0.863,
+          "y": 0.473,
+          "size": 0.349,
+          "color": "#dcebff"
+        }
+      ]
+    }
+  },
+  {
+    "desktop": {
+      "ratio": 1.351,
+      "lamps": [
+        {
+          "x": 0.294,
+          "y": 0.328,
+          "size": 0.257,
+          "color": "#ff3a20"
+        }
+      ]
+    },
+    "phone": {
+      "ratio": 1.014,
+      "lamps": [
+        {
+          "x": 0.121,
+          "y": 0.3,
+          "size": 0.356,
+          "color": "#ff3a20"
+        }
+      ]
+    }
+  },
+  {
+    "desktop": {
+      "ratio": 1.383,
+      "lamps": [
+        {
+          "x": 0.327,
+          "y": 0.562,
+          "size": 0.241,
+          "color": "#e6efff"
+        },
+        {
+          "x": 0.587,
+          "y": 0.565,
+          "size": 0.289,
+          "color": "#e6efff"
+        }
+      ]
+    },
+    "phone": {
+      "ratio": 0.985,
+      "lamps": [
+        {
+          "x": 0.128,
+          "y": 0.553,
+          "size": 0.308,
+          "color": "#e6efff"
+        },
+        {
+          "x": 0.46,
+          "y": 0.556,
+          "size": 0.369,
+          "color": "#e6efff"
+        }
+      ]
+    }
+  }
+]

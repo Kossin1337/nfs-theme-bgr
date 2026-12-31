@@ -35,13 +35,15 @@ To put it in the 3D showroom:
 
 ## The showroom
 
-`src/components/showroom` holds the page section, `three/` the 3D scene: `Studio` (lighting), `materials.ts` (how paint, glass, tyres and lamps look), `Stage` (floor, turntable, and a backdrop with a horizon glow and the brand name in large letters), `Rig` (camera), `Transition` (how cars arrive and leave) and `Interactive` (clicks on the car). Phones and tablets skip the mirror floor and the glow. Each hero photo exists as `.webp` and `.avif`; `index.html` preloads the first slide by file name.
+`src/components/showroom` holds the page section, `three/` the 3D scene: `Studio` (lighting), `materials.ts` (how paint, glass, tyres and lamps look), `Stage` (floor, turntable, and a backdrop with a horizon glow and the brand name in large letters), `Rig` (camera), `Transition` (how cars arrive and leave) and `Interactive` (clicks on the car). Phones and tablets skip the mirror floor and the glow. 
 
 Wheels roll as a car drives in and out: `three/wheels.ts` cuts them out of the model when it loads. It needs a material named `tire` and four round tyres on the floor; a car without them simply keeps its wheels still.
 
 Choosing a car sends the current one drifting off at once (`three/drift.ts`, with `three/Smoke.tsx` for the tyre smoke); the new one slides in when its model has loaded. If that takes longer than the exit, the loader fills the empty stage.
 
 The page background is black with a hint of the car's paint: `src/utils/pageColor.ts` turns a paint into `--page` and `--glow`, and both the styles and the 3D stage read them.
+
+The first screen (`src/components/main`) lights one car after the other. `npm run hero` makes its photos from the originals in `design-assets`: it keeps the light on the car, sinks the rest into black, and notes where the lamps are (`photos.json`). Quotes and photos are paired in `slides.ts`; `index.html` preloads the first photo by file name.
 
 The loading screen (a drifting car, `src/components/loader`) is built into `index.html` by `vite.config.ts`, so it shows before any script has arrived.
 

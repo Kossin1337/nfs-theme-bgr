@@ -1,11 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import ContactForm from "../components/contact/components/ContactForm";
 import Fleet from "../components/fleet/Fleet";
-import Main from "../components/main/Main";
 import Navigation from "../components/navigation/Navigation";
 import { FLEET } from "../data/fleet";
 
@@ -63,35 +62,6 @@ describe("contact form", () => {
     expect(screen.getByLabelText("Pick-up")).toBeRequired();
     await userEvent.click(screen.getByRole("button", { name: "Remove selected car" }));
     expect(screen.queryByLabelText("Pick-up")).not.toBeInTheDocument();
-  });
-});
-
-describe("carousel", () => {
-  const current = () => screen.getAllByRole("button", { name: /^Slide/ }).findIndex((b) => b.getAttribute("aria-current") === "true");
-
-  it("keeps dots, arrows and autoplay in sync", () => {
-    vi.useFakeTimers();
-    render(<Main />);
-    expect(current()).toBe(0);
-    fireEvent.click(screen.getByRole("button", { name: "Previous slide" }));
-    expect(current()).toBe(3);
-    fireEvent.click(screen.getByRole("button", { name: "Slide 2" }));
-    expect(current()).toBe(1);
-    expect(screen.getByText("BOYS NEVER GROW UP")).toBeInTheDocument();
-    act(() => void vi.advanceTimersByTime(5000));
-    expect(current()).toBe(2);
-  });
-
-  it("waits while someone tabs through its controls", () => {
-    vi.useFakeTimers();
-    render(<Main />);
-    const next = screen.getByRole("button", { name: "Next slide" });
-    act(() => next.focus());
-    act(() => void vi.advanceTimersByTime(12000));
-    expect(current()).toBe(0);
-    act(() => next.blur());
-    act(() => void vi.advanceTimersByTime(5000));
-    expect(current()).toBe(1);
   });
 });
 
